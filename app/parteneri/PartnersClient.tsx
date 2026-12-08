@@ -95,7 +95,7 @@ const PARTNERS: Partner[] = [
     id: "trupa-de-weekend-iasi",
     name: "Trupa de Weekend",
     city: "Iași",
-    category: "Trupe exclusive",
+    category: "Trupe colaborări",
     exclusive: true,
     since: "2021",
     priority: 56,
@@ -114,6 +114,26 @@ const PARTNERS: Partner[] = [
     youtubeEmbed: "rC35YDt2nDI",
   },
 {
+  id: "the-bride-stealers-band-iasi",
+  name: "The Bride Stealers Band",
+  city: "Iași",
+  category: "Trupe exclusive",
+  exclusive: true,
+  priority: 3.1,
+  description:
+    "The Bride Stealers Band — trupă live din Iași, formată din muzicieni profesioniști, cu un repertoriu versatil, energie scenică și un concept muzical modern. Show dedicat evenimentelor private, nunților, petrecerilor corporate și evenimentelor premium.",
+  image: "/parteneri/tbs.jpg",
+  tags: ["trupă", "live", "cover", "pop", "rock", "party", "nuntă", "corporate", "evenimente", "Iași"],
+  links: {
+    facebook: "https://www.facebook.com/TheBrideStealers/",
+    instagram: "https://www.instagram.com/thebridestealers/",
+    youtube: "https://www.youtube.com/channel/UCovN9MwkIkktiBZZtvrqI8g",
+    contact:
+      "https://wa.me/40751925291?text=Salut%21%20ANDYmedia%20a%20recomandat%20contactul%20tau.%20Te%20rog%20sa-mi%20trimiti%20disponibilitatea%20si%20o%20oferta%20orientativa%20pentru%20eveniment%20(data%2Foras%2Finterval).%20Multumesc!",
+  },
+  youtubeEmbed: "https://www.youtube.com/watch?v=tsqESoKzwlU",
+},
+  {
   id: "dj-marius-voicescu-iasi",
   name: "DJ Marius Voicescu",
   city: "Iași",
@@ -403,6 +423,37 @@ const PARTNERS: Partner[] = [
       "https://wa.me/40747131907?text=Salut%21%20ANDYmedia%20a%20recomandat%20contactul%20tau.%20Te%20rog%20sa-mi%20trimiti%20disponibilitatea%20si%20o%20oferta%20orientativa%20pentru%20eveniment%20(data%2Foras%2Fora%C8%99%2Finterval).%20Mul%C8%9Bumesc%21",
   },
   youtubeEmbed: "https://youtu.be/aHqb_NBnWXA",
+},
+{
+  id: "alexandra-matache",
+  name: "Alexandra Matache",
+  city: "Iași",
+  category: "Artiști",
+  priority: 23.9,
+  description:
+    "Alexandra Matache — interpretă de folclor autentic românesc, doine, colinde și pricesne, soprană și absolventă a Universității Naționale de Arte «George Enescu» din Iași. Laureată a festivalurilor naționale de folclor, participantă la «Vedeta populară» (TVR 1) și fondatoarea Folklopera Music School. Un repertoriu autentic, cu sensibilitate artistică și respect pentru tradițiile românești, potrivit pentru spectacole, festivaluri, concerte de colinde și evenimente culturale.",
+  image: "/parteneri/alexandra-matache.jpg",
+  tags: [
+    "artist",
+    "folclor",
+    "muzică populară",
+    "doine",
+    "colinde",
+    "pricesne",
+    "soprană",
+    "live",
+    "tradiții",
+    "festival",
+    "concerte",
+    "Iași"
+  ],
+  links: {
+    facebook: "https://www.facebook.com/alexandra.bulancea/",
+    youtube: "https://www.youtube.com/watch?v=BMYKgKHi6BU",
+    contact:
+      "https://wa.me/40787545422?text=Salut%21%20ANDYmedia%20a%20recomandat%20contactul%20dumneavoastra.%20Va%20rog%20sa-mi%20trimiteti%20disponibilitatea%20si%20o%20oferta%20orientativa%20pentru%20eveniment%20(data%2Foras%2Finterval).%20Multumesc!",
+  },
+  youtubeEmbed: "https://www.youtube.com/watch?v=Cy41Ip7THPE",
 },
 {
   id: "fetele-din-botosani",
