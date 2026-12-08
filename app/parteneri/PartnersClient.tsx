@@ -51,13 +51,54 @@ const PAGE_DESC =
 
 const PARTNERS: Partner[] = [
   {
+  id: "directia-5",
+  name: "Direcția 5",
+  city: "București",
+  category: "Trupe colaborări",
+  priority: 11.5,
+  description:
+    "Trupă emblematică a muzicii pop-rock românești, cu peste trei decenii de activitate, hituri care au marcat generații și un show live de excepție. Potrivită pentru evenimente corporate, festivaluri, concerte și evenimente private premium.",
+  image: "/parteneri/directia5.jpg",
+  tags: ["trupă", "pop-rock", "live", "corporate", "festival", "concert", "premium"],
+  links: {
+    website: "https://directia5music.ro/",
+    facebook: "https://www.facebook.com/directia5official/",
+    instagram: "https://www.instagram.com/directia5_official/",
+    youtube: "https://www.youtube.com/@directia5official",
+    spotify: "https://open.spotify.com/artist/1zri4C0HGYImN6SHbPJ5AC",
+    tiktok: "https://www.tiktok.com/@directia5_official",
+    contact:
+      "https://wa.me/40744634362?text=Salut%21%20ANDYmedia%20a%20recomandat%20contactul%20dumneavoastr%C4%83.%20V%C4%83%20rog%20s%C4%83-mi%20trimite%C8%9Bi%20disponibilitatea%20%C8%99i%20o%20ofert%C4%83%20orientativ%C4%83%20pentru%20eveniment%20(data%2Foras%2Fora%C8%99%2Finterval).%20Mul%C8%9Bumesc%21",
+  },
+  youtubeEmbed: "https://www.youtube.com/watch?v=0knt2dJviOo",
+},
+{
+  id: "lora",
+  name: "LORA",
+  city: "București",
+  category: "Artiști",
+  priority: 16.9,
+  description:
+    "LORA — una dintre cele mai apreciate voci ale muzicii pop românești, cu numeroase hituri și un show live spectaculos. O prezență scenică puternică, potrivită pentru evenimente corporate, festivaluri și evenimente private.",
+  image: "/parteneri/lora.jpg",
+  tags: ["artist", "pop", "live", "show", "evenimente", "corporate", "festival", "București"],
+  links: {
+    instagram: "https://www.instagram.com/loraofficial/",
+    facebook: "https://www.facebook.com/LoraOfficial/",
+    youtube: "https://www.youtube.com/channel/UCKztGwjJr1IwSDVYo_bAC1Q",
+    contact:
+      "https://wa.me/40727770550?text=Salut%21%20ANDYmedia%20a%20recomandat%20contactul%20dumneavoastra.%20Va%20rog%20sa-mi%20trimiteti%20disponibilitatea%20si%20o%20oferta%20orientativa%20pentru%20eveniment%20(data%2Foras%2Finterval).%20Multumesc!",
+  },
+  youtubeEmbed: "https://www.youtube.com/watch?v=JJFOOOyGn6A",
+},  
+{
     id: "trupa-de-weekend-iasi",
     name: "Trupa de Weekend",
     city: "Iași",
     category: "Trupe exclusive",
     exclusive: true,
     since: "2021",
-    priority: 2,
+    priority: 56,
     description:
       "Trupă live cu repertoriu versatil (folclor → pop/evergreen). Show disciplinat, energie de scenă și flow bun pentru public mixt. ",
     image: "/parteneri/trupa-de-weekend-iasi.jpg",
