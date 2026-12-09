@@ -136,6 +136,8 @@ export default function PhotoLightbox({
     if (isYouTube) return;
 
     const i = clampIndex(startIndex, gallery.length);
+    // Keep the opening reset and image preloads in the same effect.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setIndex(i);
 
     const first = gallery[i];
@@ -174,6 +176,8 @@ export default function PhotoLightbox({
     if (next) preloadUrl(next);
 
     if (LOADED.has(targetSrc)) {
+      // The visible frame follows the browser image cache after preloading.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setShownSrc(targetSrc);
       setShownAlt(targetAlt);
       setPendingSrc("");
@@ -187,6 +191,8 @@ export default function PhotoLightbox({
     if (!open) return;
     if (isYouTube) return;
     if (scale < 1.06) {
+      // Snap the transform after a gesture, without changing its event handlers.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setScale(1);
       setTx(0);
       setTy(0);

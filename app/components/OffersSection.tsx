@@ -1,14 +1,17 @@
-"use client";
-
-import Image from "next/image";
 import Link from "next/link";
-import { offers } from "../data/offers";
+import { connection } from "next/server";
+import { getEntries } from "@/sanity/content";
+import { offerState } from "@/sanity/content-types";
+import EditorialCardMedia from "./EditorialCardMedia";
 
 type OffersSectionProps = {
   standalone?: boolean;
 };
 
-export default function OffersSection({ standalone }: OffersSectionProps) {
+export default async function OffersSection({ standalone }: OffersSectionProps) {
+  await connection();
+  const entries = await getEntries("offer");
+  const offers = standalone ? entries : entries.filter((offer) => offer.showOnHome && offerState(offer) === "active");
   return (
     <section
       id={standalone ? undefined : "oferte"}
@@ -28,28 +31,21 @@ export default function OffersSection({ standalone }: OffersSectionProps) {
         <div className="mt-8 grid grid-cols-1 lg:grid-cols-2 gap-6">
           {offers.map((offer) => (
             <article
-              key={offer.id}
-              className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]"
+              key={offer.slug}
+              className="relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] focus-within:border-amber-300/50"
             >
-              <div className="relative aspect-[16/9] w-full bg-black/30">
-                <Image
-                  src={offer.image}
-                  alt={offer.title}
-                  fill
-                  className="object-contain"
-                  sizes="(max-width: 1024px) 100vw, 50vw"
-                  priority={offer.id === "oferta1"}
-                />
-              </div>
+              <EditorialCardMedia entry={offer} />
 
               <div className="p-5 md:p-6">
                 <div className="flex items-start justify-between gap-4">
                   <h3 className="text-lg md:text-xl font-medium text-white/95">
-                    {offer.title}
+                    <Link href={`/oferte/${offer.slug}`} className="after:absolute after:inset-0">
+                      {offer.title}
+                    </Link>
                   </h3>
 
                   <div className="text-[11px] uppercase tracking-[0.22em] text-zinc-300/60">
-                    {offer.id.toUpperCase()}
+                    {offerState(offer) === "expired" ? "Expirată" : offerState(offer) === "inactive" ? "Inactivă" : offerState(offer) === "upcoming" ? "În curând" : offer.slug.toUpperCase()}
                   </div>
                 </div>
 
@@ -58,7 +54,7 @@ export default function OffersSection({ standalone }: OffersSectionProps) {
                 </p>
 
                 <ul className="mt-4 space-y-2">
-                  {offer.bullets.map((b, idx) => (
+                  {offer.highlights?.map((b, idx) => (
                     <li key={idx} className="flex gap-3 text-sm text-zinc-200/85 leading-snug">
                       <span className="mt-[7px] h-[7px] w-[7px] rounded-full bg-amber-300/80 shrink-0" />
                       <span>{b}</span>
@@ -66,21 +62,21 @@ export default function OffersSection({ standalone }: OffersSectionProps) {
                   ))}
                 </ul>
 
-                <div className="mt-5 flex flex-wrap items-center gap-4">
+                {offerState(offer) === "active" && <div className="mt-5 flex flex-wrap items-center gap-4">
                   <Link
-                    href={`/cere-oferta?oferta=${encodeURIComponent(offer.id)}`}
-                    className="rounded-xl border border-amber-300/30 bg-amber-300/10 px-6 py-3 text-sm hover:border-amber-300/60 hover:bg-amber-300/15 transition"
+                    href={`/cere-oferta?oferta=${encodeURIComponent(offer.slug)}`}
+                    className="relative rounded-xl border border-amber-300/30 bg-amber-300/10 px-6 py-3 text-sm hover:border-amber-300/60 hover:bg-amber-300/15 transition"
                   >
                     Verifică disponibilitatea
                   </Link>
 
                   <Link
-                    href={`/cere-oferta?oferta=${encodeURIComponent(offer.id)}`}
-                    className="text-sm text-zinc-200/80 hover:text-white transition"
+                    href={`/cere-oferta?oferta=${encodeURIComponent(offer.slug)}`}
+                    className="relative text-sm text-zinc-200/80 hover:text-white transition"
                   >
                     Cere ofertă →
                   </Link>
-                </div>
+                </div>}
               </div>
             </article>
           ))}

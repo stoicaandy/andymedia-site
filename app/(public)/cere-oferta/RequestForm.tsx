@@ -1,9 +1,8 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { offers } from "../data/offers";
 
 type ApiResponse =
   | { ok: true; message: string }
@@ -17,14 +16,11 @@ const inputBase =
   "w-full rounded-xl border border-white/10 bg-black/20 text-white/90 placeholder:text-white/35 " +
   "outline-none focus:border-amber-300/40 transition";
 
-export default function RequestForm() {
+export default function RequestForm({ offers }: { offers: { slug: string; title: string }[] }) {
   const sp = useSearchParams();
   const ofertaId = sp.get("oferta") || "";
 
-  const selectedOffer = useMemo(() => {
-    if (!ofertaId) return null;
-    return offers.find((o) => o.id === ofertaId) || null;
-  }, [ofertaId]);
+  const selectedOffer = offers.find((offer) => offer.slug === ofertaId);
 
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");

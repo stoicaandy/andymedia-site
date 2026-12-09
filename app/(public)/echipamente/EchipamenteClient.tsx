@@ -3,10 +3,10 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import { GEAR_TABLE } from "../data/gear-table";
-import { GEAR_IMAGE_DIR, GEAR_IMAGE_EXTS } from "../data/gear-images";
-import { SITE } from "../data/site";
-import PhotoLightbox from "../components/PhotoLightbox";
+import { GEAR_TABLE } from "@/app/data/gear-table";
+import { GEAR_IMAGE_DIR, GEAR_IMAGE_EXTS } from "@/app/data/gear-images";
+import { SITE } from "@/app/data/site";
+import PhotoLightbox from "@/app/components/PhotoLightbox";
 
 type ImgItem = {
   nr: number;

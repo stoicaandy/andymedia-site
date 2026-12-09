@@ -14,8 +14,8 @@ function canPlayBackgroundVideo() {
   }
 
   // Respect save-data (mobile, low-end)
-  const navAny = navigator as any;
-  if (navAny?.connection?.saveData) {
+  const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+  if (connection?.saveData) {
     return false;
   }
 

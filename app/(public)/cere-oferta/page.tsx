@@ -1,8 +1,10 @@
 
 import { Suspense } from "react";
+import Link from "next/link";
 import type { Metadata } from "next";
 import RequestForm from "./RequestForm";
 import { SITE } from "@/app/data/site";
+import { getEntries } from "@/sanity/content";
 
 const SEO_TITLE =
   "Contact și cerere ofertă – Sonorizare, lumini și LED";
@@ -56,7 +58,8 @@ export const metadata: Metadata = {
   },
 };
 
-export default function CereOfertaPage() {
+export default async function CereOfertaPage() {
+  const offers = (await getEntries("offer")).map(({ slug, title }) => ({ slug, title }));
   const pageSchema = {
     "@context": "https://schema.org",
 
@@ -124,12 +127,12 @@ export default function CereOfertaPage() {
               </div>
 
               {/* BACK DESKTOP */}
-              <a
+              <Link
                 href="/#oferte"
                 className="hidden md:inline-flex rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm hover:bg-white/10 transition"
               >
                 Înapoi la oferte
-              </a>
+              </Link>
 
             </div>
 
@@ -141,7 +144,7 @@ export default function CereOfertaPage() {
                   </div>
                 }
               >
-                <RequestForm />
+                <RequestForm offers={offers} />
               </Suspense>
             </div>
 

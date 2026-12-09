@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import OffersSection from "../components/OffersSection";
+import OffersSection from "@/app/components/OffersSection";
 
 export const metadata: Metadata = {
   title: "Oferte — ANDYmedia",
   description: "Pachete orientative pentru tipuri de evenimente (customizăm la proiect).",
+  alternates: { canonical: "/oferte" },
 };
 
 export default function Page() {

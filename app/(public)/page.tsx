@@ -1,8 +1,8 @@
 
 import type { Metadata } from "next";
-import RotatingHeadline from "./components/RotatingHeadline";
-import NewsSection from "./components/NewsSection";
-import OffersSection from "./components/OffersSection";
+import RotatingHeadline from "@/app/components/RotatingHeadline";
+import NewsSection from "@/app/components/NewsSection";
+import OffersSection from "@/app/components/OffersSection";
 import Link from "next/link";
 import { SITE } from "@/app/data/site";
 

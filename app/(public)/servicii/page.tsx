@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import ServicesZoomClient from "../components/ServicesZoomClient";
-import ZoomSingleCard from "../components/ZoomSingleCard";
+import ServicesZoomClient from "@/app/components/ServicesZoomClient";
+import ZoomSingleCard from "@/app/components/ZoomSingleCard";
 
 import { SITE } from "@/app/data/site";
 

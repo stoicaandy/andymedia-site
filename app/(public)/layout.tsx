@@ -1,6 +1,6 @@
 
 import type { Metadata, Viewport } from "next";
-import "./globals.css";
+import "@/app/globals.css";
 
 import SiteHeader from "@/app/components/SiteHeader";
 import VideoBackground from "@/app/components/VideoBackground";

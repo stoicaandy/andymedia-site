@@ -1,8 +1,10 @@
 
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/app/data/site";
+import { getEntries } from "@/sanity/content";
+import { editorialPath } from "@/sanity/editorial";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const routes = [
     "/",
     "/servicii",
@@ -16,7 +18,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/booking",
   ];
 
-  return routes.map((path) => ({
-    url: `${SITE_URL}${path}`,
-  }));
+  const [news, offers] = await Promise.all([getEntries("news"), getEntries("offer")]);
+  return [
+    ...routes.map((path) => ({ url: `${SITE_URL}${path}` })),
+    ...[...news, ...offers].map((entry) => ({
+      url: `${SITE_URL}${editorialPath(entry._type, entry.slug)}`,
+      lastModified: entry.modifiedAt,
+    })),
+  ];
 }
