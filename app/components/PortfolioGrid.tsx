@@ -3,11 +3,11 @@
 import { useState } from "react";
 import PortfolioCard from "./PortfolioCard";
 import PhotoLightbox from "./PhotoLightbox";
-import type { PortfolioItem } from "@/app/data/portfolio";
+import type { PortfolioCardData } from "@/sanity/portfolio-present";
 
 type LightboxImage = { src: string; alt?: string };
 
-export default function PortfolioGrid({ items }: { items: PortfolioItem[] }) {
+export default function PortfolioGrid({ items }: { items: PortfolioCardData[] }) {
   const [lbOpen, setLbOpen] = useState(false);
   const [lbImages, setLbImages] = useState<LightboxImage[]>([]);
   const [lbStart, setLbStart] = useState(0);

@@ -1,0 +1,31 @@
+import type { ArbitraryTypedObject, PortableTextBlock } from "@portabletext/types";
+import type { EditorialImage, EditorialVideo } from "./content-types";
+
+export type ServiceLink = { id: string; anchor: string; title: string };
+export type RelatedContent = { slug: string; title: string };
+export type ServicePhoto = EditorialImage & { _key?: string; title?: string; caption?: string };
+export type ServiceDocument = ServiceLink & {
+  description: string;
+  navLabel?: string;
+  layout?: "technical" | "commercial" | "rental" | "simple";
+  order?: number;
+  modifiedAt?: string;
+  expectation?: string;
+  risksHeading?: string;
+  risks?: string[];
+  benefitsHeading?: string;
+  benefits?: string[];
+  note?: string;
+  image?: ServicePhoto;
+  gallery?: ServicePhoto[];
+  video?: EditorialVideo;
+  body?: (PortableTextBlock | ArbitraryTypedObject)[];
+  actions?: { label: string; href: string; primary?: boolean }[];
+  inventoryTitle?: string;
+  equipmentNumbers?: number[];
+  seoTitle?: string;
+  seoDescription?: string;
+  ogImage?: EditorialImage;
+  projects?: RelatedContent[];
+  offers?: (RelatedContent & { offerStatus?: "active" | "inactive" | "expired"; validFrom?: string; validUntil?: string })[];
+};

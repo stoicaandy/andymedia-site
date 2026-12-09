@@ -1,5 +1,6 @@
 import type { ArbitraryTypedObject, PortableTextBlock } from "@portabletext/types";
 import type { EditorialType } from "./editorial";
+import type { ServiceLink } from "./service-types";
 
 export type EditorialImage = {
   _type?: string;
@@ -13,6 +14,8 @@ export type EditorialImage = {
 
 export type EditorialVideo = {
   poster?: EditorialImage;
+  autoPoster?: EditorialImage;
+  ratio?: number;
   fileUrl?: string;
   mp4Url?: string;
   embedUrl?: string;
@@ -22,6 +25,7 @@ export type EditorialVideo = {
 };
 
 export type EditorialEntry = {
+  serviceLinks?: ServiceLink[];
   _id: string;
   _type: EditorialType;
   slug: string;
@@ -50,7 +54,7 @@ export type EditorialEntry = {
   offerStatus?: "active" | "inactive" | "expired";
 };
 
-export function offerState(entry: EditorialEntry, now = Date.now()) {
+export function offerState(entry: Pick<EditorialEntry, "offerStatus" | "validFrom" | "validUntil">, now = Date.now()) {
   if (entry.offerStatus === "expired" || (entry.validUntil && Date.parse(entry.validUntil) <= now)) return "expired";
   if (entry.offerStatus === "inactive") return "inactive";
   if (entry.validFrom && Date.parse(entry.validFrom) > now) return "upcoming";

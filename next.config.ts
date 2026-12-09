@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
   trailingSlash: false,
   htmlLimitedBots: /.*/,
   images: {
+    formats: ["image/avif", "image/webp"],
     remotePatterns: [
       { protocol: "https", hostname: "i.ytimg.com", pathname: "/vi/**", search: "" },
       { protocol: "https", hostname: "i.vimeocdn.com", pathname: "/video/**" },
@@ -16,7 +17,7 @@ const nextConfig: NextConfig = {
     ],
   },
   async headers() {
-    return ["/admin/:path*", "/noutati/admin", "/oferte/admin"].map((source) => ({
+    return ["/admin/:path*", "/noutati/admin", "/oferte/admin", "/portofoliu/admin", "/servicii/admin"].map((source) => ({
       source,
       headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
     }));

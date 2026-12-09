@@ -3,13 +3,14 @@
 import Image from "next/image";
 import { useState } from "react";
 
-export default function EditorialVideo({ title, poster, src, embed, ratio, compact = false }: {
+export default function EditorialVideo({ title, poster, src, embed, ratio, compact = false, fixedFrame = false }: {
   title: string;
   poster: string;
   src?: string;
   embed?: string;
   ratio: number;
   compact?: boolean;
+  fixedFrame?: boolean;
 }) {
   const [playing, setPlaying] = useState(false);
   const [nativeRatio, setNativeRatio] = useState<number>();
@@ -18,8 +19,8 @@ export default function EditorialVideo({ title, poster, src, embed, ratio, compa
   const aspect = nativeRatio ?? ratio;
 
   return <div
-    className={`relative mx-auto w-full overflow-hidden bg-black ${compact ? "z-10" : "rounded-xl border border-white/10"}`}
-    style={{ aspectRatio: aspect, maxWidth: aspect < 1 ? compact ? 240 : 360 : undefined }}
+    className={`relative mx-auto w-full overflow-hidden bg-black ${fixedFrame ? "h-full" : ""} ${compact ? "z-10" : "rounded-xl border border-white/10"}`}
+    style={fixedFrame ? undefined : { aspectRatio: aspect, maxWidth: aspect < 1 ? compact ? 240 : 360 : undefined }}
   >
     {playing ? (
       embedUrl ? <iframe
@@ -38,6 +39,12 @@ export default function EditorialVideo({ title, poster, src, embed, ratio, compa
         playsInline
         autoPlay
         preload="none"
+        data-portfolio-video={fixedFrame ? "" : undefined}
+        onPlay={fixedFrame ? ({ currentTarget }) => {
+          for (const other of document.querySelectorAll<HTMLVideoElement>("video[data-portfolio-video]")) {
+            if (other !== currentTarget && !other.paused) other.pause();
+          }
+        } : undefined}
         onLoadedMetadata={({ currentTarget: { videoWidth, videoHeight } }) => {
           if (videoWidth && videoHeight) setNativeRatio(videoWidth / videoHeight);
         }}

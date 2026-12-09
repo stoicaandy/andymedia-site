@@ -12,6 +12,7 @@ import { defaultImage, imageUrl } from "@/sanity/images";
 import { resolveVideoPreview } from "@/sanity/video-preview";
 import EditorialShare from "./EditorialShare";
 import EditorialVideo from "./EditorialVideo";
+import ServiceLinks from "./ServiceLinks";
 
 const actionStyle = "inline-flex rounded-xl border border-amber-300/30 bg-amber-300/10 px-6 py-3 text-sm hover:border-amber-300/60";
 const organization = { "@id": `${SITE_URL}/#organization` };
@@ -25,11 +26,12 @@ async function shareImage(entry: EditorialEntry) {
   const dedicated = imageUrl(entry.ogImage, 1200, true);
   const video = entry.video ?? entry.previewVideo;
   if (!dedicated && video) {
-    const override = imageUrl(video.poster, 1200, true);
+    const poster = imageUrl(video.poster) ? video.poster : video.autoPoster;
+    const override = imageUrl(poster, 1200, true);
     if (override) return {
       url: absolute(override),
-      ...(video.poster?.asset ? { width: 1200, height: 630 } : {}),
-      alt: video.poster?.alt ?? video.title ?? entry.title,
+      ...(poster?.asset ? { width: 1200, height: 630 } : {}),
+      alt: poster?.alt ?? video.title ?? entry.title,
     };
     const preview = await resolveVideoPreview(video, entry.mainImage);
     if (preview?.thumbnail) {
@@ -186,6 +188,7 @@ export default async function EditorialDetail({ type, slug }: { type: EditorialT
           {entry.gallery.map((image, index) => <ContentImage key={image._key ?? index} image={image} />)}
         </div>}
       </div>
+      <ServiceLinks services={entry.serviceLinks} />
       <div className="my-8 flex flex-wrap gap-3">
         {type === "offer" && state === "active" && <Link className={actionStyle} href={`/cere-oferta?oferta=${encodeURIComponent(slug)}`}>Solicită oferta</Link>}
         {entry.links?.filter(({ href }) => safeEditorialLink(href)).map(({ _key, label, href }) =>

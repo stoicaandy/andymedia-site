@@ -54,13 +54,15 @@ export const resolveVideoPreview = cache(async (video: EditorialVideo, fallback?
   const provider = videoProvider(video.embedUrl);
   const src = directVideo(video.fileUrl) ?? directVideo(video.mp4Url);
   if (!src && !provider) return;
-  const poster = imageUrl(video.poster);
+  const poster = imageUrl(video.poster) ?? imageUrl(video.autoPoster);
   const remote = provider && (!poster || provider.name === "vimeo") ? await providerPreview(provider) : undefined;
   const thumbnail = poster ? { url: poster } : remote?.thumbnail;
   return {
     src,
     embed: provider?.embed,
-    ratio: remote?.ratio ?? (provider?.name === "youtube" && provider.vertical ? 9 / 16 : 16 / 9),
+    ratio: remote?.ratio ?? (src && video.ratio && Number.isFinite(video.ratio) && video.ratio > 0
+      ? video.ratio
+      : provider?.name === "youtube" && provider.vertical ? 9 / 16 : 16 / 9),
     thumbnail,
     poster: thumbnail?.url ?? imageUrl(fallback) ?? defaultImage,
   };

@@ -1,5 +1,8 @@
 
 import { SITE } from "@/app/data/site";
+import { getServiceCatalogIndex } from "@/sanity/service-content";
+import { imageUrl } from "@/sanity/images";
+import { slugPattern } from "@/sanity/editorial";
 
 type JsonLdProps = {
   id?: string;
@@ -34,66 +37,10 @@ const serviceArea = [
   },
 ];
 
-const services = [
-  {
-    name: "Sonorizare profesională",
-    description:
-      "Sonorizare pentru concerte, festivaluri, spectacole, conferințe și evenimente corporate.",
-    path: "/servicii",
-  },
-  {
-    name: "Inginerie de sunet și mixaj live",
-    description:
-      "Servicii de sunetist, FOH Sound Engineer, mixaj live și configurare a sistemelor profesionale de sonorizare.",
-    path: "/servicii",
-  },
-  {
-    name: "Lumini profesionale de scenă",
-    description:
-      "Sisteme de iluminat pentru concerte, spectacole și evenimente.",
-    path: "/servicii",
-  },
-  {
-    name: "Închiriere ecrane LED",
-    description:
-      "Ecrane video LED pentru concerte, festivaluri, conferințe și evenimente corporate.",
-    path: "/servicii",
-  },
-  {
-    name: "Scenotehnică",
-    description:
-      "Infrastructură tehnică pentru scenă și producția de evenimente.",
-    path: "/servicii",
-  },
-  {
-    name: "Producție tehnică pentru evenimente",
-    description:
-      "Soluții integrate de sunet, lumini, video și infrastructură tehnică pentru evenimente.",
-    path: "/servicii",
-  },
-  {
-    name: "Broadcast și producție video",
-    description:
-      "Soluții tehnice audio-video pentru transmisii și evenimente.",
-    path: "/servicii",
-  },
-  {
-    name: "Închiriere echipamente profesionale",
-    description:
-      "Echipamente audio, lumini, video și sisteme tehnice pentru evenimente.",
-    path: "/echipamente",
-  },
-  {
-    name: "Booking artiști",
-    description:
-      "Booking artiști, formații live și colaborări artistice pentru evenimente.",
-    path: "/booking",
-  },
-];
-
-export default function JsonLd({
+export default async function JsonLd({
   id = "localbusiness-jsonld",
 }: JsonLdProps) {
+  const services = (await getServiceCatalogIndex()).filter(({ anchor }) => slugPattern.test(anchor));
   const data = {
     "@context": "https://schema.org",
 
@@ -162,7 +109,7 @@ export default function JsonLd({
           "Event Production",
         ],
 
-        hasOfferCatalog: {
+        ...(services.length ? { hasOfferCatalog: {
           "@type": "OfferCatalog",
 
           name: "Servicii profesionale ANDYmedia",
@@ -173,13 +120,17 @@ export default function JsonLd({
             itemOffered: {
               "@type": "Service",
 
-              name: service.name,
+              "@id": `${companyUrl}/servicii#${service.anchor}`,
+              name: service.title,
+              alternateName: service.seoTitle,
 
-              serviceType: service.name,
+              serviceType: service.title,
 
-              description: service.description,
+              description: service.seoDescription || service.description,
 
-              url: `${companyUrl}${service.path}`,
+              url: `${companyUrl}/servicii#${service.anchor}`,
+              image: [imageUrl(service.ogImage, 1200, true) ?? imageUrl(service.image, 1200, true)]
+                .filter((src): src is string => !!src).map((src) => new URL(src, companyUrl).href),
 
               provider: {
                 "@id": companyId,
@@ -188,7 +139,7 @@ export default function JsonLd({
               areaServed: serviceArea,
             },
           })),
-        },
+        } } : {}),
       },
 
       {

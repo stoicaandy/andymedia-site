@@ -60,3 +60,37 @@ Webhookul invalidează cache-ul editorial și paginile afectate. Citirile din Sa
 - **Oferte.** Setează perioada și statusul editorial. O ofertă expirată își păstrează pagina și afișează mesajul de expirare. Homepage-ul afișează ofertele active selectate pentru el.
 - **Multimedia.** Câmpul MP4 acceptă clipuri de până la 20 MiB la validarea publicării. Sanity Free include 100 GB spațiu pentru asset-uri și 100 GB trafic pe lună, iar încărcarea în Content Lake are o limită de cinci minute. Pentru clipuri mari folosește YouTube, Vimeo sau un MP4 pe hosting video extern. [Planuri Sanity](https://www.sanity.io/pricing) · [Limite Content Lake](https://www.sanity.io/docs/content-lake/technical-limits)
 - **Planul Free.** Dataseturile sunt publice, iar ciornele necesită autentificare. Fișierele încărcate sunt accesibile prin URL-ul lor de asset. Rolul de utilizator **Administrator** permite publicarea în Studio. Tokenul API **Editor** este disponibil separat pentru scripturi, iar proiectul include două webhookuri. [Planuri Sanity](https://www.sanity.io/pricing) · [Roluri și permisiuni](https://www.sanity.io/docs/content-lake/roles-concepts)
+
+## Portofoliu
+
+- Studio are secțiunea **Portofoliu**, accesibilă și prin `/portofoliu/admin`. Pentru un proiect simplu, completează titlul, generează slugul și scrie descrierea scurtă. Pentru date documentate doar la nivel de lună folosește `AAAA-LL`.
+- În **Galerie → Alege fotografii**, poți selecta mai multe fișiere. Verifică textele alternative generate, personalizează-le și reordonează elementele în galeria Studio. Prima fotografie devine coperta când câmpul **Imagine principală** este gol.
+- Pentru HEIC/HEIF, formularul creează o copie JPEG folosind decodarea browserului sau biblioteca încărcată la cerere. Fișierele pe care decodorul local nu le poate deschide merg la Content Lake în formatul sursă, care acceptă HEIF. Fotografiile mari decodate local sunt redimensionate până la 3000 px pe latura lungă. [Formate și limite Sanity](https://www.sanity.io/docs/content-lake/technical-limits) · [heic-to, cod sursă și licență LGPL-3.0](https://github.com/hoppergee/heic-to)
+- **Adaugă video** din meniul galeriei. Pentru upload direct, folosește MP4 de maximum 20 MiB, H.264 și audio AAC-LC sau fără audio. Formularul verifică efectiv codecurile, încearcă să extragă un cadru în browser și acceptă un poster manual. Pentru linkuri externe MP4, folosește aceeași combinație de codecuri; clipurile vechi de pe andymusic.ro au fost verificate pe baza antetelor fișierelor.
+- Sanity Content Lake stochează videoclipul încărcat ca fișier. MOV și HEVC trebuie convertite în prealabil sau distribuite printr-un serviciu video care le acceptă. FFmpeg rulat local nu implică un abonament. Pentru transcodare găzduită, Mux Free include până la 10 clipuri și 100.000 de minute de livrare pe lună. Cloudflare Stream include transcodarea și facturează USD 5/lună pentru 1.000 de minute stocate și USD 1 pentru 1.000 de minute livrate. [Prețuri Mux](https://www.mux.com/pricing) · [Prețuri Cloudflare Stream](https://developers.cloudflare.com/stream/pricing/)
+
+### Migrare și lansare Portofoliu
+
+Cele patru ciorne păstrează slug-urile, lunile cunoscute, serviciile, cele 18 fotografii și cele patru surse video. Clipul pentru `portf3` a fost restaurat din Git la adresa originală. Scriptul de import păstrează documentele existente la reluare:
+
+```powershell
+npx.cmd sanity exec scripts/migrate-portfolio.ts --with-user-token -- --write-drafts --project=h1hfty3l
+```
+
+Când proiectul Sanity este configurat, site-ul local și cel public citesc Portofoliul din Sanity și afișează numai documentele publicate și nearhivate. După aprobarea lansării, coordonează publicarea celor patru proiecte cu deploy-ul, astfel încât lista publică să aibă conținut la trecerea pe Sanity.
+
+După deploy, extinde filtrul webhookului existent **ANDYmedia — Production editorial cache** la `coalesce(after()._type, before()._type) in ["news", "offer", "portfolio"]`. Păstrează cele două excluderi pentru ciorne și versiuni, proiecția, trigger-ele și secretul existent. Verifică o publicare și o retragere în logurile webhookului, în lista Portofoliu și în sitemap.
+
+## Încărcarea media în cele trei secțiuni
+
+Portofoliu, Noutăți și Oferte folosesc același flux de încărcare. În galerii, **Alege fotografii** primește selecții multiple. Pentru copertă, poster manual, Open Graph sau o imagine inserată în text, folosește **Încarcă fotografie optimizată**. Selectorul de asset-uri Sanity rămâne disponibil pentru imaginile deja încărcate.
+
+Selectorul MP4 verifică aceleași codecuri și aceeași limită de 20 MiB și încearcă să extragă un cadru în browser. Un poster ales manual are prioritate. Linkurile și fișierele video editoriale existente rămân compatibile cu schema. Conversia MOV/HEVC în MP4 H.264/AAC se face înainte de upload, cu opțiunile de mai sus.
+
+## Catalogul Servicii
+
+- În Studio, deschide `/servicii/admin`. Cele 14 documente importate acoperă cele 11 secțiuni existente și producția tehnică, broadcastul și închirierea de echipamente din catalogul SEO. Ancorele migrate rămân stabile. Secțiunile **Podium și scenă modulară** și **Schelă aluminiu și Truss** preiau dimensiunile și cantitățile din `gear-table.ts` după pozițiile selectate.
+- Pe calculator, `/servicii?previzualizare=1` arată catalogul original pentru verificarea designului. Ruta normală `/servicii` citește doar catalogul publicat. Metadatele SEO ale fiecărui serviciu alimentează entitățile Schema.org. Sitemap-ul păstrează o singură adresă canonică pentru pagină, deoarece fragmentele sunt ancore.
+- În Noutăți, Oferte și Portofoliu, câmpul **Servicii asociate** permite selecția multiplă. Pagina Servicii afișează automat proiectele publicate și ofertele active care indică serviciul. Etichetele tehnice originale ale proiectelor rămân disponibile. Referințele sunt slabe pentru ca un serviciu să poată fi retras fără să blocheze documentele asociate.
+- Reluarea importului folosește `npx.cmd sanity exec scripts/migrate-services.ts --with-user-token -- --write-drafts --project=h1hfty3l`. Scriptul păstrează documentele și asocierile existente. După aprobare, verifică și publică întâi catalogul, apoi ciornele cu asocieri, coordonat cu lansarea site-ului.
+- După lansarea endpointului actualizat, extinde filtrul webhookului existent la `coalesce(after()._type, before()._type) in ["news", "offer", "portfolio", "service"]`. Păstrează excluderile pentru ciorne și versiuni. Evenimentele Servicii trimit către IndexNow pagina canonică `/servicii`, fără fragmente.

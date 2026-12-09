@@ -1,45 +1,18 @@
 import { getPublishedId, defineArrayMember, defineField, defineType } from "sanity";
-import { apiVersion } from "./env";
-import { directVideo, sections, slugPattern, videoEmbed, type EditorialType } from "./editorial";
+import { sections, slugPattern, type EditorialType } from "./editorial";
+import { MediaGalleryInput, MediaImageInput } from "./MediaInputs";
+import { defineMediaVideo } from "./media-schema";
+import { portfolioSchemas } from "./portfolio-schema";
+import { serviceReferences, serviceSchema } from "./service-schema";
 
 const image = defineType({
   name: "editorialImage", title: "Imagine", type: "image", options: { hotspot: true },
-  fields: [defineField({ name: "alt", title: "Text alternativ", type: "string", validation: (rule) => rule.required() })],
-});
-
-const video = defineType({
-  name: "editorialVideo", title: "Videoclip", type: "object",
+  components: { input: MediaImageInput },
   fields: [
-    defineField({ name: "file", title: "Fișier MP4", type: "file", options: { accept: "video/mp4,.mp4" },
-      description: "Pentru clipuri scurte. Pentru materiale mari, folosește un link video.",
-      validation: (rule) => rule.custom(async (value, { getClient }) => {
-        if (!value?.asset?._ref) return true;
-        const asset = await getClient({ apiVersion }).fetch<{ mimeType: string; size: number } | null>(
-          '*[_id == $id][0]{mimeType,size}', { id: value.asset._ref },
-        );
-        return asset?.mimeType === "video/mp4" && asset.size <= 20 * 1024 * 1024
-          ? true : "Selectează un fișier MP4 de maximum 20 MiB sau folosește un link video.";
-      }),
-    }),
-    defineField({ name: "embedUrl", title: "Link YouTube / Vimeo", type: "url",
-      validation: (rule) => rule.custom((value) => !value || !!videoEmbed(value) || "Adaugă un link HTTPS către un videoclip YouTube sau Vimeo."),
-    }),
-    defineField({ name: "mp4Url", title: "Link direct MP4", type: "url",
-      validation: (rule) => rule.uri({ scheme: ["https"], allowRelative: true })
-        .custom((value) => !value || !!directVideo(value) || "Adaugă un link direct HTTPS către un fișier .mp4."),
-    }),
-    defineField({ name: "poster", title: "Poster personalizat", type: "editorialImage",
-      description: "Opțional. Înlocuiește miniatura automată YouTube/Vimeo. Pentru MP4, poți alege aici imaginea afișată înainte de redare.",
-    }),
-    defineField({ name: "title", title: "Titlu video", type: "string" }),
-    defineField({ name: "description", title: "Descriere video", type: "text", rows: 2 }),
-    defineField({ name: "uploadDate", title: "Data publicării video", type: "datetime" }),
+    defineField({ name: "alt", title: "Text alternativ", type: "string", validation: (rule) => rule.required() }),
+    defineField({ name: "title", title: "Titlu imagine", type: "string" }),
+    defineField({ name: "caption", title: "Legendă", type: "string" }),
   ],
-  validation: (rule) => rule.custom((value) => {
-    if (!value) return true;
-    const count = [value.file, value.embedUrl, value.mp4Url].filter(Boolean).length;
-    return count === 1 || "Alege o singură sursă video.";
-  }),
 });
 
 const body = defineType({
@@ -86,8 +59,9 @@ function documentSchema(type: EditorialType) {
       }),
       defineField({ name: "description", title: "Descriere scurtă", type: "text", group: "content", rows: 3, validation: (rule) => rule.required() }),
       defineField({ name: "body", title: "Conținut", type: "editorialBody", group: "content" }),
+      serviceReferences("content"),
       defineField({ name: "mainImage", title: "Imagine principală", type: "editorialImage", group: "media" }),
-      defineField({ name: "gallery", title: "Galerie", type: "array", group: "media", of: [defineArrayMember({ type: "editorialImage" })] }),
+      defineField({ name: "gallery", title: "Galerie", type: "array", group: "media", components: { input: MediaGalleryInput }, of: [defineArrayMember({ type: "editorialImage" })] }),
       defineField({ name: "video", title: "Video principal", type: "editorialVideo", group: "media" }),
       defineField({ name: "publishedAt", title: "Data publicării", type: "datetime", group: "visibility",
         validation: (rule) => rule.custom((value, { document }) =>
@@ -127,4 +101,4 @@ function documentSchema(type: EditorialType) {
   });
 }
 
-export const schema = { types: [image, video, body, documentSchema("news"), documentSchema("offer")] };
+export const schema = { types: [image, defineMediaVideo("editorialVideo"), body, serviceSchema, documentSchema("news"), documentSchema("offer"), ...portfolioSchemas] };

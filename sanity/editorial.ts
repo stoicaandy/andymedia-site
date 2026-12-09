@@ -53,7 +53,7 @@ export function videoEmbed(input?: string) {
 
 export function directVideo(input?: string) {
   if (!input) return;
-  if (input === "/noutati/video-2017.mp4") return input;
+  if (["/noutati/video-2017.mp4", "/portofoliu/portf1/video.mp4", "/portofoliu/portf3/video.mp4"].includes(input)) return input;
   try {
     const url = new URL(input);
     if (url.protocol === "https:" && !url.username && !url.password && /\.mp4$/i.test(url.pathname)) {

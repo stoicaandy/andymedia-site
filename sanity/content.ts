@@ -4,6 +4,7 @@ import { apiVersion, dataset, projectId } from "./env";
 import { editorialTag, slugPattern, type EditorialType } from "./editorial";
 import { legacyEntries } from "./legacy";
 import type { EditorialEntry } from "./content-types";
+import { serviceLinksProjection } from "./service-projection";
 
 const client = projectId && process.env.SANITY_USE_LEGACY_CONTENT !== "1" ? createClient({
   apiVersion, dataset, projectId, useCdn: false, perspective: "published",
@@ -14,11 +15,12 @@ const publicFilter = `_type in ["news", "offer"] && !(_id in path("drafts.**"))
   && !(_id in path("versions.**")) && archived != true
   && defined(slug.current) && slug.current != "admin"`;
 
+const videoAsset = '"fileUrl": select(!defined(verifiedAsset) || verifiedAsset == file.asset._ref => file.asset->url)';
 const summary = `_id, _type, "slug": slug.current, title, description, mainImage, ogImage,
   publishedAt, "modifiedAt": _updatedAt, showOnHome, pinned, priority,
   highlights, price, previousPrice, currency, validFrom, validUntil, offerStatus,
-  video{..., "fileUrl": file.asset->url},
-  "previewVideo": body[_type == "editorialVideo"][0]{..., "fileUrl": file.asset->url}`;
+  video{..., ${videoAsset}},
+  "previewVideo": body[_type == "editorialVideo"][0]{..., ${videoAsset}}`;
 
 const options = { next: { tags: [editorialTag], revalidate: 60 } };
 
@@ -42,8 +44,8 @@ export const getEntry = cache(async (type: EditorialType, slug: string) => {
   if (!client) return legacyEntries.find((entry) => entry._type === type && entry.slug === slug) ?? null;
   return client.fetch<EditorialEntry | null>(
     `*[${publicFilter} && _type == $type && slug.current == $slug] | order(_id asc)[0]{
-      ${summary}, seoTitle, seoDescription, gallery, links,
-      body[]{..., _type == "editorialVideo" => {"fileUrl": file.asset->url}}
+      ${summary}, seoTitle, seoDescription, gallery, links, ${serviceLinksProjection},
+      body[]{..., _type == "editorialVideo" => {${videoAsset}}}
     }`, { type, slug }, options,
   );
 });

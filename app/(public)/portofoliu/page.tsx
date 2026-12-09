@@ -2,7 +2,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import PortfolioGrid from "@/app/components/PortfolioGrid";
-import { portfolioItems } from "@/app/data/portfolio";
+import { getPortfolio } from "@/sanity/portfolio-content";
+import { portfolioCard } from "@/sanity/portfolio-present";
 import { SITE } from "@/app/data/site";
 
 const SEO_TITLE =
@@ -57,7 +58,8 @@ export const metadata: Metadata = {
   },
 };
 
-export default function Page() {
+export default async function Page() {
+  const portfolioItems = await Promise.all((await getPortfolio()).map(portfolioCard));
   const pageSchema = {
     "@context": "https://schema.org",
 

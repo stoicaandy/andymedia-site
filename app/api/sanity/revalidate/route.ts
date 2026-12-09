@@ -3,6 +3,7 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { after } from "next/server";
 import { SITE_URL } from "@/app/data/site";
 import { editorialPath, editorialTag, sections, slugPattern } from "@/sanity/editorial";
+import { portfolioPath } from "@/sanity/portfolio-types";
 
 type Event = { type?: unknown; slug?: unknown; previousSlug?: unknown };
 
@@ -43,15 +44,18 @@ export async function POST(request: Request) {
     return Response.json({ ok: false }, { status: 400 });
   }
   const type = event?.type;
-  if (type !== "news" && type !== "offer") return Response.json({ ok: false }, { status: 400 });
+  if (type !== "news" && type !== "offer" && type !== "portfolio" && type !== "service") return Response.json({ ok: false }, { status: 400 });
 
   const slugs = [event?.slug, event?.previousSlug].filter((slug): slug is string =>
     typeof slug === "string" && slug.length <= 96 && slugPattern.test(slug) && slug !== "admin",
   );
-  const detailPaths = [...new Set(slugs.map((slug) => editorialPath(type, slug)))];
-  const listingPath = `/${sections[type].path}`;
+  const listingPath = type === "service" ? "/servicii" : type === "portfolio" ? portfolioPath : `/${sections[type].path}`;
+  const detailPaths = type === "service" ? ["/servicii"] : [...new Set(slugs.map(
+    (slug) => type === "portfolio" ? `${portfolioPath}/${slug}` : editorialPath(type, slug),
+  ))];
   revalidateTag(editorialTag, { expire: 0 });
   for (const path of ["/", listingPath, "/sitemap.xml", ...detailPaths]) revalidatePath(path);
+  if (type === "portfolio" || type === "offer") revalidatePath("/servicii");
   if (type === "offer") revalidatePath("/cere-oferta");
   if (process.env.VERCEL_ENV === "production") after(() => notifyIndexNow(detailPaths));
   return Response.json({ ok: true });

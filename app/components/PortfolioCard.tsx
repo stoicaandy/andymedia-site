@@ -1,191 +1,77 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
-import type { PortfolioItem } from "@/app/data/portfolio";
-
-type LightboxImage = { src: string; alt?: string };
+import Image from "next/image";
+import Link from "next/link";
+import type { PortfolioCardData } from "@/sanity/portfolio-present";
+import EditorialVideo from "./EditorialVideo";
+import ServiceLinks from "./ServiceLinks";
 
 type Props = {
-  item: PortfolioItem;
+  item: PortfolioCardData;
   priority?: boolean;
-  onOpenGallery: (images: LightboxImage[], startIndex: number) => void;
+  onOpenGallery: (images: { src: string; alt?: string }[], startIndex: number) => void;
 };
 
-function pauseAllOtherPortfolioVideos(current: HTMLVideoElement) {
-  document.querySelectorAll('video[data-portfolio-video="1"]').forEach((v) => {
-    const vid = v as HTMLVideoElement;
-    if (vid !== current && !vid.paused) {
-      try {
-        vid.pause();
-      } catch {}
-    }
-  });
-}
-
 export default function PortfolioCard({ item, priority = false, onOpenGallery }: Props) {
-  const base = `/portofoliu/${item.media.folder}`;
-
-  // ✅ video poate fi local sau extern
-  const videoSrc = item.media.videoUrl ?? `${base}/video.mp4`;
-
-  const posterSrc = item.media.poster ? `${base}/poster.jpg` : `${base}/1.jpg`;
-
-  const photos = useMemo(() => {
-    const n = Math.max(1, item.media.photosCount);
-    const arr: string[] = [];
-    for (let i = 1; i <= n; i++) arr.push(`${base}/${i}.jpg`);
-    return arr;
-  }, [base, item.media.photosCount]);
-
-  const gallery = useMemo<LightboxImage[]>(
-    () => photos.map((src) => ({ src, alt: item.title })),
-    [photos, item.title]
-  );
-
-  const hasVideoInCard = !!item.media.hasVideo; // poate fi local sau extern
-
-  const videoRef = useRef<HTMLVideoElement | null>(null);
-  const [isPortraitVideo, setIsPortraitVideo] = useState(false);
-
-  const THUMBS_MAX = 6;
-  const thumbs = useMemo(() => {
-    const arr = photos.slice(1);
-    const shown = arr.slice(0, THUMBS_MAX);
-    const remaining = arr.length - shown.length;
-    return { shown, remaining };
-  }, [photos]);
+  const { photos, video } = item;
+  const thumbnails = photos.slice(1, photos.length > 7 ? 6 : 7);
+  const remaining = photos.length - 1 - thumbnails.length;
 
   return (
     <article className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 md:p-5 backdrop-blur-sm">
-      {/* MAIN MEDIA */}
-      <div className="overflow-hidden rounded-2xl border border-white/10 bg-black">
-        <div className="relative w-full pt-[56.25%]">
-          <div className="absolute inset-0">
-            {hasVideoInCard ? (
-              <video
-                ref={videoRef}
-                data-portfolio-video="1"
-                src={videoSrc}
-                poster={posterSrc}
-                controls
-                playsInline
-                preload={priority ? "metadata" : "none"}
-                className={[
-                  "h-full w-full",
-                  isPortraitVideo ? "object-contain bg-black" : "object-cover",
-                ].join(" ")}
-                onLoadedMetadata={(e) => {
-                  const v = e.currentTarget;
-                  setIsPortraitVideo(v.videoHeight > v.videoWidth);
-                }}
-                onPlay={(e) => pauseAllOtherPortfolioVideos(e.currentTarget)}
-              />
-            ) : (
-              <img
-                src={posterSrc}
-                alt={item.title}
-                className="h-full w-full object-cover"
-                loading={priority ? "eager" : "lazy"}
-                decoding="async"
-              />
-            )}
-
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/50 via-black/10 to-transparent opacity-90" />
-
-            <div className="pointer-events-none absolute inset-0 flex items-end justify-between p-4">
-              <div className="text-xs uppercase tracking-[0.22em] text-white/80">
-                {item.category}
-              </div>
-
-              <div className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs text-white/85">
-                {hasVideoInCard ? "VIDEO" : "FOTO"} • {item.media.photosCount} foto
-              </div>
+      {(video || item.cover) && <div className="overflow-hidden rounded-2xl border border-white/10 bg-black">
+        <div className="relative aspect-video w-full">
+          {video ? <EditorialVideo title={item.title} {...video} compact fixedFrame /> : item.cover && (
+            <Image src={item.cover} alt={item.coverAlt} fill className="object-cover"
+              sizes="(max-width: 768px) 100vw, 520px" loading={priority ? "eager" : "lazy"} />
+          )}
+          <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-black/50 via-black/10 to-transparent opacity-90" />
+          <div className="pointer-events-none absolute inset-0 z-10 flex items-end justify-between p-4">
+            <div className="text-xs uppercase tracking-[0.22em] text-white/80">{item.category}</div>
+            <div className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs text-white/85">
+              {video ? "VIDEO" : "FOTO"}{photos.length > 0 && ` • ${photos.length} foto`}
             </div>
           </div>
         </div>
-      </div>
+      </div>}
 
-      {/* THUMBS */}
-      {photos.length > 1 && (
-        <div className="mt-3 grid grid-cols-6 gap-2">
-          {thumbs.shown.map((src, i) => {
-            const realIndex = i + 1;
-            return (
-              <button
-                key={src}
-                type="button"
-                onClick={() => onOpenGallery(gallery, realIndex)}
-                className="relative overflow-hidden rounded-xl border border-white/10 bg-black aspect-[3/2]"
-                aria-label="Deschide poza"
-              >
-                <img
-                  src={src}
-                  alt=""
-                  className="h-full w-full object-cover opacity-95"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </button>
-            );
-          })}
+      {thumbnails.length > 0 && <div className="mt-3 grid grid-cols-6 gap-2">
+        {thumbnails.map((photo, index) => <button key={photo.key} type="button" onClick={() => onOpenGallery(photos, index + 1)}
+          className="relative aspect-[3/2] overflow-hidden rounded-xl border border-white/10 bg-black" aria-label={photo.alt || "Deschide poza"}>
+          <Image src={photo.thumbnail} alt="" fill sizes="100px" className="object-cover opacity-95"
+            placeholder={photo.blur ? "blur" : "empty"} blurDataURL={photo.blur} />
+        </button>)}
+        {remaining > 0 && <button type="button" onClick={() => onOpenGallery(photos, thumbnails.length + 1)}
+          className="relative aspect-[3/2] overflow-hidden rounded-xl border border-white/10 bg-white/10 hover:bg-white/15"
+          aria-label={`Încă ${remaining} poze`}>
+          <span className="absolute inset-0 grid place-items-center font-medium text-white">+{remaining}</span>
+        </button>}
+      </div>}
 
-          {thumbs.remaining > 0 && (
-            <button
-              type="button"
-              onClick={() => onOpenGallery(gallery, thumbs.shown.length + 1)}
-              className="relative overflow-hidden rounded-xl border border-white/10 bg-white/10 aspect-[3/2] hover:bg-white/15 transition"
-              aria-label={`Încă ${thumbs.remaining} poze`}
-            >
-              <div className="absolute inset-0 flex items-center justify-center">
-                <div className="text-white font-medium">+{thumbs.remaining}</div>
-              </div>
-            </button>
-          )}
-        </div>
-      )}
-
-      {/* TEXT */}
       <div className="mt-4">
-        <h3 className="text-lg md:text-xl font-medium text-white">
-          {item.title} <span className="text-amber-300">.</span>
+        <h3 className="text-lg font-medium text-white md:text-xl">
+          <Link href={`/portofoliu/${item.slug}`} className="hover:text-amber-300">{item.title}</Link>{" "}
+          <span className="text-amber-300">.</span>
         </h3>
-
         <div className="mt-2 flex flex-wrap gap-2 text-xs text-white/70">
-          <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1">
-            {item.location}
-          </span>
-          <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1">
-            {item.date}
-          </span>
+          {[item.location, item.date].filter(Boolean).map((text) => <span key={text} className="rounded-full border border-white/10 bg-white/5 px-3 py-1">{text}</span>)}
         </div>
-
-        <p className="mt-3 text-sm md:text-base text-zinc-300 leading-relaxed">
-          {item.summary}
-        </p>
-
-        {item.services?.length ? (
-          <ul className="mt-4 list-disc pl-5 space-y-1 text-sm text-white/80">
-            {item.services.map((s) => (
-              <li key={s}>{s}</li>
-            ))}
+        <p className="mt-3 text-sm leading-relaxed text-zinc-300 md:text-base">{item.summary}</p>
+        <ServiceLinks variant="portfolio" services={item.serviceLinks} className="mt-4" />
+        {!item.serviceLinks?.length && !!item.technicalServices?.length && <div className="mt-4">
+          <p className="text-sm font-medium text-white">Detalii din fișa tehnică</p>
+          <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-white/80">
+            {item.technicalServices.map((service, index) => <li key={index}>{service}</li>)}
           </ul>
-        ) : null}
-
+        </div>}
         <div className="mt-5 flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            onClick={() => onOpenGallery(gallery, 0)}
-            className="rounded-md border border-white/10 bg-white/5 px-4 py-2 text-sm text-white/85 hover:bg-white/10 transition"
-          >
+          {photos.length > 0 && <button type="button" onClick={() => onOpenGallery(photos, 0)}
+            className="rounded-md border border-white/10 bg-white/5 px-4 py-2 text-sm text-white/85 transition hover:bg-white/10">
             Vezi poze (zoom)
-          </button>
-
-          <a
-            href="/cere-oferta"
-            className="rounded-md bg-amber-400 px-4 py-2 text-sm font-medium text-black hover:bg-amber-300 transition"
-          >
+          </button>}
+          <Link href="/cere-oferta" className="rounded-md bg-amber-400 px-4 py-2 text-sm font-medium text-black transition hover:bg-amber-300">
             Cere ofertă
-          </a>
+          </Link>
         </div>
       </div>
     </article>
