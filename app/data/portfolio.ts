@@ -1,20 +1,21 @@
+
 export type PortfolioMediaAuto = {
-  folder: string;        // ex: "portf1"
-  photosCount: number;   // ex: 4 => 1.jpg..4.jpg
+  folder: string;
+  photosCount: number;
 
-  hasVideo?: boolean;    // dacă există video (local sau extern)
-  poster?: boolean;      // dacă există poster.jpg în folder (pentru video)
+  hasVideo?: boolean;
+  poster?: boolean;
 
-  videoUrl?: string;     // ✅ MP4 extern (ex: https://www.andymusic.ro/scena-iasi.mp4)
-  youtubeId?: string;    // ✅ YouTube DOAR în lightbox (ex: "dQw4w9WgXcQ")
+  videoUrl?: string;
+  youtubeId?: string;
 };
 
 export type PortfolioItem = {
   slug: string;
   title: string;
   location: string;
-  date: string;      // ex: "2025-10"
-  category: string;  // ex: "Corporate"
+  date: string;
+  category: string;
   summary: string;
   services: string[];
   tags: string[];
@@ -24,14 +25,33 @@ export type PortfolioItem = {
 export const portfolioItems: PortfolioItem[] = [
   {
     slug: "portf1-eveniment-x",
-    title: "Balul Vietii – Andra Maruta , SoundCheck Band",
+
+    title: "Balul Vieții – Andra Măruță & SoundCheck Band",
+
     location: "Iași",
+
     date: "2025-09",
+
     category: "Corporate",
+
     summary:
-      "Colaborare impecabila, montaj rapid, control complet în sală. Execuție stabilă, fără improvizații.",
-    services: ["Instalatie PA", "Lumini Scena", "Ecrane LED"],
-    tags: ["sonorizare iași", "corporate", "lumini"],
+      "Producție tehnică pentru Balul Vieții din Iași, cu participarea artistei Andra Măruță și SoundCheck Band. ANDYmedia a asigurat sistemul profesional de sonorizare PA, luminile de scenă și ecranele LED. Montaj eficient, coordonare tehnică și control pe întreaga durată a evenimentului.",
+
+    services: [
+      "Sonorizare profesională – sistem PA",
+      "Lumini de scenă",
+      "Ecrane LED",
+    ],
+
+    tags: [
+      "Andra Măruță",
+      "SoundCheck Band",
+      "Balul Vieții",
+      "Sonorizare Iași",
+      "Producție tehnică",
+      "Evenimente corporate",
+    ],
+
     media: {
       folder: "portf1",
       photosCount: 3,
@@ -42,34 +62,77 @@ export const portfolioItems: PortfolioItem[] = [
 
   {
     slug: "portf2-eveniment-x",
-    title: "Concert De Craciun – Pepe , Viorica Macovei , Fuego",
+
+    title: "Concert de Crăciun – Pepe, Viorica Macovei și Fuego",
+
     location: "Ion Neculce",
+
     date: "2024-12",
+
     category: "Producție",
+
     summary:
-      "Un concert de Craciun pe care l-am orgnizat 2 ani la rand. Multumim pentru incredere Ion Neculce!",
-    services: ["Instalatie PA", "Lumini& Ecrane LED", "Scena - Regie"],
-    tags: ["broadcast", "led", "workflow"],
+      "Concert de Crăciun organizat în comuna Ion Neculce, județul Iași, cu participarea artiștilor Pepe, Viorica Macovei și Fuego. ANDYmedia a asigurat producția tehnică, sistemul de sonorizare PA, luminile de scenă, ecranele LED, scena și regia tehnică. Un proiect realizat doi ani consecutiv, bazat pe continuitate și încredere.",
+
+    services: [
+      "Sonorizare profesională – sistem PA",
+      "Lumini de scenă",
+      "Ecrane LED",
+      "Scenotehnică",
+      "Regie tehnică",
+    ],
+
+    tags: [
+      "Pepe",
+      "Viorica Macovei",
+      "Fuego",
+      "Concert de Crăciun",
+      "Ion Neculce",
+      "Sonorizare concerte",
+      "Producție tehnică",
+    ],
+
     media: {
       folder: "portf2",
       photosCount: 5,
       hasVideo: true,
       poster: false,
 
-      // ✅ MP4 extern (rulează direct în card)
-      videoUrl: "https://www.andymusic.ro/scena-iasi.mp4",
+      videoUrl:
+        "https://www.andymusic.ro/scena-iasi.mp4",
     },
   },
 
   {
     slug: "portf3-eveniment-x",
-    title: "Balul absolvirii UMF Iasi",
+
+    title: "Balul absolvirii UMF Iași – SoundCheck Band",
+
     location: "Iași",
+
     date: "2019-07",
-    category: "Productie",
-    summary: "Trupa Soundcheck",
-    services: ["Instalatie PA", "Lumini&Ecrane LED"],
-    tags: ["Banchet", "lumini", "sunet", "LED Screen"],
+
+    category: "Producție",
+
+    summary:
+      "Producție tehnică pentru balul absolvirii Universității de Medicină și Farmacie din Iași, cu participarea SoundCheck Band. ANDYmedia a asigurat sistemul de sonorizare PA, luminile de scenă și ecranele LED, adaptate unui eveniment universitar cu program artistic live.",
+
+    services: [
+      "Sonorizare profesională – sistem PA",
+      "Lumini de scenă",
+      "Ecrane LED",
+    ],
+
+    tags: [
+      "UMF Iași",
+      "SoundCheck Band",
+      "Balul absolvirii",
+      "Evenimente universitare",
+      "Sonorizare Iași",
+      "Trupe live",
+      "Ecrane LED",
+    ],
+
     media: {
       folder: "portf3",
       photosCount: 5,
@@ -80,25 +143,44 @@ export const portfolioItems: PortfolioItem[] = [
 
   {
     slug: "portf4-eveniment-x",
-    title: "GALA K1 – Competitie Sportiva",
+
+    title: "Gala K1 Iași – Producție tehnică pentru competiție sportivă",
+
     location: "Iași",
+
     date: "2025-07",
-    category: "Productie",
-    summary: "O colaborare impecabila cu partenerii nostri Sincroline.",
-    services: ["Regie Sunet", "Instalatie PA", "Ecrane LED", "Lumini"],
-    tags: ["Instalatie PA", "Lumini & Ecrane LED", "Scena - Regie"],
+
+    category: "Producție",
+
+    summary:
+      "Producție tehnică pentru Gala K1 din Iași, realizată în colaborare cu partenerii Sincroline. ANDYmedia a asigurat regia de sunet, sistemul profesional de sonorizare PA, ecranele LED și luminile de scenă, integrate în desfășurarea competiției sportive.",
+
+    services: [
+      "Regie de sunet",
+      "Sonorizare profesională – sistem PA",
+      "Ecrane LED",
+      "Lumini de scenă",
+    ],
+
+    tags: [
+      "Gala K1",
+      "K1 Iași",
+      "Sincroline",
+      "Evenimente sportive",
+      "Regie de sunet",
+      "Sonorizare Iași",
+      "Producție tehnică",
+    ],
+
     media: {
       folder: "portf4",
       photosCount: 5,
-
-      // ✅ activează video în card + folosește link extern
       hasVideo: true,
-      videoUrl: "https://www.andymusic.ro/gala-k1-iasi.mp4",
+
+      videoUrl:
+        "https://www.andymusic.ro/gala-k1-iasi.mp4",
 
       poster: false,
-
-      // ✅ dacă vrei un poster dedicat: pune public/portofoliu/portf4/poster.jpg și schimbă:
-      // poster: true,
     },
   },
 ];

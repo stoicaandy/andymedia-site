@@ -3,19 +3,42 @@ import Link from "next/link";
 import ServicesZoomClient from "../components/ServicesZoomClient";
 import ZoomSingleCard from "../components/ZoomSingleCard";
 
+import { SITE } from "@/app/data/site";
+
+const SEO_TITLE = "Servicii sonorizare, lumini și ecrane LED Iași";
+
+const SEO_DESCRIPTION =
+  "Sonorizare profesională d&b audiotechnik, sunetist, mixaj live, lumini DMX, ecrane LED, scenă și producție tehnică pentru evenimente în Iași și România.";
+
+const canonicalUrl = `${SITE.url}/servicii`;
+const ogImage = `${SITE.url}/og/schela-lumini-iasi.jpg`;
+
 export const metadata: Metadata = {
-  title:
-    "Servicii evenimente Iași | Sonorizare d&b, concerte, lumini, LED, DJ, scenă – ANDYmedia",
-  description:
-    "Servicii complete pentru evenimente publice si private: sonorizare profesională (d&b audiotechnik), măsurători acustice (Smaart/REW), conferințe corporate, concerte și spectacole, lumini control DMX, ecrane LED cu conținut live (Resolume), DJ adaptat publicului, scenă, operatori, transport, montaj, consultanță și booking artiști. ANDYmedia – Andy Stoica (ANDYmusic).",
-  alternates: { canonical: "/servicii" },
+  title: SEO_TITLE,
+  description: SEO_DESCRIPTION,
+  alternates: { canonical: canonicalUrl },
   openGraph: {
-    title:
-      "Servicii evenimente Iași | Sonorizare d&b, concerte, lumini, LED, DJ, scenă – ANDYmedia",
-    description:
-      "Sunet calibrat (Smaart/REW), mixaj controlat, lumini programate (DMX) și ecrane LED cu content live (Resolume). Conferințe corporate + concerte/spectacole + DJ adaptat publicului + scenă dimensionată corect.",
-    url: "/servicii",
+    title: `${SEO_TITLE} | ${SITE.brand}`,
+    description: SEO_DESCRIPTION,
+    url: canonicalUrl,
+    siteName: SITE.brand,
+    locale: "ro_RO",
     type: "website",
+    images: [
+      {
+        url: ogImage,
+        width: 1200,
+        height: 630,
+        alt: "ANDYmedia – producție tehnică și lumini de scenă în Iași",
+        type: "image/jpeg",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${SEO_TITLE} | ${SITE.brand}`,
+    description: SEO_DESCRIPTION,
+    images: [ogImage],
   },
 };
 
@@ -51,9 +74,9 @@ const quickNav = [
 const serviceBlocks: ServiceBlock[] = [
   {
     id: "sonorizare",
-    title: "Sonorizare profesională evenimente (Iași / Moldova)",
+    title: "Sonorizare profesională pentru evenimente în Iași și România",
     subtitle:
-      "Nu „punem boxe”. Proiectăm un sistem PA potrivit locației, îl montăm corect și îl calibrăm ca să sune curat, uniform și fără microfonii.",
+      "Nu „punem boxe”. Proiectăm un sistem PA potrivit locației, îl montăm corect și îl calibrăm pentru un sunet clar, uniform și cu risc redus de microfonie.",
     whatClientThinks:
       "„Vreau și eu niște boxe și niște microfoane… și să nu fie scumpe.”",
     whatUsuallyHappens: [
@@ -64,10 +87,10 @@ const serviceBlocks: ServiceBlock[] = [
     whatWeDo: [
       "Alegem sistemul potrivit locației (inclusiv soluții premium: d&b audiotechnik) și dimensionăm corect.",
       "Montaj corect: acoperire uniformă, aliniere și optimizare FOH & monitor.",
-      "Măsurători acustice reale cu microfon de măsură (Isemcon / UMIK-1) + Smaart / REW / Open Sound Meter: aliniere, room EQ și control pe feedback.",
+      "Măsurători acustice cu microfon de măsură (Isemcon / UMIK-1) și Smaart, REW sau Open Sound Meter: aliniere, egalizare și controlul microfoniei.",
     ],
     keywordsLine:
-      "Căutări frecvente: sonorizare Iași, sistem PA, d&b audiotechnik, sunetist Iași, măsurători acustice.",
+      "Disponibil în Iași și la nivel național: sistem PA dimensionat pentru locație, măsurători acustice și sunetist pentru operarea evenimentului.",
     image: {
       src: "/servicii/pa-db.jpg",
       alt: "Proiectare sistem PA (d&b) – simulare / optimizare acoperire",
@@ -78,9 +101,9 @@ const serviceBlocks: ServiceBlock[] = [
 
   {
     id: "conferinte",
-    title: "Conferințe, corporate & evenimente business (panel / prezentări / Q&A)",
+    title: "Sonorizare conferințe și evenimente corporate (panel / prezentări / Q&A)",
     subtitle:
-      "La corporate nu ai voie să „ghicești”: speech clar, volum uniform, microfonie zero și control pe momente (intro, panel, Q&A).",
+      "La corporate nu ai voie să „ghicești”: voce clară, volum uniform, controlul microfoniei și al momentelor (intro, panel, Q&A).",
     whatClientThinks:
       "„Avem o conferință: câteva microfoane și un sistem… să se audă.”",
     whatUsuallyHappens: [
@@ -94,7 +117,7 @@ const serviceBlocks: ServiceBlock[] = [
       "Integrare cu prezentări (HDMI), LED / proiecție, muzică intro/outro și înregistrare/livestream la cerere.",
     ],
     keywordsLine:
-      "Căutări frecvente: sonorizare conferință Iași, microfoane conferință, panel, evenimente corporate.",
+      "Soluții pentru conferințe în Iași și România: microfoane, sonorizare pentru discursuri și integrarea prezentărilor.",
     image: {
       src: "/servicii/conferinta-congres.jpg",
       alt: "Conferință / congres: setup audio pentru speech și prezentări",
@@ -105,7 +128,7 @@ const serviceBlocks: ServiceBlock[] = [
 
   {
     id: "concerte",
-    title: "Concerte / spectacole / trupe live – producție tehnică completă",
+    title: "Sonorizare concerte, festivaluri și trupe live – producție tehnică completă",
     subtitle:
       "La show-uri nu e despre „tare”. E despre impact și control: PA dimensionat corect, mixaj coerent, monitoare ok și un setup care ține tot evenimentul.",
     whatClientThinks:
@@ -121,7 +144,7 @@ const serviceBlocks: ServiceBlock[] = [
       "Operatori dedicați + disciplină de show: control pe momente, schimbări, guest-uri, prezentatori.",
     ],
     keywordsLine:
-      "Căutări frecvente: sonorizare concert Iași, spectacole Iași, trupă live, festival, sistem PA d&b.",
+      "Producție tehnică pentru concerte și festivaluri, cu sisteme PA dimensionate și echipă de operare FOH și monitoare.",
     image: {
       src: "/servicii/concert2.jpg",
       alt: "Concert / spectacol: producție tehnică completă (sunet, scenă, lumini)",
@@ -132,7 +155,7 @@ const serviceBlocks: ServiceBlock[] = [
 
   {
     id: "mixaj",
-    title: "Regie & Mixaj: de ce unele evenimente sună „ca pe CD”",
+    title: "Sunetist și regie audio – mixaj live FOH",
     subtitle:
       "Diferența majoră nu e doar echipamentul, ci controlul: mixaj în timp real + procesare serioasă, aplicată în live.",
     whatClientThinks: "„Dacă e mixer, se aude bine, nu?”",
@@ -147,7 +170,7 @@ const serviceBlocks: ServiceBlock[] = [
       "Stabilitate și routing profesionist (unde e nevoie).",
     ],
     keywordsLine:
-      "Căutări frecvente: mixaj live Iași, regie audio, procesare VST multicanal.",
+      "Servicii de sunetist în Iași și România: mixaj live, regie audio și procesare VST multicanal, în funcție de proiect.",
     image: {
       src: "/servicii/mixer-digital.jpg",
       alt: "Mixer digital pentru mixaj live la evenimente",
@@ -158,7 +181,7 @@ const serviceBlocks: ServiceBlock[] = [
 
   {
     id: "lumini",
-    title: "Lumini scenice & ambientale (controlate)",
+    title: "Lumini profesionale de scenă și iluminat ambiental",
     subtitle:
       "Lumina bună nu e despre „aparate multe”. E despre design + control: momente, tranziții, atmosferă.",
     whatClientThinks: "„Niște lumini… orice, să fie.”",
@@ -173,7 +196,7 @@ const serviceBlocks: ServiceBlock[] = [
       "La evenimente complexe: programare avansată și, la cerere, simulări 3D.",
     ],
     keywordsLine:
-      "Căutări frecvente: schelă lumini, lumini ambientale, MA Lighting, Avolites.",
+      "Iluminat de scenă și ambiental pentru evenimente, cu programare DMX și operator dedicat.",
     image: {
       src: "/servicii/console-lights.jpg",
       alt: "Consolă lumini pentru control DMX la evenimente",
@@ -184,7 +207,7 @@ const serviceBlocks: ServiceBlock[] = [
 
   {
     id: "led",
-    title: "Ecrane LED & grafică vizuală (content live)",
+    title: "Închiriere ecrane LED și grafică vizuală live",
     subtitle:
       "Un LED bun nu rulează o poză în loop. Devine parte din show: branding, intro-uri, feed live, conținut adaptat în timp real.",
     whatClientThinks: "„Un ecran LED de X/Y metri.”",
@@ -199,7 +222,7 @@ const serviceBlocks: ServiceBlock[] = [
       "Integrare HDMI/camere/live feed, branding și scenografie vizuală coerentă.",
     ],
     keywordsLine:
-      "Căutări frecvente: ecrane LED Iași, LED indoor/outdoor, Resolume Arena.",
+      "Ecrane LED indoor și outdoor pentru evenimente în Iași și România, cu operare video în Resolume Arena.",
     image: {
       src: "/servicii/led-resolume.jpg",
       alt: "Ecran LED cu control de conținut în timp real",
@@ -210,7 +233,7 @@ const serviceBlocks: ServiceBlock[] = [
 ];
 
 const citiesLine =
-  "Serviciile sunt disponibile în Iași și la nivel regional/national: Bacău, Vaslui, Neamț, Suceava, Botoșani, Roman, Huși, București, Constanța și alte orașe.";
+  "Cu baza în Iași, lucrăm în Moldova și în întreaga Românie, inclusiv în Bacău, Vaslui, Neamț, Suceava, Botoșani, Roman, Huși, București și Constanța, în funcție de proiect.";
 
 export default function Page() {
   return (
@@ -219,12 +242,12 @@ export default function Page() {
         {/* INTRO */}
         <section className="mx-auto max-w-6xl px-8 md:px-10 py-14 md:py-16">
           <h1 className="text-3xl md:text-5xl font-medium leading-tight">
-            Servicii tehnice complete pentru evenimente artistice
+            Sonorizare și producție tehnică pentru evenimente în Iași și România
             <span className="text-amber-300">.</span>
           </h1>
 
           <p className="mt-6 text-zinc-300 max-w-4xl leading-relaxed">
-            ANDYmedia oferă servicii profesionale pentru evenimente:{" "}
+            ANDYmedia – Event Pro Rentals oferă servicii profesionale pentru concerte, festivaluri, conferințe, evenimente corporate și private:{" "}
             <strong>sonorizare</strong>, <strong>conferințe</strong>,{" "}
             <strong>concerte / spectacole</strong>, <strong>lumini</strong>,{" "}
             <strong>ecrane LED</strong>, <strong>scenă</strong>, <strong>DJ</strong>,
@@ -233,9 +256,17 @@ export default function Page() {
           </p>
 
           <p className="mt-4 text-zinc-300 max-w-4xl leading-relaxed">
-            Proiect coordonat de <strong>Andy Stoica (Andi Stoica)</strong>, cunoscut și
-            ca <strong>ANDYmusic</strong>. Diferența e simplă: la noi nu „închiriezi
-            niște aparate”. Primești un rezultat controlat: <strong>sunet calibrat</strong>,
+            Activitatea tehnică este coordonată de{" "}
+            <a
+              href={SITE.professionalUrl}
+              className="font-semibold text-amber-300 hover:text-amber-200 transition"
+            >
+              Andy Stoica
+            </a>
+            {" "}(Andi Stoica), cunoscut și ca <strong>ANDYmusic</strong>,
+            sunetist și inginer de sunet din Iași, activ în România.
+            Nu închiriezi doar echipamente: primești o soluție tehnică adaptată
+            evenimentului, cu <strong>sunet calibrat</strong>,
             <strong> lumini programate</strong> și <strong>vizualuri sincronizate</strong>.
           </p>
 
@@ -347,7 +378,7 @@ export default function Page() {
                 </div>
 
                 <p className="mt-4 text-sm text-zinc-400">
-                  Căutări frecvente: DJ nuntă Iași, DJ evenimente corporate, DJ petrecere Iași.
+                  Recomandăm DJ pentru nunți, petreceri private și evenimente corporate în Iași și în alte orașe, în funcție de proiect.
                 </p>
               </div>
 
@@ -413,7 +444,7 @@ export default function Page() {
                 </div>
 
                 <p className="mt-4 text-sm text-zinc-400">
-                  Căutări frecvente: scenă Iași, podium scenă, schelă lumini.
+                  Soluții de scenă, podium și schelă pentru lumini, adaptate locației și cerințelor tehnice ale evenimentului.
                 </p>
               </div>
 
@@ -437,8 +468,8 @@ export default function Page() {
             <p className="mt-4 text-zinc-300 max-w-4xl leading-relaxed">
               La booking contează două lucruri: <strong>artistul potrivit</strong> și
               <strong> coordonarea tehnică</strong> (input list, backline, soundcheck, logistică).
-              Aici lucrăm în zona de <strong>parteneri</strong>, iar pagina va fi extinsă
-              pe măsură ce publicăm lineup-uri și colaborări.
+              Lucrăm cu <strong>parteneri artistici</strong> și coordonăm cerințele
+              tehnice ale spectacolului, în funcție de proiect.
             </p>
 
             <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -452,7 +483,7 @@ export default function Page() {
               </div>
 
               <div className="rounded-xl border border-amber-300/30 bg-amber-300/10 p-5">
-                <p className="text-sm text-amber-200">Dezvoltare în “Parteneri”:</p>
+                <p className="text-sm text-amber-200">Recomandări prin partenerii ANDYmedia:</p>
                 <ul className="mt-3 space-y-2 text-zinc-100 list-disc list-inside">
                   <li>DJ recomandați (pe stiluri / tip eveniment)</li>
                   <li>Artiști & trupe live (nunți / corporate / show-uri)</li>
@@ -485,7 +516,7 @@ export default function Page() {
             </div>
 
             <p className="mt-4 text-sm text-zinc-400">
-              Căutări frecvente: formații nuntă Iași, trupe live nuntă, booking artiști.
+              Descoperă oferta de{" "}<Link href="/booking" className="text-amber-300 hover:text-amber-200 transition">booking artiști</Link>{" "}și recomandările de trupe live pentru evenimente în Iași și România.
             </p>
           </div>
 

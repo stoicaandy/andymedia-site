@@ -1,25 +1,73 @@
+
+import type { Metadata } from "next";
 import RotatingHeadline from "./components/RotatingHeadline";
 import NewsSection from "./components/NewsSection";
 import OffersSection from "./components/OffersSection";
 import Link from "next/link";
+import { SITE } from "@/app/data/site";
+
+const SEO_TITLE =
+  "Sonorizare, lumini și ecrane LED Iași | ANDYmedia";
+
+const SEO_DESCRIPTION =
+  "ANDYmedia – sonorizare profesională, lumini de scenă, închiriere ecrane LED și producție tehnică pentru concerte, festivaluri, conferințe și evenimente corporate în Iași și România.";
+
+const OG_IMAGE = "/og/schela-lumini-iasi.jpg";
+
+export const metadata: Metadata = {
+  title: {
+    absolute: SEO_TITLE,
+  },
+
+  description: SEO_DESCRIPTION,
+
+  alternates: {
+    canonical: `${SITE.url}/`,
+  },
+
+  openGraph: {
+    type: "website",
+    siteName: SITE.brand,
+    locale: "ro_RO",
+    title: SEO_TITLE,
+    description: SEO_DESCRIPTION,
+    url: `${SITE.url}/`,
+
+    images: [
+      {
+        url: `${SITE.url}${OG_IMAGE}`,
+        width: 1200,
+        height: 630,
+        alt: "ANDYmedia – sonorizare profesională, lumini și producție tehnică pentru evenimente în Iași și România",
+        type: "image/jpeg",
+      },
+    ],
+  },
+
+  twitter: {
+    card: "summary_large_image",
+    title: SEO_TITLE,
+    description: SEO_DESCRIPTION,
+    images: [`${SITE.url}${OG_IMAGE}`],
+  },
+};
 
 export default function Home() {
   return (
     <main className="relative min-h-screen text-white">
       <div id="top" />
 
-      {/* ridicat pe mobil: pt-14 (in loc de pt-20) */}
       <div className="relative z-10 pt-14 sm:pt-16 md:pt-20">
         {/* HERO */}
-        {/* pe mobil mai mic: min-h-[84vh] (in loc de 92vh) */}
         <section className="relative min-h-[84vh] sm:min-h-[88vh] md:min-h-[92vh] flex items-center overflow-hidden">
           <div className="relative z-10 mx-auto max-w-6xl px-8 md:px-10">
+
             <p className="text-[12px] md:text-sm uppercase tracking-[0.26em] text-zinc-200/85">
               Da! Ai ajuns unde trebuie.
             </p>
 
             <h1 className="mt-3 max-w-3xl text-2xl md:text-3xl lg:text-4xl font-medium leading-tight text-white/95">
-              Soluții tehnice complete pentru evenimentul tău.
+              Sonorizare, lumini și ecrane LED pentru evenimentul tău.
             </h1>
 
             <div className="mt-6 md:mt-8">
@@ -34,7 +82,11 @@ export default function Home() {
               Sunet • Lumini • LED • Scenă • Broadcast • Live / Studio Records • Booking
             </p>
 
-            {/* CTA BUTTONS (mobile: 2 coloane) */}
+            <p className="mt-3 text-xs md:text-sm text-zinc-300/80 tracking-wide">
+              Producție tehnică profesională · Iași · Moldova · România
+            </p>
+
+            {/* CTA BUTTONS */}
             <div className="mt-7 md:mt-10 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:gap-3">
               <a
                 href="#noutati"
@@ -75,18 +127,49 @@ export default function Home() {
         {/* OFERTE */}
         <OffersSection />
 
-        {/* DESPRE NOI (teaser + CTA către pagina dedicată) */}
-        <section id="despre-noi" className="scroll-mt-28 border-t border-white/5">
+        {/* DESPRE NOI */}
+        <section
+          id="despre-noi"
+          className="scroll-mt-28 border-t border-white/5"
+        >
           <div className="mx-auto max-w-6xl px-8 md:px-10 py-16 md:py-18">
             <div className="grid gap-10 md:grid-cols-2">
+
               <div>
                 <h2 className="text-xl md:text-2xl font-medium tracking-wide">
                   Despre noi <span className="text-amber-300">.</span>
                 </h2>
 
                 <p className="mt-3 text-sm md:text-base text-zinc-300/85 leading-snug max-w-xl">
-                  Producție tehnică pentru evenimente, construită pe control, claritate și execuție
-                  impecabilă. Lucrăm organizat, previzibil și adaptat fiecărui proiect.
+                  ANDYmedia – Event Pro Rentals oferă servicii profesionale
+                  de sonorizare, lumini de scenă, închiriere ecrane LED,
+                  scenotehnică, broadcast și producție tehnică pentru
+                  evenimente în Iași, Moldova și în întreaga Românie.
+                </p>
+
+                <p className="mt-4 text-sm md:text-base text-zinc-300/85 leading-snug max-w-xl">
+                  Realizăm producții tehnice pentru concerte, festivaluri,
+                  spectacole, conferințe și evenimente corporate.
+                  Lucrăm organizat, previzibil și adaptat fiecărui proiect,
+                  cu accent pe calitatea sunetului, imagine și control tehnic.
+                </p>
+
+                <p className="mt-4 text-sm md:text-base text-zinc-300/85 leading-snug max-w-xl">
+                  De la configurarea sistemelor de sonorizare și mixajul
+                  live până la integrarea luminilor și a sistemelor video,
+                  construim soluții tehnice complete pentru fiecare eveniment.
+                </p>
+
+                <p className="mt-4 text-sm text-zinc-300/85 leading-snug max-w-xl">
+                  Pentru articole, măsurători și resurse de inginerie audio,
+                  descoperă jurnalul tehnic al lui{" "}
+                  <a
+                    href={SITE.professionalUrl}
+                    className="text-amber-300 hover:text-amber-200 transition"
+                  >
+                    Andy Stoica
+                  </a>
+                  , sunetist și inginer de sunet din Iași, activ în România.
                 </p>
 
                 <div className="mt-6 flex flex-wrap gap-4">
@@ -107,6 +190,7 @@ export default function Home() {
               </div>
 
               <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 md:p-7">
+
                 <div className="text-[11px] uppercase tracking-[0.22em] text-zinc-300/70">
                   Ce primești când lucrezi cu noi
                 </div>
@@ -114,6 +198,7 @@ export default function Home() {
                 <ul className="mt-4 space-y-2 text-sm md:text-base text-zinc-200/85">
                   {[
                     "Echipamente profesionale, verificate constant",
+                    "Inginerie de sunet și operare tehnică profesională",
                     "Setup curat, organizat și eficient",
                     "Comunicare clară înainte și în timpul evenimentului",
                     "Operare atentă pe toată durata evenimentului",
@@ -126,14 +211,22 @@ export default function Home() {
                   ))}
                 </ul>
 
-                <div className="mt-6">
+                <div className="mt-6 flex flex-wrap gap-5">
                   <Link
                     href="/echipamente"
                     className="text-sm text-zinc-300/85 hover:text-white transition"
                   >
                     Vezi echipamentele →
                   </Link>
+
+                  <Link
+                    href="/servicii"
+                    className="text-sm text-zinc-300/85 hover:text-white transition"
+                  >
+                    Descoperă serviciile →
+                  </Link>
                 </div>
+
               </div>
             </div>
           </div>
