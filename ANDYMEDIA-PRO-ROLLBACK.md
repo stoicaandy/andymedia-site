@@ -7,6 +7,12 @@
 - Sanity h1hfty3l / production. Export complet, export brut, manifest și verificare locală în directorul privat. 24 de documente publicate, o ciornă și 44 de imagini. Nu importa o copie peste datasetul activ.
 - Nu exista un proiect Supabase pentru platformă la momentul verificării. Cele 25 de migrări au fost simulate cu PGlite. Nicio bază reală nu a fost migrată în această etapă.
 
+## Actualizare după migrare
+
+Proiectul andymedia-pro din eu-west-1 a pornit fără date. Directorul privat al lansării, subdirectorul cutover, conține arhivele services.dump (înainte) și migrated.dump (după), cu manifestele SHA-256 corespunzătoare. Sunt exporturi logice ale schemelor selectate, nu imagini ale întregii instanțe. Verificarea cu pg_restore a citit arhivele fără import. La migrare nu existau obiecte Storage. Istoricul conține 25 de migrări de la 20261210000100 la 20261212002500. Nu reexecuta migrările și nu restaura baza goală peste activitatea ulterioară.
+
+Pentru revenire selectează în Vercel deploymentul anterior indicat mai sus, nu dpl_7n35WWf4VqZ4XZmpcBZYJMs2trvn (lansarea PRO, commit 1859760). Verifică apoi domeniul și sitemapul. Păstrează noile variabile de mediu exclusiv în Production, fără a le copia în fișiere Git.
+
 ## Condiții înainte de schimbarea producției
 
 1. Reconfirmă cu git ls-remote origin refs/heads/main și vercel inspect www.andymedia.ro --scope stoicaandys-projects. Dacă baza s-a schimbat, reia verificările și salvează noile puncte fără a înlocui copiile inițiale. Repetă exportul Sanity și verificarea manifestului dacă s-a modificat conținutul.
@@ -21,3 +27,7 @@
 2. Dintr-un director separat rulează `git fetch origin main`, apoi `git worktree add -b rollback/pro-20261212 ../andymedia-rollback origin/main`. Verifică părinții cu `git show -s --format=%P SHA_LANSARE`. Pentru un merge cu primul părinte main aplică `git revert -m 1 SHA_LANSARE`. Pentru un singur commit simplu aplică `git revert SHA_LANSARE`. Verifică diferențele față de eticheta salvată și păstrează schimbările ulterioare legitime. Testează și integrează revenirea prin fluxul Git normal, fără reset sau force push. Nu debloca publicarea automată înainte de verificarea codului stabil. Dacă depozitul nu este disponibil, recuperează referința cu `git fetch CALE_MAIN_BUNDLE refs/tags/restore/main-pre-pro-20261212:refs/tags/restore/main-pre-pro-20261212`.
 3. Versiunea anterioară nu depinde de Supabase. Păstrează schema nouă și toate rândurile. Revocă temporar accesul aplicației la scrieri dacă este necesar, conservă jurnalul migrărilor și exportă starea de incident, inclusiv fișierele Storage. Nu șterge proiectul, nu executa db reset și nu restaura snapshotul gol peste înregistrări noi. Dacă schema e afectată, restaurează copia verificată într-o bază separată și aplică corecția incrementală acolo. Reconciliază tranzacțiile de după backup, utilizatorii Auth, UUID-urile, permisiunile, numerotarea și hashurile PDF-urilor. Reia accesul doar după validarea inventarului și documentelor. Dacă diferențele nu pot fi reconciliate fără pierderi, păstrează site-ul anterior și cere intervenția proprietarului.
 4. Nu face rollback la Sanity dacă problema este numai în cod. În cazul unei pierderi editoriale, compară exportul cu o captură curentă și recuperează numai documentele și asset-urile afectate după validarea reviziilor. Păstrează ciornele și actualizările făcute între timp.
+
+## Revenire după actualizarea Setări
+
+Pentru a păstra PRO activă, revino la dpl_7n35WWf4VqZ4XZmpcBZYJMs2trvn și la eticheta restore/pre-settings-1859760. Directorul privat cutover/settings conține before.dump și backup.csv. La verificare Storage nu conținea fișiere. Migrarea 26 este compatibilă cu clientul anterior. Dacă este necesară oprirea prefixului, golește câmpul înainte de revenire. Nu reseta contorul. Conservă setările și snapshoturile. În caz de incident de permisiuni, revocă accesul rolului authenticated la public.business_settings(jsonb) și verifică administratorii înainte de reluare.

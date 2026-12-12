@@ -49,8 +49,18 @@ try{
  await db.exec(`insert into business_private.logistics_documents(id,snapshot,pdf)
  select gen_random_uuid(),jsonb_build_object('title','Test','project','Stage 01','beneficiary','Client test'),'abc'::bytea from generate_series(1,63)`);
  await access(other);
- for(const name of ["archive","sync_review","accounts"]) await assert.rejects(()=>rpc(name,{}),{code:"42501"});
+ for(const name of ["archive","sync_review","accounts","settings"]) await assert.rejects(()=>rpc(name,{}),{code:"42501"});
  await access(admin);
+ const settings=payload=>rpc("settings",payload);
+ const first=await settings({});
+ assert.equal(first.days,null);assert.equal(first.prefix,"");assert.equal(first.next,1);
+ assert.equal((await settings({operation:"administrators"})).admins[0].self,true);
+ await assert.rejects(()=>settings({operation:"toggle",id:admin,active:false}),{code:"42501"});
+ await assert.rejects(()=>settings({operation:"comercial",days:366,revision:0}),{code:"23514"});
+ assert.equal((await settings({operation:"comercial",days:14,revision:0})).days,14);
+ await assert.rejects(()=>settings({operation:"numerotare",prefix:"A",revision:0}),{code:"40001"});
+ const updated=await settings({operation:"numerotare",prefix:"of",revision:1});
+ assert.equal(updated.prefix,"OF");assert.equal(updated.days,14);
  const archive=await rpc("archive",{page:4,project:"stage",beneficiary:"test",kind:"Test"});
  assert.equal(archive.total,63);assert.equal(archive.documents.length,3);
  assert.equal((await rpc("archive",{number:archive.documents[0].number,from:"2099-01-01"})).total,0);

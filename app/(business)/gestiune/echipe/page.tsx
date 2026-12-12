@@ -123,7 +123,7 @@ export default async function TeamPage({searchParams}:{searchParams:Promise<{pro
         </form>
       </details>)}
     </section>
-    <section className={panel}><h2 className="text-xl font-semibold">Colaboratori</h2>
+    <section id="personal" className={panel+" scroll-mt-28"}><h2 className="text-xl font-semibold">Colaboratori</h2>
       {[...people,null].map(person=><details key={person?.id??"new"} className="mt-3 border-t border-white/10 py-3">
         <summary className="cursor-pointer">{person?.name??"Adaugă persoană"}</summary>
         <form action={saveStaff} className={fields+" mt-4"}>
@@ -148,7 +148,7 @@ export default async function TeamPage({searchParams}:{searchParams:Promise<{pro
         </form>}
       </details>)}
     </section>
-    <section className={panel}><h2 className="mb-4 text-xl font-semibold">Abonamente calendar</h2>
+    <section id="calendar" className={panel+" scroll-mt-28"}><h2 className="mb-4 text-xl font-semibold">Abonamente calendar</h2>
       <Subscriptions people={people} />
       {feeds.map(feed=><form action={saveStaff} className="mt-2 flex items-center gap-3" key={feed.id}>
         <input type="hidden" name="operation" value="revoke" /><input type="hidden" name="id" value={feed.id} />

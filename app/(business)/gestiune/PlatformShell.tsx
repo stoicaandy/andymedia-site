@@ -10,7 +10,7 @@ import { primary, secondary } from "./ui";
 const groups = [
   { label: "Administrare website", links: editorialModules.map(({ key, label }) => ({ label, href: `/gestiune/editorial/${key}` })) },
   { label: "Gestiune comercială privată", links: businessModules },
-  { label: "Setări", links: settingsModules },
+  { label: "Setări", links: [{label:"Toate setările",href:"/gestiune?sectiune=administrativ"}, ...settingsModules] },
 ];
 
 export default function PlatformShell({ children }: { children: React.ReactNode }) {
@@ -49,6 +49,8 @@ export default function PlatformShell({ children }: { children: React.ReactNode 
           <summary className="cursor-pointer px-3 pb-2 text-sm text-zinc-300">{label}</summary>
           {links.map(({ href, label }) => item(href, label))}
         </details>)}
+        {item("/gestiune/documente-logistice#arhiva","Arhiva documentelor")}
+        {item("/","Website public")}
         <form action="/gestiune/deconectare" method="post" className="mt-4 lg:hidden"><button className={secondary}>Deconectare</button></form>
       </nav>
       <div className="min-w-0">{children}</div>

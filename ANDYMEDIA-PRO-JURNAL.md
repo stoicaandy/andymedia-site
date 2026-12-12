@@ -283,3 +283,19 @@ Verificări de eroare în Chrome. Fișa de artist fără nume a afișat mesaj l�
 - 20 de adrese din sitemap verificate live și local. HTTP 200 pentru toate, titluri identice. Mesajul de galerie goală de la Echipamente este înlocuit în buildul local cu imaginile existente deja în Git. Paginile private testate local returnează noindex și rutele protejate redirecționează utilizatorul fără sesiune.
 - Simulare izolată a celor 25 de migrări în ordine cu scheme Auth și Storage minimale. Patru politici Storage, zero utilizatori, poziții de inventar și tarife introduse de migrări. Rolul anon nu poate citi tabelele publice comerciale. Numai fluxul de calendar cu abonament este apelabil anonim dintre RPC-urile business. Testul nu certifică o instanță Supabase externă.
 - Proprietarul a confirmat că proiectul Supabase nu există încă. Variabilele Vercel pentru conexiune, autentificare și sincronizare lipsesc. Așteptăm activarea resursei și accesul privat înainte de backupul inițial, migrare, integrare în main sau publicare. Nicio schimbare pe infrastructura publică.
+
+## 12 decembrie 2026 · Publicarea ANDYmedia PRO
+
+- https://www.andymedia.ro/gestiune · main 18597609282fc27cb8adf3698b509b3416e22982 · Vercel dpl_7n35WWf4VqZ4XZmpcBZYJMs2trvn READY. Referințele anterioare și revenirea sunt în ANDYMEDIA-PRO-ROLLBACK.md.
+- Supabase andymedia-pro, eu-west-1. 25 migrări aplicate, zero restante. Un administrator confirmat și activ. Înscrieri închise, parolă minimă de 12 caractere. RLS activ pe tabelele comerciale, bucket andymedia-private privat, patru politici Storage. Șase variabile adăugate numai în Vercel Production. Fără date demo.
+- Toate cele 20 de pagini din sitemap răspund cu 200. Servicii și Echipamente au text suplimentar în versiunea lansată. Sanity păstrat, zero documente equipment publicate. Nu sincroniza prin ștergere dintr-o sursă goală. Inventarul privat și tarifele pornesc goale.
+- Acces anonim redirecționat pentru paginile private, PDF-uri protejate cu 401, calendar cu token invalid 404, noindex și robots verificate. Formularul de conectare a fost verificat în Chrome la 390, 820 și 1440 px. Rămân de validat sesiunea personală, fluxurile private și dispozitivele fizice.
+- Planul Free cu furnizorul implicit a respins șabloanele de cod pentru invitații și recuperare. Înainte de utilizarea acestor fluxuri configurează SMTP propriu și validează șabloanele invite, recovery și magic_link cu {{ .Token }}. Nu aplica în producție configurația locală de dezvoltare.
+
+## Setări administrative · actualizarea după lansare
+
+În versiunea 1859760, Contul meu exista separat de caseta Acces administrator. Panoul central, meniul și adresa veche /gestiune?sectiune=administrativ oferă acum acces la opt secțiuni. Formularul de cont folosește Supabase Auth pentru profil, schimbarea parolei și solicitarea schimbării adresei cu verificarea parolei curente. Confirmările depind de livrarea e-mailurilor. Administratorii pot comuta accesul altor administratori existenți. Tehnicienii folosesc modulul de personal.
+
+Migrarea 20261213002600 a fost aplicată după backup și compararea funcției de rezervare. Prefixul și durata rămân necompletate implicit. Durata în zile calendaristice se aplică la deschiderea unei oferte noi, în fusul Europe/Bucharest. Prefixul se aplică la rezervare fără resetarea contorului anual. RON rămâne moneda tarifelor private. Identitatea vizuală și șabloanele existente se păstrează. Copiile afișate sunt verificări istorice manuale.
+
+Teste locale cu PGlite și Chrome pentru secțiuni, salvare, revenire, acces mobil, concurență, drepturi și păstrarea numerelor. Nu se testează schimbări de parolă sau e-mail pe contul real.

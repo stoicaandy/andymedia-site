@@ -127,7 +127,11 @@ try {
   assert.equal(secondPreview.totals.due, 365925);
   await db.exec("update public.business_company set vat_registered=false,vat_basis_points=null where singleton");
 
-  const [reservation, other] = await Promise.all([reserve(draft, version), reserve(second, 1)]);
+  const reservation = await reserve(draft, version);
+  await db.query("select public.business_settings($1)",[JSON.stringify({operation:"numerotare",prefix:"OF",revision:0})]);
+  const [again, other] = await Promise.all([reserve(draft, version), reserve(second, 1)]);
+  assert.deepEqual(again,reservation);
+  assert.match(other.snapshot.number,/^OF-002\/\d{4}$/u);
   assert.notEqual(reservation.snapshot.number, other.snapshot.number);
   assert.match(reservation.snapshot.number, /^001\/\d{4}$/u);
   assert.deepEqual(await reserve(draft, version), reservation);

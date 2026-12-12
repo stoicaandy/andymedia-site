@@ -172,3 +172,21 @@ export async function saveCompany(data: FormData) {
     return db.from("business_company").upsert(values, { onConflict: "singleton" });
   });
 }
+
+export async function saveSettings(form: FormData) {
+  const section = String(form.get("section"));
+  if (!["comercial","numerotare","utilizatori"].includes(section)) throw new InvalidInput();
+  await change(section, async db => {
+    const revision = String(form.get("revision"));
+    const days = String(form.get("days") ?? "").trim();
+    const prefix = String(form.get("prefix") ?? "").trim().toUpperCase();
+    if (section==="utilizatori") {
+      const id=String(form.get("id"));
+      if (!uuid.test(id) || form.get("confirm")!=="on") throw new InvalidInput();
+      return db.rpc("business_settings",{p_data:{operation:"toggle",id,active:form.get("active")==="true"}});
+    }
+    if (!/^\d+$/.test(revision) || !/^[A-Z0-9]{0,10}$/.test(prefix) ||
+      (days && (!/^\d{1,3}$/.test(days) || +days<1 || +days>365))) throw new InvalidInput();
+    return db.rpc("business_settings",{p_data:{operation:section,revision,days,prefix}});
+  });
+}

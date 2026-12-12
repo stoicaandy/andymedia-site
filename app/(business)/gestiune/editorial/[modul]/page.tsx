@@ -205,7 +205,7 @@ export default async function EditorialModulePage({ params, searchParams }: {
       </div>
     </div>
     {input.stare && Object.hasOwn(messages,input.stare) && <p role="status" className="mb-4 rounded-xl border border-white/10 bg-black/50 p-3 text-sm text-zinc-200">{messages[input.stare]}</p>}
-    {!editable ? <section className={panel}>Conectarea editorială pentru acest mediu se configurează din Setări administrative.</section> :
+    {!editable ? <section className={panel}>Editarea nu este activă în acest mediu. <a className="underline" href="/gestiune?sectiune=integrari">Verifică integrările</a>.</section> :
       <div className={editing && selected.type !== "sitePage" ? "grid items-start gap-4 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.3fr)]" : "grid gap-4"}>
         {selected.type !== "sitePage" && <section className={panel}>
           <form method="get" action={path} className="mb-4 flex flex-wrap items-end gap-2">

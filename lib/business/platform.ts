@@ -30,12 +30,14 @@ export const businessModules = [
 ] as const;
 
 export const settingsModules = [
-  {label:"Contul meu",href:"/gestiune/cont"},
-  {label:"Arhiva documentelor",href:"/gestiune/documente-logistice#arhiva"},
-  { label: "Datele companiei", href: "/gestiune?sectiune=societate" },
-  { label: "Setări comerciale", href: "/gestiune?sectiune=comercial" },
-  { label: "Setări administrative", href: "/gestiune?sectiune=administrativ" },
-  { label: "Website public", href: "/" },
+  { label: "Contul meu", href: "/gestiune/cont", detail: "Nume, e-mail, telefon și parolă" },
+  { label: "Companie", href: "/gestiune?sectiune=societate", detail: "Date juridice, contact, bancă și IBAN" },
+  { label: "Utilizatori și permisiuni", href: "/gestiune?sectiune=utilizatori", detail: "Administratori, tehnicieni și drepturi de acces" },
+  { label: "Identitate vizuală", href: "/gestiune?sectiune=identitate", detail: "Logo, antet și documente PDF" },
+  { label: "Setări comerciale", href: "/gestiune?sectiune=comercial", detail: "TVA, monedă, închiriere și valabilitatea ofertelor" },
+  { label: "Numerotarea documentelor", href: "/gestiune?sectiune=numerotare", detail: "Seria și numărul ofertelor, arhivă" },
+  { label: "Integrări", href: "/gestiune?sectiune=integrari", detail: "Sanity, Supabase, Apple Calendar și SMTP" },
+  { label: "Backup și securitate", href: "/gestiune?sectiune=securitate", detail: "Copii verificate și protecția accesului" },
 ] as const;
 
 export const rentalTerm = "Tarifele standard de închiriere acoperă maximum 24 de ore în total, incluzând maximum 10–12 ore de utilizare efectivă la eveniment și timpii aferenți montajului și demontării.";

@@ -46,7 +46,7 @@ export async function changeAccount(form:FormData){
   if(!db)redirect(fail);
   const op=value(form,"operation");
   const password=value(form,"password");
-  if(op!=="profile"&&(password.length<12||password.length>128||password!==value(form,"repeat")))redirect(fail);
+  if(op!=="profile"&&op!=="email"&&(password.length<12||password.length>128||password!==value(form,"repeat")))redirect(fail);
   if(op==="code"){
     const email=value(form,"email").trim();
     const token=value(form,"code").trim();
@@ -66,12 +66,19 @@ export async function changeAccount(form:FormData){
     const name=value(form,"name").trim(),phone=value(form,"phone").trim();
     if(!name||name.length>120||phone.length>40)redirect(fail);
     if((await db.auth.updateUser({data:{full_name:name,phone}})).error)redirect(fail);
-  }else if(op==="password"||op==="code"){
-    if(op==="password"){
+  }else if(op==="password"||op==="code"||op==="email"){
+    if(op!=="code"){
       const config=businessConfig();
       if(!config)redirect(fail);
       const login=await createClient(config.url,config.key,{auth}).auth.signInWithPassword({email:user.email,password:value(form,"current")});
       if(login.error||login.data.user?.id!==user.id)redirect(fail);
+    }
+    if(op==="email"){
+      const email=value(form,"email").trim().toLowerCase();
+      if(email.length>254||!/^\S+@[^\s@]+\.\S+$/.test(email)||email===user.email.toLowerCase())redirect(fail);
+      const result=await db.auth.updateUser({email});
+      if(result.error)redirect(account+"?stare=livrare");
+      redirect(account+"?stare=confirmare");
     }
     if((await db.auth.updateUser({password})).error)redirect(fail);
     await db.auth.signOut({scope:"others"});

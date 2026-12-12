@@ -91,6 +91,15 @@ export default async function QuotePage({ params, searchParams }: {
   ]);
   if (clients.error || company.error || presets.error) throw new Error("Editorul de oferte nu a putut fi încărcat.");
   const initial = { ...initialQuote, rentalTerms:company.data?.rental_terms || rentalTerm, conditions: company.data?.conditions ?? "", ...record?.draft_options };
+  if (fresh) {
+    const settings = await db.rpc("business_settings",{p_data:{}});
+    if (settings.data?.days) {
+      const today = new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Bucharest"}).format(new Date());
+      const until = new Date(today+"T00:00:00Z");
+      until.setUTCDate(until.getUTCDate()+settings.data.days);
+      initial.validUntil = until.toISOString().slice(0,10);
+    }
+  }
   const led = await searchParams;
   if (fresh&&led.eveniment&&uuid.test(led.eveniment)) {
     const project=(await db.rpc("business_production",{p_operation:"list",p_data:{}})).data?.projects.find(item=>item.id===led.eveniment&&!item.quote_id&&item.status!=="cancelled");

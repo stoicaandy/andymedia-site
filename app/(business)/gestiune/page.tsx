@@ -1,3 +1,4 @@
+import { SettingsPanel } from "./SettingsPanel";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireBusinessAdmin } from "@/lib/business/server";
@@ -14,8 +15,10 @@ export const dynamic = "force-dynamic";
 const root = "/gestiune";
 const navigation = [
   ["panou", "Panou"], ["inventar", "Inventar"], ["tarife", "Tarife"], ["servicii", "Servicii auxiliare"],
-  ["clienti", "Clienți"], ["societate", "Datele companiei"], ["istoric", "Istoric oferte"],
-  ["comercial", "Setări comerciale"], ["administrativ", "Setări administrative"],
+  ["clienti", "Clienți"], ["societate", "Companie"], ["istoric", "Istoric oferte"],
+  ["comercial", "Setări comerciale"], ["administrativ", "Setări"],
+  ["utilizatori","Utilizatori și permisiuni"], ["identitate","Identitate vizuală"],
+  ["numerotare","Numerotarea documentelor"], ["integrari","Integrări"], ["securitate","Backup și securitate"],
 ] as const;
 type Section = typeof navigation[number][0];
 type Database = Awaited<ReturnType<typeof requireBusinessAdmin>>;
@@ -43,6 +46,16 @@ const quick = [["Ofertă nouă","/gestiune/oferte/noua"],["Adaugă echipament","
   ["Calculator LED","/gestiune/loturi-led"],["Eveniment nou","/gestiune/productie?nou=1#eveniment"],
   ["Generează listă de tarife","/gestiune/tarife/lista"],["Editează website","/gestiune#website"]];
 
+function SettingsLinks() {
+  return <section className={panel}>
+    <h2 className="text-xl font-semibold"><Link href="/gestiune?sectiune=administrativ">Setări</Link></h2>
+    <div className="mt-4 grid gap-3 sm:grid-cols-2">{settingsModules.map(({href,label,detail}) =>
+      <Link key={href} href={href} className="min-w-0 rounded-xl border border-white/15 p-4 hover:border-brand focus-visible:outline-brand">
+        <strong className="text-brand">{label}</strong><span className="mt-1 block text-sm text-zinc-300">{detail}</span>
+      </Link>)}</div>
+  </section>;
+}
+
 function Dashboard() {
   const areas=[
     {title:"Tarife și oferte",links:[quick[0],["Lista de tarife","/gestiune?sectiune=tarife"],["Ofertele mele","/gestiune/oferte"]]},
@@ -63,7 +76,7 @@ function Dashboard() {
     <h2 className="text-xl font-medium">Administrare website</h2>
     <div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">{editorialModules.map(({ key, label }) => <Link className={secondary} key={key} href={`/gestiune/editorial/${key}`}>{label}</Link>)}</div>
   </section>
-  <details className={panel}><summary className="cursor-pointer font-medium">Setări</summary><div className="mt-4 flex flex-wrap gap-2">{settingsModules.map(({ href, label }) => <Link key={href} className={secondary} href={href}>{label}</Link>)}</div></details>
+  <SettingsLinks />
   </div>;
 }
 
@@ -312,6 +325,7 @@ function CompanyForm({ company }: { company?: Company | null }) {
       <TextField name="iban" title="IBAN" value={company?.iban} max={42} />
       <TextField name="email" title="E-mail" type="email" value={company?.email} max={254} />
       <TextField name="phone" title="Telefon" type="tel" value={company?.phone} max={40} />
+      <div id="comercial" className="col-span-full scroll-mt-28 text-xl">Setări comerciale</div>
       <Label title="Regim TVA"><select className={field} name="vat_registered"
         defaultValue={company?.vat_registered == null ? "pending" : company.vat_registered ? "yes" : "no"}>
         <option value="pending">De confirmat</option><option value="yes">Înregistrat în scopuri de TVA</option>
@@ -342,6 +356,7 @@ export default async function BusinessPage({ searchParams }: { searchParams: Pro
   const requestedPage = Number(input.pagina);
   const page = Number.isSafeInteger(requestedPage) && requestedPage >= 1 && requestedPage <= 10000 ? requestedPage : 1;
   return <main className="min-w-0 px-4 py-6 sm:px-7 lg:px-8 lg:py-8">
+        {settingsModules.some(item=>item.href===sectionUrl(section)) && <Link className="mb-4 inline-block text-brand" href="/gestiune?sectiune=administrativ">← Toate setările</Link>}
         <h1 className="mb-5 text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h1>
         <Notice state={input.stare} />
         {section === "panou" && <Dashboard />}
@@ -353,7 +368,8 @@ export default async function BusinessPage({ searchParams }: { searchParams: Pro
         {section === "servicii" && <ServicesPanel db={db} />}
         {section === "clienti" && <ClientsPanel db={db} page={page} />}
         {section === "societate" && <CompanyForm company={data(await db.from("business_company").select("*").maybeSingle())} />}
-        {section === "comercial" && <section className={panel}><p>{rentalTerm}</p><Link className={`${secondary} mt-4`} href="/gestiune?sectiune=societate">Condițiile și regimul TVA ale emitentului</Link> <Link className={`${secondary} mt-4`} href="/gestiune/tarife/lista?setari=1">Condițiile centrale ale listelor tarifare</Link></section>}
-        {section === "administrativ" && <section className={panel}><h2 className="text-lg font-medium">Acces administrator</h2><p className="mt-2 text-sm text-zinc-400">Panoul verifică sesiunea și rolul înaintea fiecărei operațiuni.</p></section>}
+        {section === "administrativ" && <SettingsLinks />}
+        {["integrari","identitate","securitate","comercial","numerotare","utilizatori"].includes(section) &&
+          <SettingsPanel section={section} db={db} />}
   </main>;
 }

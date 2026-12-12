@@ -61,6 +61,10 @@ export type BusinessDatabase = {
     };
     Views: { business_latest_rates: { Row: Rate; Relationships: [] } };
     Functions: {
+      business_settings: { Args: { p_data: Record<string, string | boolean> }; Returns: {
+        days: number | null; prefix: string; next: number; year: number; revision: number;
+        admins?: { id: string; email: string; self: boolean; active: boolean }[]
+      } };
       business_is_admin: { Args: Record<never, never>; Returns: boolean };
       business_units: { Args: { p_operation: string; p_data: Record<string, unknown> }; Returns: UnitResult | null };
       business_logistics: { Args: { p_operation:string; p_data:Record<string,unknown> }; Returns: LogisticsResult | null };

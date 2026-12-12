@@ -61,7 +61,7 @@ const rpcArgs={
  business_equipment_apply_intake:['p_sanity_id'],
  business_save_rate:['p_inventory_id','p_service_id','p_previous_id','p_amount_bani','p_unit','p_conversion','p_minutes','p_conditions','p_activate'],
  business_bulk_rates:['p_ids','p_basis_points','p_rounding_bani'],
- business_sync_review:['p_data'],business_archive:['p_data'],business_accounts:['p_data'],
+ business_sync_review:['p_data'],business_archive:['p_data'],business_accounts:['p_data'],business_settings:['p_data'],
  business_sync_inventory:['p_source','p_observed_at','p_items','p_allow_empty'],
  business_quote_save:['p_id','p_revision','p_data'],business_quote_prepare:['p_id','p_revision'],business_quote_finish:['p_id','p_pdf_base64'],
  business_quote_preview:['p_id'],business_quote_pdf:['p_id'],business_quote_list:['p_search','p_status','p_offset'],
@@ -143,6 +143,7 @@ async function handle(req,res){
  const initialized=(await db.query("select to_regclass('public.local_preview_migrations') is not null as enabled")).rows[0].enabled;
  if (!initialized) await db.exec("create role anon; create role authenticated; create schema auth; create table auth.users(id uuid primary key); create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$; grant usage on schema auth to anon,authenticated; create table public.local_preview_migrations(name text primary key);");
 
+ await db.exec('alter table auth.users add column if not exists email text');
  const migrations = path.join('supabase', 'migrations');
  for (const file of (await fs.readdir(migrations)).filter(name => name.endsWith('.sql')).sort()) {
    await db.transaction(async tx=>{
@@ -170,7 +171,8 @@ async function handle(req,res){
    category: categories.get(doc.category._ref), stock_quantity: doc.stockQuantity, stock_unit: doc.stockUnit,
    source_updated_at: doc._updatedAt, archived: false,
  }));
- await db.query('insert into auth.users values ($1),($2),($3)', [admin, outsider, technician]);
+ await db.query('insert into auth.users(id) values ($1),($2),($3)', [admin, outsider, technician]);
+ for(const [email,id] of accounts) await db.query("update auth.users set email=$1 where id=$2",[email,id]);
  await db.query('insert into public.business_admins(user_id) values ($1)', [admin]);
  const member=(await db.query("insert into business_private.crew(account,name,access,specialties,logistics) values ($1,'Tehnician demonstrativ','active',array['LED','Logistică'],true) returning id",[technician])).rows[0].id;
  {
