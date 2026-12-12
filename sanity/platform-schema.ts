@@ -1,0 +1,39 @@
+import { defineArrayMember, defineField, defineType } from "sanity";
+
+export const partnerCategories = ["Trupe exclusive", "Trupe colaborări", "DJ", "Foto-Video", "Artiști", "Servicii", "Booking"];
+
+export const platformSchemas = [
+  defineType({
+    name: "sitePage", title: "Texte pagini", type: "document",
+    fields: [
+      defineField({ name: "key", title: "Pagină", type: "string", options: { list: ["acasa", "booking", "despre-noi", "cere-oferta"] }, validation: (rule) => rule.required() }),
+      defineField({ name: "title", title: "Titlu", type: "string", validation: (rule) => rule.required() }),
+      defineField({ name: "description", title: "Text introductiv", type: "text" }),
+      defineField({ name: "photo", title: "Fotografie de profil", type: "editorialImage" }),
+      defineField({ name: "archived", title: "Arhivat", type: "boolean" }),
+    ],
+  }),
+  defineType({
+    name: "partner", title: "Partener", type: "document",
+    fields: [
+      defineField({ name: "title", title: "Nume", type: "string", validation: (rule) => rule.required() }),
+      defineField({ name: "slug", title: "Identificator public", type: "slug", options: { source: "title" }, validation: (rule) => rule.required() }),
+      defineField({ name: "description", title: "Descriere", type: "text" }),
+      defineField({ name: "category", title: "Categorie", type: "string", options: { list: partnerCategories } }),
+      defineField({ name: "city", title: "Localitate", type: "string" }),
+      defineField({ name: "image", title: "Cale fotografie istorică", type: "string", readOnly: true }),
+      defineField({ name: "photo", title: "Fotografie", type: "editorialImage" }),
+      defineField({ name: "exclusive", title: "Exclusiv", type: "boolean" }),
+      defineField({ name: "collaborated", title: "Colaborare confirmată", type: "boolean" }),
+      defineField({ name: "since", title: "Colaborare din", type: "string" }),
+      defineField({ name: "priority", title: "Ordine", type: "number", validation: (rule) => rule.integer().min(0) }),
+      defineField({ name: "tags", title: "Etichete", type: "array", of: [defineArrayMember({ type: "string" })] }),
+      defineField({ name: "youtubeEmbed", title: "ID sau adresă YouTube", type: "string" }),
+      defineField({ name: "links", title: "Legături", type: "object", fields: [
+        ...["website", "facebook", "instagram", "youtube", "spotify", "tiktok", "contact"].map((name) =>
+          defineField({ name, type: "string" })),
+      ] }),
+      defineField({ name: "archived", title: "Arhivat", type: "boolean" }),
+    ],
+  }),
+];

@@ -1,0 +1,11 @@
+project_id = "andymedia-pro-local"
+
+[auth]
+site_url = "http://127.0.0.1:3145"
+enable_signup = false
+
+[auth.email]
+enable_signup = false
+
+[db.seed]
+enabled = false

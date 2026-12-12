@@ -11,7 +11,7 @@ function SmallLink({ href, label }: { href: string; label: string }) {
       href={href}
       className={cx(
         "text-xs text-zinc-400/85 hover:text-white transition",
-        "underline underline-offset-4 decoration-white/10 hover:decoration-amber-300/50"
+        "underline underline-offset-4 decoration-white/10 hover:decoration-brand/50"
       )}
       rel={isHttp ? "noopener noreferrer" : undefined}
       target={isHttp ? "_blank" : undefined}

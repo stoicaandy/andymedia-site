@@ -14,7 +14,7 @@ import EditorialShare from "./EditorialShare";
 import EditorialVideo from "./EditorialVideo";
 import ServiceLinks from "./ServiceLinks";
 
-const actionStyle = "inline-flex rounded-xl border border-amber-300/30 bg-amber-300/10 px-6 py-3 text-sm hover:border-amber-300/60";
+const actionStyle = "brand-primary inline-flex rounded-xl border px-6 py-3 text-sm";
 const organization = { "@id": `${SITE_URL}/#organization` };
 const currencyFormat = (price: number, currency: string) => new Intl.NumberFormat("ro-RO", { style: "currency", currency }).format(price);
 
@@ -138,7 +138,7 @@ function richText(entry: EditorialEntry): PortableTextComponents {
       h1: ({ children }) => <h2 className="text-2xl font-semibold">{children}</h2>,
       h2: ({ children }) => <h2 className="text-xl font-semibold">{children}</h2>,
       h3: ({ children }) => <h3 className="text-lg font-semibold">{children}</h3>,
-      blockquote: ({ children }) => <blockquote className="border-l-2 border-amber-300 pl-4">{children}</blockquote>,
+      blockquote: ({ children }) => <blockquote className="border-l-2 border-brand pl-4">{children}</blockquote>,
     },
     list: {
       bullet: ({ children }) => <ul className="list-disc space-y-1 pl-6">{children}</ul>,
@@ -147,7 +147,7 @@ function richText(entry: EditorialEntry): PortableTextComponents {
     marks: {
       link: ({ value, children }) => {
         const href = value?.href;
-        return safeEditorialLink(href) ? <a href={href} className="text-amber-300 underline">{children}</a> : <>{children}</>;
+        return safeEditorialLink(href) ? <a href={href} className="text-brand underline">{children}</a> : <>{children}</>;
       },
     },
   };
@@ -168,11 +168,11 @@ export default async function EditorialDetail({ type, slug }: { type: EditorialT
       {entry.publishedAt && <time dateTime={entry.publishedAt} className="text-xs tracking-widest text-zinc-300/75">{entry.publishedAt.slice(0, 10)}</time>}
       <h1 className="mt-2 text-2xl font-medium md:text-3xl">{entry.title}</h1>
       <p className="mt-3 max-w-3xl text-zinc-300">{entry.description}</p>
-      {type === "offer" && state !== "active" && <p className="mt-4 rounded-xl border border-amber-300/30 bg-amber-300/10 p-4">
+      {type === "offer" && state !== "active" && <p className="mt-4 rounded-xl border border-brand/30 bg-brand/10 p-4">
         {state === "expired" ? "Această ofertă a expirat." : state === "upcoming" ? "Această ofertă urmează să intre în vigoare." : "Această ofertă este momentan inactivă."}
       </p>}
       {type === "offer" && entry.currency && (entry.price != null || entry.previousPrice != null) && <p className="mt-4 flex flex-wrap items-baseline gap-3">
-        {entry.price != null && <span className="text-xl text-amber-300">{currencyFormat(entry.price, entry.currency)}</span>}
+        {entry.price != null && <span className="text-xl text-brand">{currencyFormat(entry.price, entry.currency)}</span>}
         {entry.previousPrice != null && <del className="text-zinc-400">{currencyFormat(entry.previousPrice, entry.currency)}</del>}
       </p>}
       <div className="mt-8 space-y-6">

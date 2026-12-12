@@ -51,7 +51,7 @@ export default function EditorialVideo({ title, poster, src, embed, ratio, compa
       />
     ) : <button
       type="button"
-      className="absolute inset-0 grid w-full place-items-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-amber-300"
+      className="absolute inset-0 grid w-full place-items-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-brand"
       onClick={() => setPlaying(true)}
       aria-label={`Redă ${title}`}
     >

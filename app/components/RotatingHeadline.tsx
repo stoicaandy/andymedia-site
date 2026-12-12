@@ -39,7 +39,7 @@ export default function RotatingHeadline() {
   }, [idx, items.length]);
 
   const item = items[idx];
-  const accent = item.tone === "gold" ? "text-amber-300" : "text-zinc-100";
+  const accent = item.tone === "gold" ? "text-brand" : "text-zinc-100";
 
   return (
     <div className="relative w-full">
@@ -68,7 +68,7 @@ export default function RotatingHeadline() {
       </div>
 
       {/* underline lipit de text */}
-      <div className="mt-2 h-px w-64 bg-gradient-to-r from-transparent via-amber-300/70 to-transparent" />
+      <div className="mt-2 h-px w-64 bg-gradient-to-r from-transparent via-brand/70 to-transparent" />
     </div>
   );
 }

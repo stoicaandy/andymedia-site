@@ -5,7 +5,7 @@ import type { ServiceLink } from "@/sanity/service-types";
 export default function ServiceLinks({ services, className = "mt-6", variant = "default" }: {
   services?: ServiceLink[];
   className?: string;
-  variant?: "default" | "portfolio";
+  variant?: "default" | "portfolio" | "equipment";
 }) {
   const links = [...new Map((services ?? []).filter(({ anchor, title }) => slugPattern.test(anchor) && title)
     .map((service) => [service.anchor, service])).values()];
@@ -15,7 +15,9 @@ export default function ServiceLinks({ services, className = "mt-6", variant = "
     <ul className="mt-2 flex flex-wrap gap-2">
       {links.map(({ anchor, title }) => <li key={anchor}>
         <Link href={`/servicii#${anchor}`}
-          className={`group inline-flex min-h-9 items-center gap-2 border border-white/10 bg-white/5 text-sm text-white/85 transition hover:border-amber-300 hover:bg-white/10 hover:text-amber-300 active:border-amber-300 active:bg-white/10 active:text-amber-300 focus-visible:border-amber-300 focus-visible:bg-white/10 focus-visible:text-amber-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 ${variant === "portfolio"
+          className={`group inline-flex min-h-9 items-center gap-2 border border-white/10 bg-white/5 text-sm transition hover:bg-white/10 active:bg-white/10 focus-visible:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 ${variant === "equipment"
+            ? "text-zinc-300 hover:border-brand hover:text-brand active:border-brand active:text-brand focus-visible:border-brand focus-visible:text-brand focus-visible:outline-brand"
+            : "text-white/85 hover:border-brand hover:text-brand active:border-brand active:text-brand focus-visible:border-brand focus-visible:text-brand focus-visible:outline-brand"} ${variant === "portfolio"
             ? "rounded-md px-4 py-2"
             : "rounded-full px-3 py-1.5"}`}>
           <span>{title}</span>

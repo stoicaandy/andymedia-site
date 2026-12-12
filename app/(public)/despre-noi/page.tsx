@@ -2,6 +2,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SITE } from "@/app/data/site";
+import Image from "next/image";
+import { imageUrl } from "@/sanity/images";
+import { getEditorPage } from "@/sanity/local-editorial";
 
 const SEO_TITLE =
   "Despre noi – Producție tehnică și inginerie audio Iași";
@@ -50,7 +53,9 @@ export const metadata: Metadata = {
   },
 };
 
-export default function DespreNoiPage() {
+export default async function DespreNoiPage() {
+  const editorial = await getEditorPage("despre-noi");
+  const profilePhoto = imageUrl(editorial?.photo,1000);
   const pageSchema = {
     "@context": "https://schema.org",
     "@type": "AboutPage",
@@ -101,17 +106,20 @@ export default function DespreNoiPage() {
             </p>
 
             <h1 className="mt-3 text-2xl md:text-3xl lg:text-4xl font-medium leading-tight text-white/95 max-w-4xl">
-              Producție tehnică pentru evenimente, construită pe control,
-              claritate și execuție impecabilă.
+              {editorial?.title || "Producție tehnică pentru evenimente, construită pe control, claritate și execuție impecabilă."}
             </h1>
+            {profilePhoto && <div className="relative mt-5 aspect-[16/9] max-w-2xl overflow-hidden rounded-xl">
+              <Image src={profilePhoto} alt={editorial?.photo?.alt ?? "Profil ANDYmedia"} fill sizes="(max-width: 700px) 100vw, 672px" className="object-cover"
+                style={{objectPosition: `${(editorial?.photo?.hotspot?.x ?? .5)*100}% ${(editorial?.photo?.hotspot?.y ?? .5)*100}%`}} />
+            </div>}
 
             <p className="mt-4 max-w-3xl text-sm md:text-base text-zinc-300/85 leading-snug">
-              ANDYmedia oferă servicii profesionale de sonorizare,
+              {editorial?.description || <>ANDYmedia oferă servicii profesionale de sonorizare,
               lumini de scenă, ecrane LED, scenotehnică și broadcast
               pentru evenimente în care fiecare detaliu tehnic contează,
               de la primul minut până la ultimul aplauz.
               Lucrăm organizat, previzibil și adaptat fiecărui proiect,
-              indiferent de complexitate.
+              indiferent de complexitate.</>}
             </p>
 
             <p className="mt-3 text-sm text-zinc-300/80 tracking-wide">
@@ -121,14 +129,14 @@ export default function DespreNoiPage() {
             <div className="mt-7 flex flex-wrap gap-4">
               <Link
                 href="/cere-oferta"
-                className="rounded-xl border border-amber-300/30 bg-amber-300/10 px-6 py-3 text-sm hover:border-amber-300/60 hover:bg-amber-300/15 transition"
+                className="brand-primary rounded-xl border px-6 py-3 text-sm transition"
               >
                 Cere ofertă
               </Link>
 
               <Link
                 href="/echipamente"
-                className="rounded-xl border border-white/15 bg-white/5 px-6 py-3 text-sm hover:border-amber-300/50 hover:bg-white/10 transition"
+                className="rounded-xl border border-white/15 bg-white/5 px-6 py-3 text-sm hover:border-brand/50 hover:bg-white/10 transition"
               >
                 Vezi echipamente
               </Link>
@@ -145,7 +153,7 @@ export default function DespreNoiPage() {
               {/* Cine suntem */}
               <div>
                 <h2 className="text-lg md:text-xl font-medium text-white/95">
-                  Cine suntem <span className="text-amber-300">.</span>
+                  Cine suntem <span className="text-brand">.</span>
                 </h2>
 
                 <p className="mt-3 text-sm md:text-base text-zinc-300/85 leading-snug">
@@ -159,7 +167,7 @@ export default function DespreNoiPage() {
                   Activitatea tehnică este coordonată de{" "}
                   <a
                     href={SITE.professionalUrl}
-                    className="text-amber-300 hover:text-amber-200 transition"
+                    className="text-brand hover:text-brand transition"
                   >
                     Andy Stoica
                   </a>
@@ -180,7 +188,7 @@ export default function DespreNoiPage() {
               {/* Ce facem */}
               <div>
                 <h2 className="text-lg md:text-xl font-medium text-white/95">
-                  Ce facem <span className="text-amber-300">.</span>
+                  Ce facem <span className="text-brand">.</span>
                 </h2>
 
                 <ul className="mt-4 space-y-2 text-sm md:text-base text-zinc-200/85">
@@ -195,7 +203,7 @@ export default function DespreNoiPage() {
                     "Montaj, operare și suport tehnic pe durata evenimentului",
                   ].map((x) => (
                     <li key={x} className="flex gap-3">
-                      <span className="mt-[9px] h-1.5 w-1.5 rounded-full bg-amber-300/70 shrink-0" />
+                      <span className="mt-[9px] h-1.5 w-1.5 rounded-full bg-brand/70 shrink-0" />
                       <span>{x}</span>
                     </li>
                   ))}
@@ -204,7 +212,7 @@ export default function DespreNoiPage() {
                 <div className="mt-5">
                   <Link
                     href="/servicii"
-                    className="text-sm text-amber-300 hover:text-amber-200 transition"
+                    className="text-sm text-brand hover:text-brand transition"
                   >
                     Descoperă toate serviciile →
                   </Link>
@@ -216,7 +224,7 @@ export default function DespreNoiPage() {
             <div className="mt-12 rounded-2xl border border-white/10 bg-white/[0.03] p-6 md:p-7">
 
               <h2 className="text-lg md:text-xl font-medium text-white/95">
-                Cum lucrăm <span className="text-amber-300">.</span>
+                Cum lucrăm <span className="text-brand">.</span>
               </h2>
 
               <div className="mt-4 grid gap-4 md:grid-cols-2">
@@ -248,7 +256,7 @@ export default function DespreNoiPage() {
 
               <h2 className="text-lg md:text-xl font-medium text-white/95">
                 Inginerie și tehnologie{" "}
-                <span className="text-amber-300">.</span>
+                <span className="text-brand">.</span>
               </h2>
 
               <p className="mt-4 text-sm md:text-base text-zinc-300/85 leading-relaxed max-w-4xl">
@@ -273,7 +281,7 @@ export default function DespreNoiPage() {
                 jurnalul tehnic independent{" "}
                 <a
                   href={SITE.professionalUrl}
-                  className="text-amber-300 hover:text-amber-200 transition"
+                  className="text-brand hover:text-brand transition"
                 >
                   AndyStoica.ro – Sound. Technology. Ideas.
                 </a>
@@ -282,14 +290,14 @@ export default function DespreNoiPage() {
               <div className="mt-5 flex flex-wrap gap-5">
                 <Link
                   href="/echipamente"
-                  className="text-sm text-amber-300 hover:text-amber-200 transition"
+                  className="text-sm text-brand hover:text-brand transition"
                 >
                   Echipamente profesionale →
                 </Link>
 
                 <Link
                   href="/portofoliu"
-                  className="text-sm text-amber-300 hover:text-amber-200 transition"
+                  className="text-sm text-brand hover:text-brand transition"
                 >
                   Proiecte și portofoliu →
                 </Link>
@@ -301,7 +309,7 @@ export default function DespreNoiPage() {
 
               <div>
                 <h2 className="text-lg md:text-xl font-medium text-white/95">
-                  De ce ANDYmedia <span className="text-amber-300">.</span>
+                  De ce ANDYmedia <span className="text-brand">.</span>
                 </h2>
 
                 <ul className="mt-4 space-y-2 text-sm md:text-base text-zinc-200/85">
@@ -314,7 +322,7 @@ export default function DespreNoiPage() {
                     "Execuție discretă, orientată pe rezultat",
                   ].map((x) => (
                     <li key={x} className="flex gap-3">
-                      <span className="mt-[9px] h-1.5 w-1.5 rounded-full bg-amber-300/70 shrink-0" />
+                      <span className="mt-[9px] h-1.5 w-1.5 rounded-full bg-brand/70 shrink-0" />
                       <span>{x}</span>
                     </li>
                   ))}
@@ -324,7 +332,7 @@ export default function DespreNoiPage() {
               <div>
                 <h2 className="text-lg md:text-xl font-medium text-white/95">
                   Tipuri de evenimente{" "}
-                  <span className="text-amber-300">.</span>
+                  <span className="text-brand">.</span>
                 </h2>
 
                 <ul className="mt-4 space-y-2 text-sm md:text-base text-zinc-200/85">
@@ -338,7 +346,7 @@ export default function DespreNoiPage() {
                     "Producții live / studio / broadcast",
                   ].map((x) => (
                     <li key={x} className="flex gap-3">
-                      <span className="mt-[9px] h-1.5 w-1.5 rounded-full bg-amber-300/70 shrink-0" />
+                      <span className="mt-[9px] h-1.5 w-1.5 rounded-full bg-brand/70 shrink-0" />
                       <span>{x}</span>
                     </li>
                   ))}
@@ -350,7 +358,7 @@ export default function DespreNoiPage() {
             <div className="mt-12">
 
               <h2 className="text-lg md:text-xl font-medium text-white/95">
-                Unde lucrăm <span className="text-amber-300">.</span>
+                Unde lucrăm <span className="text-brand">.</span>
               </h2>
 
               <p className="mt-3 text-sm md:text-base text-zinc-300/85 leading-relaxed max-w-4xl">
@@ -367,7 +375,7 @@ export default function DespreNoiPage() {
             </div>
 
             {/* CTA final */}
-            <div className="mt-12 rounded-2xl border border-amber-300/20 bg-amber-300/10 p-6 md:p-7">
+            <div className="mt-12 rounded-2xl border border-brand/20 bg-brand/10 p-6 md:p-7">
 
               <h3 className="text-lg md:text-xl font-medium text-white/95">
                 Ai un eveniment în plan?
@@ -382,14 +390,14 @@ export default function DespreNoiPage() {
 
                 <Link
                   href="/cere-oferta"
-                  className="rounded-xl border border-amber-300/40 bg-black/25 px-6 py-3 text-sm hover:bg-black/35 transition"
+                  className="rounded-xl border border-brand/40 bg-black/25 px-6 py-3 text-sm hover:bg-black/35 transition"
                 >
                   Cere ofertă
                 </Link>
 
                 <Link
                   href="/echipamente"
-                  className="rounded-xl border border-white/15 bg-white/5 px-6 py-3 text-sm hover:border-amber-300/50 hover:bg-white/10 transition"
+                  className="rounded-xl border border-white/15 bg-white/5 px-6 py-3 text-sm hover:border-brand/50 hover:bg-white/10 transition"
                 >
                   Vezi echipamente
                 </Link>

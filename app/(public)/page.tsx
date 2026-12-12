@@ -5,6 +5,7 @@ import NewsSection from "@/app/components/NewsSection";
 import OffersSection from "@/app/components/OffersSection";
 import Link from "next/link";
 import { SITE } from "@/app/data/site";
+import { getEditorPage } from "@/sanity/local-editorial";
 
 const SEO_TITLE =
   "Sonorizare, lumini și ecrane LED Iași | ANDYmedia";
@@ -52,7 +53,8 @@ export const metadata: Metadata = {
   },
 };
 
-export default function Home() {
+export default async function Home() {
+  const editorial = await getEditorPage("acasa");
   return (
     <main className="relative min-h-screen text-white">
       <div id="top" />
@@ -67,7 +69,7 @@ export default function Home() {
             </p>
 
             <h1 className="mt-3 max-w-3xl text-2xl md:text-3xl lg:text-4xl font-medium leading-tight text-white/95">
-              Sonorizare, lumini și ecrane LED pentru evenimentul tău.
+              {editorial?.title || "Sonorizare, lumini și ecrane LED pentru evenimentul tău."}
             </h1>
 
             <div className="mt-6 md:mt-8">
@@ -75,7 +77,7 @@ export default function Home() {
             </div>
 
             <p className="mt-5 md:mt-6 max-w-3xl text-2xl md:text-3xl lg:text-4xl font-medium leading-tight text-white/90">
-              Oricât de complexe și grandioase îndrăznești tu să visezi.
+              {editorial?.description || "Oricât de complexe și grandioase îndrăznești tu să visezi."}
             </p>
 
             <p className="mt-3 text-sm md:text-base text-zinc-300/85 tracking-wide">
@@ -90,28 +92,28 @@ export default function Home() {
             <div className="mt-7 md:mt-10 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:gap-3">
               <a
                 href="#noutati"
-                className="inline-flex items-center justify-center rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-sm hover:border-amber-300/50 hover:bg-white/10 transition"
+                className="inline-flex items-center justify-center rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-sm hover:border-brand/50 hover:bg-white/10 transition"
               >
                 Noutăți
               </a>
 
               <a
                 href="#oferte"
-                className="inline-flex items-center justify-center rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-sm hover:border-amber-300/50 hover:bg-white/10 transition"
+                className="inline-flex items-center justify-center rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-sm hover:border-brand/50 hover:bg-white/10 transition"
               >
                 Oferte
               </a>
 
               <a
                 href="#despre-noi"
-                className="inline-flex items-center justify-center rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-sm hover:border-amber-300/50 hover:bg-white/10 transition"
+                className="inline-flex items-center justify-center rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-sm hover:border-brand/50 hover:bg-white/10 transition"
               >
                 Despre noi
               </a>
 
               <Link
                 href="/parteneri"
-                className="inline-flex items-center justify-center rounded-lg border border-amber-300/30 bg-amber-300/10 px-3 py-2 text-sm hover:border-amber-300/60 hover:bg-amber-300/15 transition"
+                className="brand-primary inline-flex items-center justify-center rounded-lg border px-3 py-2 text-sm transition"
               >
                 Artiști
               </Link>
@@ -137,7 +139,7 @@ export default function Home() {
 
               <div>
                 <h2 className="text-xl md:text-2xl font-medium tracking-wide">
-                  Despre noi <span className="text-amber-300">.</span>
+                  Despre noi <span className="text-brand">.</span>
                 </h2>
 
                 <p className="mt-3 text-sm md:text-base text-zinc-300/85 leading-snug max-w-xl">
@@ -165,7 +167,7 @@ export default function Home() {
                   descoperă jurnalul tehnic al lui{" "}
                   <a
                     href={SITE.professionalUrl}
-                    className="text-amber-300 hover:text-amber-200 transition"
+                    className="text-brand hover:text-brand transition"
                   >
                     Andy Stoica
                   </a>
@@ -175,14 +177,14 @@ export default function Home() {
                 <div className="mt-6 flex flex-wrap gap-4">
                   <Link
                     href="/despre-noi"
-                    className="rounded-xl border border-white/15 bg-white/5 px-6 py-3 text-sm hover:border-amber-300/50 hover:bg-white/10 transition"
+                    className="rounded-xl border border-white/15 bg-white/5 px-6 py-3 text-sm hover:border-brand/50 hover:bg-white/10 transition"
                   >
                     Citește varianta completă
                   </Link>
 
                   <Link
                     href="/cere-oferta"
-                    className="rounded-xl border border-amber-300/30 bg-amber-300/10 px-6 py-3 text-sm hover:border-amber-300/60 hover:bg-amber-300/15 transition"
+                    className="brand-primary rounded-xl border px-6 py-3 text-sm transition"
                   >
                     Cere ofertă
                   </Link>
@@ -205,7 +207,7 @@ export default function Home() {
                     "Flexibilitate în situații neprevăzute",
                   ].map((x) => (
                     <li key={x} className="flex gap-3">
-                      <span className="mt-[9px] h-1.5 w-1.5 rounded-full bg-amber-300/70 shrink-0" />
+                      <span className="mt-[9px] h-1.5 w-1.5 rounded-full bg-brand/70 shrink-0" />
                       <span>{x}</span>
                     </li>
                   ))}

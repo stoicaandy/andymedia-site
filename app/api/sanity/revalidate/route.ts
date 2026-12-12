@@ -44,11 +44,20 @@ export async function POST(request: Request) {
     return Response.json({ ok: false }, { status: 400 });
   }
   const type = event?.type;
-  if (type !== "news" && type !== "offer" && type !== "portfolio" && type !== "service") return Response.json({ ok: false }, { status: 400 });
+  if (type !== "news" && type !== "offer" && type !== "portfolio" && type !== "service" &&
+      type !== "equipment" && type !== "equipmentCategory") return Response.json({ ok: false }, { status: 400 });
 
   const slugs = [event?.slug, event?.previousSlug].filter((slug): slug is string =>
     typeof slug === "string" && slug.length <= 96 && slugPattern.test(slug) && slug !== "admin",
   );
+  if (type === "equipment" || type === "equipmentCategory") {
+    if (process.env.EQUIPMENT_CATALOG_SOURCE !== "sanity") return Response.json({ ok: true });
+    const details = type === "equipment" ? [...new Set(slugs.map((slug) => `/echipamente/${slug}`))] : [];
+    revalidateTag(editorialTag, { expire: 0 });
+    for (const path of ["/echipamente", "/servicii", "/sitemap.xml", ...details]) revalidatePath(path);
+    if (process.env.VERCEL_ENV === "production") after(() => notifyIndexNow(["/echipamente", ...details]));
+    return Response.json({ ok: true });
+  }
   const listingPath = type === "service" ? "/servicii" : type === "portfolio" ? portfolioPath : `/${sections[type].path}`;
   const detailPaths = type === "service" ? ["/servicii"] : [...new Set(slugs.map(
     (slug) => type === "portfolio" ? `${portfolioPath}/${slug}` : editorialPath(type, slug),

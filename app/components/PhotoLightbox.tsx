@@ -31,6 +31,13 @@ function clampIndex(i: number, len: number) {
   return Math.max(0, Math.min(len - 1, i));
 }
 
+function validImageSource(value: unknown): value is string {
+  if (typeof value !== "string" || !value || value !== value.trim() || /[\u0000-\u0020\\]/.test(value)) return false;
+  if (value.startsWith("/")) return !value.startsWith("//");
+  try { return ["https:", "http:", "blob:"].includes(new URL(value).protocol); }
+  catch { return false; }
+}
+
 function preloadUrl(url: string) {
   if (!url || LOADED.has(url)) return;
   const img = new Image();
@@ -52,9 +59,9 @@ export default function PhotoLightbox({
   const isYouTube = !!youtubeId;
 
   const gallery: LightboxImage[] = useMemo(() => {
-    if (images && images.length) return images;
-    if (src) return [{ src, alt }];
-    return [];
+    const available = images?.filter((image) => validImageSource(image.src)) ?? [];
+    if (available.length) return available;
+    return src && validImageSource(src) ? [{ src, alt }] : [];
   }, [images, src, alt]);
 
   const canNav = gallery.length > 1;
@@ -65,6 +72,7 @@ export default function PhotoLightbox({
   const [shownSrc, setShownSrc] = useState<string>(() => gallery[clampIndex(startIndex, gallery.length)]?.src ?? "");
   const [shownAlt, setShownAlt] = useState<string>(() => gallery[clampIndex(startIndex, gallery.length)]?.alt ?? "");
   const [pendingSrc, setPendingSrc] = useState<string>("");
+  const [unavailable, setUnavailable] = useState(false);
 
   // zoom/pan
   const [scale, setScale] = useState(1);
@@ -109,7 +117,7 @@ export default function PhotoLightbox({
 
   // lock scroll + keybinds
   useEffect(() => {
-    if (!open) return;
+    if (!open || (!isYouTube && !gallery.length)) return;
 
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -135,7 +143,9 @@ export default function PhotoLightbox({
     if (!open) return;
     if (isYouTube) return;
 
-    const i = clampIndex(startIndex, gallery.length);
+    const clicked = images?.[startIndex]?.src;
+    const mapped = clicked ? gallery.findIndex(image => image.src === clicked) : -1;
+    const i = mapped >= 0 ? mapped : clampIndex(startIndex, gallery.length);
     // Keep the opening reset and image preloads in the same effect.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setIndex(i);
@@ -145,6 +155,7 @@ export default function PhotoLightbox({
     setShownSrc(firstSrc);
     setShownAlt(first?.alt ?? "");
     setPendingSrc("");
+    setUnavailable(false);
 
     if (firstSrc) {
       preloadUrl(firstSrc);
@@ -155,8 +166,7 @@ export default function PhotoLightbox({
     }
 
     resetView();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, isYouTube, startIndex, gallery.length]);
+  }, [open, isYouTube, startIndex, gallery, images]);
 
   // when index changes: prefetch & swap smoothly
   useEffect(() => {
@@ -181,6 +191,7 @@ export default function PhotoLightbox({
       setShownSrc(targetSrc);
       setShownAlt(targetAlt);
       setPendingSrc("");
+      setUnavailable(false);
     } else {
       setPendingSrc(targetSrc);
     }
@@ -388,7 +399,7 @@ export default function PhotoLightbox({
     }
   };
 
-  if (!open) return null;
+  if (!open || (!isYouTube && !gallery.length)) return null;
 
   // ===== YouTube mode =====
   if (isYouTube) {
@@ -499,7 +510,8 @@ export default function PhotoLightbox({
           }}
           style={{ touchAction: "none" }}
         >
-          <img
+          {shownSrc && gallery.some(image => image.src === shownSrc) && <img
+            key={shownSrc}
             src={shownSrc}
             alt={shownAlt}
             draggable={false}
@@ -512,7 +524,9 @@ export default function PhotoLightbox({
               objectFit: "contain",
               willChange: "transform",
             }}
-          />
+            onError={() => { LOADED.delete(shownSrc); setShownSrc(""); setUnavailable(true); }}
+          />}
+          {unavailable && !pendingSrc && <p role="status" className="p-8 text-sm text-white">Fotografia nu este disponibilă.</p>}
 
           {pendingSrc ? (
             <>
@@ -527,7 +541,9 @@ export default function PhotoLightbox({
                   setShownSrc(pendingSrc);
                   setShownAlt(t?.alt ?? "");
                   setPendingSrc("");
+                  setUnavailable(false);
                 }}
+                onError={() => { LOADED.delete(pendingSrc); setPendingSrc(""); setUnavailable(true); }}
               />
               <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
                 <div className="rounded-full border border-white/10 bg-black/40 px-3 py-2 text-xs text-white/80">

@@ -5,18 +5,23 @@ import { editorialTag, slugPattern } from "./editorial";
 import { legacyPortfolio } from "./portfolio-legacy";
 import type { PortfolioProject } from "./portfolio-types";
 import { serviceLinksProjection } from "./service-projection";
+import { localEditorialEnabled, localEditorialQuery } from "./local-editorial";
 
-const client = projectId ? createClient({
+const remote = projectId ? createClient({
   apiVersion, dataset, projectId, useCdn: false, perspective: "published",
   token: process.env.SANITY_API_READ_TOKEN,
 }) : null;
+const client = localEditorialEnabled || remote ? {
+  fetch: <T>(query: string, params: Record<string, unknown>, options?: { cache?: RequestCache; next?: { tags: string[]; revalidate: number } }) =>
+    localEditorialEnabled ? localEditorialQuery<T>(query, params) : remote!.fetch<T>(query, params, options),
+} : null;
 const filter = `_type == "portfolio" && !(_id in path("drafts.**")) && !(_id in path("versions.**"))
   && archived != true && defined(slug.current) && slug.current != "admin"`;
 const media = `media[]{
   ...,_type == "editorialImage" => {"ratio":asset->metadata.dimensions.aspectRatio,"blur":asset->metadata.lqip},
   _type == "portfolioVideo" => {"fileUrl":select(file.asset._ref == verifiedAsset => file.asset->url)}
 }`;
-const projection = `...,"services":null,"slug": slug.current,"modifiedAt":_updatedAt,${media},${serviceLinksProjection},
+const projection = `...,"services":null,"slug": slug.current,"modifiedAt":_updatedAt,"equipmentRefIds":equipmentRefs[]._ref,${media},${serviceLinksProjection},
   body[]{...,_type == "portfolioVideo" => {"fileUrl":select(file.asset._ref == verifiedAsset => file.asset->url)}}`;
 const options = process.env.VERCEL === "1"
   ? { next: { tags: [editorialTag], revalidate: 60 } }

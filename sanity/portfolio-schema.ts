@@ -58,6 +58,12 @@ const portfolio = defineType({
       of: [{ type: "string" }], options: { list: portfolioServices }, validation: (rule) => rule.unique(),
     }),
     defineField({ name: "equipment", title: "Echipamente utilizate", type: "array", group: "technical", of: [{ type: "string" }] }),
+    defineField({
+      name: "equipmentRefs", title: "Echipamente din catalog", type: "array", group: "technical",
+      of: [defineArrayMember({ type: "reference", to: [{ type: "equipment" }], weak: true,
+        options: { filter: "archived != true" } })],
+      validation: (rule) => rule.unique(),
+    }),
     defineField({ name: "tags", title: "Etichete", type: "array", group: "technical", of: [{ type: "string" }] }),
     defineField({ name: "featured", title: "Proiect evidențiat", type: "boolean", group: "publication" }),
     defineField({ name: "priority", title: "Prioritate afișare", type: "number", group: "publication", validation: (rule) => rule.integer().min(0) }),

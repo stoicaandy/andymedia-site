@@ -15,7 +15,7 @@ export default async function NoutatiPage() {
       <div className="relative z-10 pt-24 md:pt-28">
         <section className="mx-auto max-w-6xl px-8 md:px-10 py-12">
           <h1 className="text-2xl md:text-3xl font-medium tracking-wide">
-            Noutăți <span className="text-amber-300">.</span>
+            Noutăți <span className="text-brand">.</span>
           </h1>
 
           <p className="mt-2 text-zinc-300/85 max-w-2xl">
@@ -27,7 +27,7 @@ export default async function NoutatiPage() {
               <Link
                 key={x.slug}
                 href={`/noutati/${x.slug}`}
-                className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 hover:bg-white/[0.06] hover:border-amber-300/40 transition"
+                className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 hover:bg-white/[0.06] hover:border-brand/40 transition"
               >
                 <div className="text-[11px] uppercase tracking-[0.22em] text-zinc-300/70">{x.publishedAt?.slice(0, 10)}</div>
                 <div className="mt-2 text-lg font-medium text-white/95">{x.title}</div>

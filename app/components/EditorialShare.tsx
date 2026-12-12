@@ -2,7 +2,7 @@
 
 import { useState, useSyncExternalStore } from "react";
 
-const button = "rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-sm hover:border-amber-300/50";
+const button = "rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-sm hover:border-brand/50";
 const subscribe = () => () => {};
 const serverShareSupport = () => false;
 

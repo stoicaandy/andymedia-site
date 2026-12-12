@@ -4,6 +4,8 @@ import { MediaGalleryInput, MediaImageInput } from "./MediaInputs";
 import { defineMediaVideo } from "./media-schema";
 import { portfolioSchemas } from "./portfolio-schema";
 import { serviceReferences, serviceSchema } from "./service-schema";
+import { equipmentCategorySchema, equipmentSchema } from "./equipment-schema";
+import { platformSchemas } from "./platform-schema";
 
 const image = defineType({
   name: "editorialImage", title: "Imagine", type: "image", options: { hotspot: true },
@@ -101,4 +103,4 @@ function documentSchema(type: EditorialType) {
   });
 }
 
-export const schema = { types: [image, defineMediaVideo("editorialVideo"), body, serviceSchema, documentSchema("news"), documentSchema("offer"), ...portfolioSchemas] };
+export const schema = { types: [image, defineMediaVideo("editorialVideo"), body, serviceSchema, equipmentSchema, equipmentCategorySchema, documentSchema("news"), documentSchema("offer"), ...portfolioSchemas, ...platformSchemas] };

@@ -1,0 +1,296 @@
+[
+    {
+        "number":  1,
+        "original":  "1",
+        "note":  "Bucata",
+        "review":  false
+    },
+    {
+        "number":  2,
+        "original":  "2",
+        "note":  "Bucata",
+        "review":  false
+    },
+    {
+        "number":  3,
+        "original":  "3",
+        "note":  "Pereche,Amp Neinclus",
+        "review":  true
+    },
+    {
+        "number":  4,
+        "original":  "4",
+        "note":  "Pereche,Amp Neinclus",
+        "review":  true
+    },
+    {
+        "number":  5,
+        "original":  "5",
+        "note":  "Bucata,Amp neinclus",
+        "review":  false
+    },
+    {
+        "number":  6,
+        "original":  "6",
+        "note":  "Bucata,Amp neinclus",
+        "review":  false
+    },
+    {
+        "number":  7,
+        "original":  "7",
+        "note":  "Pereche,Amp Neinclus",
+        "review":  true
+    },
+    {
+        "number":  8,
+        "original":  "8",
+        "note":  "Pereche - Active",
+        "review":  true
+    },
+    {
+        "number":  9,
+        "original":  "9",
+        "note":  "Bucata,Amp neinclus",
+        "review":  false
+    },
+    {
+        "number":  10,
+        "original":  "10",
+        "note":  "Tarif necompletat",
+        "review":  true
+    },
+    {
+        "number":  11,
+        "original":  "10-continuare",
+        "note":  "RACK 4U",
+        "review":  true
+    },
+    {
+        "number":  12,
+        "original":  "11",
+        "note":  "Fara Stagebox",
+        "review":  false
+    },
+    {
+        "number":  13,
+        "original":  "12",
+        "note":  "RACK5U Set4 - Poket",
+        "review":  true
+    },
+    {
+        "number":  14,
+        "original":  "13",
+        "note":  "Bucata -Poket",
+        "review":  false
+    },
+    {
+        "number":  15,
+        "original":  "14",
+        "note":  "Bucata; 2 Poket",
+        "review":  false
+    },
+    {
+        "number":  16,
+        "original":  "15",
+        "note":  "Bucata - Active",
+        "review":  false
+    },
+    {
+        "number":  17,
+        "original":  "16",
+        "note":  "Set 10 Buc",
+        "review":  true
+    },
+    {
+        "number":  18,
+        "original":  "17",
+        "note":  "Bucata",
+        "review":  false
+    },
+    {
+        "number":  19,
+        "original":  "18",
+        "note":  "Bucata",
+        "review":  false
+    },
+    {
+        "number":  20,
+        "original":  "19",
+        "note":  "Bucata; mufa Shure",
+        "review":  false
+    },
+    {
+        "number":  21,
+        "original":  "20",
+        "note":  "Bucata; mufa Shure",
+        "review":  false
+    },
+    {
+        "number":  22,
+        "original":  "21",
+        "note":  "Bucata",
+        "review":  false
+    },
+    {
+        "number":  23,
+        "original":  "22",
+        "note":  "Bucata; i9 gen14 Dante Soundgrid",
+        "review":  false
+    },
+    {
+        "number":  24,
+        "original":  "23",
+        "note":  "Pereche, Amp neinclus",
+        "review":  true
+    },
+    {
+        "number":  25,
+        "original":  "24",
+        "note":  "Bucata - Active",
+        "review":  false
+    },
+    {
+        "number":  26,
+        "original":  "25",
+        "note":  "Bucata",
+        "review":  false
+    },
+    {
+        "number":  27,
+        "original":  "26",
+        "note":  "Bucata",
+        "review":  false
+    },
+    {
+        "number":  30,
+        "original":  "30",
+        "note":  "Pereche",
+        "review":  true
+    },
+    {
+        "number":  31,
+        "original":  "31",
+        "note":  "Pereche",
+        "review":  true
+    },
+    {
+        "number":  32,
+        "original":  "32",
+        "note":  "Case 4 Buc",
+        "review":  true
+    },
+    {
+        "number":  33,
+        "original":  "33",
+        "note":  "Case 9 Buc",
+        "review":  true
+    },
+    {
+        "number":  34,
+        "original":  "34",
+        "note":  "Case 6 Buc",
+        "review":  true
+    },
+    {
+        "number":  35,
+        "original":  "35",
+        "note":  "Case 4 Buc",
+        "review":  true
+    },
+    {
+        "number":  36,
+        "original":  "36",
+        "note":  "Case 3 mp; pret/mp",
+        "review":  false
+    },
+    {
+        "number":  37,
+        "original":  "37",
+        "note":  "Bucata",
+        "review":  false
+    },
+    {
+        "number":  38,
+        "original":  "38",
+        "note":  "Bucata",
+        "review":  false
+    },
+    {
+        "number":  39,
+        "original":  "39",
+        "note":  "Bucata",
+        "review":  false
+    },
+    {
+        "number":  40,
+        "original":  "40",
+        "note":  "Bucata",
+        "review":  false
+    },
+    {
+        "number":  41,
+        "original":  "41",
+        "note":  "Bucata",
+        "review":  false
+    },
+    {
+        "number":  42,
+        "original":  "42",
+        "note":  "Bucata",
+        "review":  false
+    },
+    {
+        "number":  43,
+        "original":  "43",
+        "note":  "Bucata; Scaler Novastar",
+        "review":  false
+    },
+    {
+        "number":  44,
+        "original":  "44",
+        "note":  "Bucata",
+        "review":  false
+    },
+    {
+        "number":  45,
+        "original":  "45",
+        "note":  "Bucata",
+        "review":  false
+    },
+    {
+        "number":  46,
+        "original":  "46",
+        "note":  "Bucata; Titan DMX Control",
+        "review":  false
+    },
+    {
+        "number":  47,
+        "original":  "47",
+        "note":  "Bucata; Dongle USB DMX control",
+        "review":  false
+    },
+    {
+        "number":  48,
+        "original":  "48",
+        "note":  "Bucata",
+        "review":  false
+    },
+    {
+        "number":  49,
+        "original":  "49",
+        "note":  "Fara stativ",
+        "review":  false
+    },
+    {
+        "number":  50,
+        "original":  "50",
+        "note":  "Bucata",
+        "review":  false
+    },
+    {
+        "number":  51,
+        "original":  "51",
+        "note":  "Bucata picioare incluse; H 20/40/60 cm",
+        "review":  false
+    }
+]

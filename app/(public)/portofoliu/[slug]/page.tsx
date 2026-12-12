@@ -7,6 +7,7 @@ import EditorialShare from "@/app/components/EditorialShare";
 import EditorialVideo from "@/app/components/EditorialVideo";
 import PortfolioGallery, { type PortfolioGalleryItem } from "@/app/components/PortfolioGallery";
 import ServiceLinks from "@/app/components/ServiceLinks";
+import { getPortfolioEquipment } from "@/sanity/equipment-content";
 import { SITE, SITE_URL } from "@/app/data/site";
 import { safeEditorialLink } from "@/sanity/editorial";
 import { defaultImage, imageUrl } from "@/sanity/images";
@@ -16,7 +17,7 @@ import { portfolioPath, type PortfolioProject, type PortfolioVideo } from "@/san
 
 type Props = { params: Promise<{ slug: string }> };
 const organization = { "@id": `${SITE_URL}/#organization` };
-const linkStyle = "inline-flex rounded-md border border-white/15 bg-white/5 px-4 py-3 text-sm hover:border-amber-300/50";
+const linkStyle = "inline-flex rounded-md border border-white/15 bg-white/5 px-4 py-3 text-sm hover:border-brand/50";
 const absolute = (path: string) => new URL(path, SITE_URL).href;
 
 async function load(params: Props["params"]) {
@@ -73,7 +74,7 @@ function richText(project: PortfolioProject): PortableTextComponents {
     },
     marks: {
       link: ({ value, children }) => safeEditorialLink(value?.href)
-        ? <a href={value.href} className="text-amber-300 underline">{children}</a> : <>{children}</>,
+        ? <a href={value.href} className="text-brand underline">{children}</a> : <>{children}</>,
     },
   };
 }
@@ -88,6 +89,7 @@ function ProjectList({ title, values }: { title: string; values?: string[] }) {
 
 export default async function ProjectPage({ params }: Props) {
   const project = await load(params);
+  const relatedEquipment = await getPortfolioEquipment(project.equipmentRefIds);
   const url = absolute(`${portfolioPath}/${project.slug}`);
   const cover = projectCover(project);
   const location = projectLocation(project);
@@ -140,7 +142,19 @@ export default async function ProjectPage({ params }: Props) {
         <ProjectList title="Artiști" values={project.artists} />
         <ProjectList title="Parteneri și colaboratori" values={project.collaborators} />
         <ProjectList title="Detalii din fișa tehnică" values={project.services} />
-        <ProjectList title="Echipamente" values={project.equipment} />
+        {relatedEquipment.length > 0 ? <section>
+          <h2 className="font-medium text-zinc-200">Echipamente</h2>
+          <ul className="mt-2 space-y-1 text-zinc-300">
+            {(project.equipment ?? []).filter((name) => !relatedEquipment.some((item) => item.name === name))
+              .map((name) => <li key={name}>{name}</li>)}
+            {relatedEquipment.map(({ nr, name, detailSlug, photos }) => <li key={nr}>
+              {detailSlug || photos.length > 0
+                ? <Link href={detailSlug ? `/echipamente/${detailSlug}` : `/echipamente#img-${nr}`}
+                  className="underline underline-offset-4 hover:text-brand focus-visible:text-brand">{name}</Link>
+                : name}
+            </li>)}
+          </ul>
+        </section> : <ProjectList title="Echipamente" values={project.equipment} />}
       </div>
       <ServiceLinks variant="portfolio" services={project.serviceLinks} />
       {!!project.body?.length && <div className="mt-8 max-w-3xl space-y-4 leading-relaxed text-zinc-200">
@@ -151,7 +165,7 @@ export default async function ProjectPage({ params }: Props) {
         <PortfolioGallery items={gallery} />
       </section>}
       <div className="my-8 flex flex-wrap gap-3">
-        <Link href="/cere-oferta" className="rounded-md bg-amber-400 px-4 py-3 text-sm font-medium text-black hover:bg-amber-300">Cere ofertă</Link>
+        <Link href="/cere-oferta" className="rounded-md brand-primary px-4 py-3 text-sm font-medium text-black hover:bg-brand">Cere ofertă</Link>
         <Link href="/servicii" className={linkStyle}>Servicii</Link>
       </div>
       <EditorialShare url={url} title={project.title} />

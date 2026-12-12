@@ -1,6 +1,7 @@
 
 import type { Metadata } from "next";
 import PartnersClient from "./PartnersClient";
+import { getEditorPartners } from "@/sanity/local-editorial";
 import { SITE, SITE_URL } from "@/app/data/site";
 
 const SEO_TITLE =
@@ -59,11 +60,12 @@ export const metadata: Metadata = {
   },
 };
 
-export default function ParteneriPage() {
+export default async function ParteneriPage() {
+  const partners = await getEditorPartners();
   return (
     <main className="relative min-h-screen text-white">
       <div className="relative z-10 pt-24 md:pt-28">
-        <PartnersClient baseUrl={SITE_URL} />
+        <PartnersClient baseUrl={SITE_URL} partners={partners} />
       </div>
     </main>
   );

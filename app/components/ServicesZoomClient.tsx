@@ -94,7 +94,7 @@ export default function ServicesZoomClient({ images }: { images: { src: string; 
 
           <Link
             href="/cere-oferta"
-            className="inline-flex items-center justify-center gap-2 rounded-md bg-amber-400 px-6 py-3 text-black font-medium hover:bg-amber-300 transition"
+            className="inline-flex items-center justify-center gap-2 rounded-md brand-primary px-6 py-3 text-black font-medium hover:bg-brand transition"
           >
             Cere ofertă
           </Link>

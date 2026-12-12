@@ -8,6 +8,7 @@ import { imageUrl } from "@/sanity/images";
 
 import { SITE } from "@/app/data/site";
 import { legacyServices, servicesTitle, servicesDescription } from "@/app/data/services";
+import { getServicesEquipment } from "@/sanity/equipment-content";
 
 const SEO_TITLE = servicesTitle;
 const SEO_DESCRIPTION = servicesDescription;
@@ -48,6 +49,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
   await connection();
   const preview = process.env.VERCEL !== "1" && (await searchParams).previzualizare === "1";
   const services = preview ? legacyServices : await getServices();
+  const equipment = await getServicesEquipment(services);
   const split = services.findIndex((service) => service.layout !== "technical");
   const technical = split < 0 ? services : services.slice(0, split);
   const remaining = split < 0 ? [] : services.slice(split);
@@ -82,7 +84,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
         <section className="mx-auto max-w-6xl px-8 md:px-10 py-14 md:py-16">
           <h1 className="text-3xl md:text-5xl font-medium leading-tight">
             Sonorizare și producție tehnică pentru evenimente în Iași și România
-            <span className="text-amber-300">.</span>
+            <span className="text-brand">.</span>
           </h1>
 
           <p className="mt-6 text-zinc-300 max-w-4xl leading-relaxed">
@@ -98,7 +100,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
             Activitatea tehnică este coordonată de{" "}
             <a
               href={SITE.professionalUrl}
-              className="font-semibold text-amber-300 hover:text-amber-200 transition"
+              className="font-semibold text-brand hover:text-brand transition"
             >
               Andy Stoica
             </a>
@@ -126,7 +128,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
           <div className="mt-10 flex flex-col sm:flex-row gap-3">
             <Link
               href="/cere-oferta"
-              className="inline-flex items-center justify-center gap-2 rounded-md bg-amber-400 px-6 py-3 text-black font-medium hover:bg-amber-300 transition"
+              className="inline-flex items-center justify-center gap-2 rounded-md brand-primary px-6 py-3 text-black font-medium hover:bg-brand transition"
             >
               Cere ofertă
             </Link>
@@ -156,12 +158,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
 
         {!services.length && <p className="mx-auto max-w-6xl px-8 pb-8 text-sm text-zinc-400 md:px-10">Momentan nu sunt servicii publicate în catalog.</p>}
         {technical.length > 0 && <section className="mx-auto max-w-6xl space-y-10 px-8 pb-14 md:px-10">
-          {technical.map((service) => <ServiceSection key={service.id} service={service} />)}
+          {technical.map((service) => <ServiceSection key={service.id} service={service} equipment={equipment.get(service.anchor) ?? []} />)}
         </section>}
         <ServicesZoomClient images={gallery} />
 
         <section className="mx-auto max-w-6xl space-y-10 px-8 pb-16 md:px-10">
-          {remaining.map((service) => <ServiceSection key={service.id} service={service} />)}
+          {remaining.map((service) => <ServiceSection key={service.id} service={service} equipment={equipment.get(service.anchor) ?? []} />)}
           {/* CTA final */}
           <div className="rounded-2xl border border-white/10 bg-gradient-to-b from-white/5 to-white/0 p-8 md:p-10">
             <h2 className="text-2xl md:text-3xl font-medium">
@@ -174,7 +176,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
             <div className="mt-6 flex flex-col sm:flex-row gap-3">
               <Link
                 href="/cere-oferta"
-                className="inline-flex items-center justify-center gap-2 rounded-md bg-amber-400 px-6 py-3 text-black font-medium hover:bg-amber-300 transition"
+                className="inline-flex items-center justify-center gap-2 rounded-md brand-primary px-6 py-3 text-black font-medium hover:bg-brand transition"
               >
                 Cere ofertă
               </Link>

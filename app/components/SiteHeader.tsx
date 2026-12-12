@@ -51,9 +51,9 @@ export default function SiteHeader() {
     cx(
       "px-4 py-2 text-xs uppercase tracking-[0.22em]",
       "border border-white/10 rounded-xl",
-      "bg-white/5 hover:bg-white/10 hover:border-amber-300/50 transition",
+      "bg-white/5 hover:bg-white/10 hover:border-brand/50 transition",
       primary
-        ? "border-amber-300/60 text-amber-200 hover:bg-amber-300 hover:text-black"
+        ? "brand-primary"
         : "text-white/85 hover:text-white"
     );
 
@@ -110,7 +110,7 @@ export default function SiteHeader() {
             href="/cere-oferta"
             className={cx(
               mobileBtnBase,
-              "border-amber-300/50 bg-amber-300/10 hover:bg-amber-300/20 text-amber-100"
+              "brand-primary"
             )}
           >
             Ofertă
@@ -119,12 +119,13 @@ export default function SiteHeader() {
       </div>
 
       {open && (
-        <div className="lg:hidden border-t border-white/10 bg-black/80 backdrop-blur-xlxl">
+        <div className="lg:hidden border-t border-white/10 bg-black/80 backdrop-blur-xl">
           <div className="px-4 py-3 flex flex-col gap-2">
             {NAV.map((x) => (
               <Link
                 key={x.label}
                 href={x.href}
+                onClick={() => setOpen(false)}
                 className={cx(linkCls(!!x.primary), "text-left")}
               >
                 {x.label}

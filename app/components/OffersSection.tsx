@@ -21,7 +21,7 @@ export default async function OffersSection({ standalone }: OffersSectionProps) 
     >
       <div className="mx-auto max-w-6xl px-8 md:px-10 py-12 md:py-14">
         <h2 className="text-xl md:text-2xl font-medium tracking-wide">
-          Oferte <span className="text-amber-300">.</span>
+          Oferte <span className="text-brand">.</span>
         </h2>
 
         <p className="mt-2 text-gray-300 max-w-2xl">
@@ -32,7 +32,7 @@ export default async function OffersSection({ standalone }: OffersSectionProps) 
           {offers.map((offer) => (
             <article
               key={offer.slug}
-              className="relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] focus-within:border-amber-300/50"
+              className="relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] focus-within:border-brand/50"
             >
               <EditorialCardMedia entry={offer} />
 
@@ -56,7 +56,7 @@ export default async function OffersSection({ standalone }: OffersSectionProps) 
                 <ul className="mt-4 space-y-2">
                   {offer.highlights?.map((b, idx) => (
                     <li key={idx} className="flex gap-3 text-sm text-zinc-200/85 leading-snug">
-                      <span className="mt-[7px] h-[7px] w-[7px] rounded-full bg-amber-300/80 shrink-0" />
+                      <span className="mt-[7px] h-[7px] w-[7px] rounded-full bg-brand/80 shrink-0" />
                       <span>{b}</span>
                     </li>
                   ))}
@@ -65,7 +65,7 @@ export default async function OffersSection({ standalone }: OffersSectionProps) 
                 {offerState(offer) === "active" && <div className="mt-5 flex flex-wrap items-center gap-4">
                   <Link
                     href={`/cere-oferta?oferta=${encodeURIComponent(offer.slug)}`}
-                    className="relative rounded-xl border border-amber-300/30 bg-amber-300/10 px-6 py-3 text-sm hover:border-amber-300/60 hover:bg-amber-300/15 transition"
+                    className="brand-primary relative rounded-xl border px-6 py-3 text-sm transition"
                   >
                     Verifică disponibilitatea
                   </Link>
@@ -86,7 +86,7 @@ export default async function OffersSection({ standalone }: OffersSectionProps) 
           <div className="mt-10">
             <Link
               href="/oferte"
-              className="inline-flex rounded-xl border border-white/15 bg-white/5 px-7 py-4 text-sm hover:border-amber-300/50 hover:bg-white/10 transition"
+              className="inline-flex rounded-xl border border-white/15 bg-white/5 px-7 py-4 text-sm hover:border-brand/50 hover:bg-white/10 transition"
             >
               Vezi toate ofertele →
             </Link>

@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import RequestForm from "./RequestForm";
 import { SITE } from "@/app/data/site";
 import { getEntries } from "@/sanity/content";
+import { getEditorPage } from "@/sanity/local-editorial";
 
 const SEO_TITLE =
   "Contact și cerere ofertă – Sonorizare, lumini și LED";
@@ -59,6 +60,7 @@ export const metadata: Metadata = {
 };
 
 export default async function CereOfertaPage() {
+  const editorial = await getEditorPage("cere-oferta");
   const offers = (await getEntries("offer")).map(({ slug, title }) => ({ slug, title }));
   const pageSchema = {
     "@context": "https://schema.org",
@@ -109,14 +111,12 @@ export default async function CereOfertaPage() {
                 </p>
 
                 <h1 className="mt-2 text-xl md:text-2xl font-medium leading-tight text-white/95">
-                  Cere ofertă{" "}
-                  <span className="text-amber-300">.</span>
+                  {editorial?.title || "Cere ofertă"}{" "}
+                  <span className="text-brand">.</span>
                 </h1>
 
                 <p className="mt-1 text-sm text-zinc-300/85 leading-snug max-w-2xl">
-                  Spune-ne detaliile evenimentului tău.
-                  Revenim rapid cu disponibilitate și o
-                  soluție tehnică adaptată proiectului.
+                  {editorial?.description || "Spune-ne detaliile evenimentului tău. Revenim rapid cu disponibilitate și o soluție tehnică adaptată proiectului."}
                 </p>
 
                 <p className="mt-2 text-xs text-zinc-300/70">

@@ -1,15 +1,34 @@
 @import "tailwindcss";
 
 :root {
+  --andy-gold: #D4AF37;
+  --andy-gold-rgb: 212 175 55;
   --background: #ffffff;
   --foreground: #171717;
 }
 
 @theme inline {
+  --color-brand: var(--andy-gold);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+}
+
+.brand-primary,
+.brand-primary:hover {
+  background-color: var(--andy-gold);
+  border-color: var(--andy-gold);
+  color: #000;
+}
+
+.brand-primary:hover {
+  box-shadow: 0 0 0 2px rgb(var(--andy-gold-rgb) / .20);
+}
+
+.brand-primary:focus-visible {
+  outline: 2px solid var(--andy-gold);
+  outline-offset: 3px;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -56,7 +75,7 @@ body {
   position: absolute;
   inset: 0;
   transform: translateX(-120%) skewX(-15deg);
-  background: linear-gradient(90deg, transparent, rgba(245, 211, 122, .45), transparent);
+  background: linear-gradient(90deg, transparent, rgb(var(--andy-gold-rgb) / .45), transparent);
   animation: am-shine 3.2s ease-in-out infinite;
 }
 /* --- ANDYMEDIA PRO MOTION --- */
@@ -80,9 +99,9 @@ body {
 }
 
 @keyframes am-glow {
-  0% { filter: drop-shadow(0 0 0 rgba(245,211,122,0)); transform: translateY(0); opacity: .98; }
-  45% { filter: drop-shadow(0 0 26px rgba(245,211,122,.22)); transform: translateY(-2px); opacity: 1; }
-  100% { filter: drop-shadow(0 0 0 rgba(245,211,122,0)); transform: translateY(0); opacity: .98; }
+  0% { filter: drop-shadow(0 0 0 rgb(var(--andy-gold-rgb) / 0)); transform: translateY(0); opacity: .98; }
+  45% { filter: drop-shadow(0 0 26px rgb(var(--andy-gold-rgb) / .22)); transform: translateY(-2px); opacity: 1; }
+  100% { filter: drop-shadow(0 0 0 rgb(var(--andy-gold-rgb) / 0)); transform: translateY(0); opacity: .98; }
 }
 
 .am-bg-pan { animation: am-pan 12s ease-in-out infinite; }
@@ -98,12 +117,12 @@ body {
   position: absolute;
   inset: 0;
   transform: translateX(-140%) skewX(-15deg);
-  background: linear-gradient(90deg, transparent, rgba(245, 211, 122, .5), transparent);
+  background: linear-gradient(90deg, transparent, rgb(var(--andy-gold-rgb) / .5), transparent);
   animation: am-shine 3.2s ease-in-out infinite;
 }
 @keyframes logo-breathe {
-  0% { transform: translateY(0); filter: drop-shadow(0 0 0 rgba(245,211,122,0)); opacity: .95; }
-  50% { transform: translateY(-3px); filter: drop-shadow(0 0 26px rgba(245,211,122,.22)); opacity: 1; }
-  100% { transform: translateY(0); filter: drop-shadow(0 0 0 rgba(245,211,122,0)); opacity: .95; }
+  0% { transform: translateY(0); filter: drop-shadow(0 0 0 rgb(var(--andy-gold-rgb) / 0)); opacity: .95; }
+  50% { transform: translateY(-3px); filter: drop-shadow(0 0 26px rgb(var(--andy-gold-rgb) / .22)); opacity: 1; }
+  100% { transform: translateY(0); filter: drop-shadow(0 0 0 rgb(var(--andy-gold-rgb) / 0)); opacity: .95; }
 }
 .am-logo { animation: logo-breathe 6s ease-in-out infinite; }

@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { eventProductionAnchor, eventProductionTitle } from "@/app/data/event-production";
 
 type ApiResponse =
   | { ok: true; message: string }
@@ -14,7 +15,7 @@ function cx(...c: Array<string | false | undefined>) {
 
 const inputBase =
   "w-full rounded-xl border border-white/10 bg-black/20 text-white/90 placeholder:text-white/35 " +
-  "outline-none focus:border-amber-300/40 transition";
+  "outline-none focus:border-brand/40 transition";
 
 export default function RequestForm({ offers }: { offers: { slug: string; title: string }[] }) {
   const sp = useSearchParams();
@@ -28,6 +29,7 @@ export default function RequestForm({ offers }: { offers: { slug: string; title:
   const [eventDate, setEventDate] = useState("");
   const [location, setLocation] = useState("");
   const [message, setMessage] = useState("");
+  const [eventProduction, setEventProduction] = useState(sp.get("serviciu") === eventProductionAnchor);
 
   // Honeypot (anti-spam, invizibil). Dacă e completat, serverul va ignora trimiterea.
   const [hp, setHp] = useState("");
@@ -61,7 +63,7 @@ export default function RequestForm({ offers }: { offers: { slug: string; title:
           email,
           eventDate,
           location,
-          message,
+          message: eventProduction ? `${eventProductionTitle}\n\n${message}` : message,
           offerId: ofertaId || undefined,
           offerTitle: selectedOffer?.title || undefined,
 
@@ -106,6 +108,11 @@ export default function RequestForm({ offers }: { offers: { slug: string; title:
       onSubmit={onSubmit}
       className="rounded-2xl border border-white/10 bg-white/[0.03] p-3 md:p-4"
     >
+      <label className="mb-4 flex min-h-11 items-center gap-3 text-sm text-zinc-200">
+        <input type="checkbox" className="size-5 accent-brand" checked={eventProduction}
+          onChange={(event) => setEventProduction(event.target.checked)} />
+        {eventProductionTitle}
+      </label>
       {/* Honeypot: invizibil pentru useri, boții îl completează des */}
       <div className="hidden" aria-hidden="true">
         <label>
@@ -213,7 +220,7 @@ export default function RequestForm({ offers }: { offers: { slug: string; title:
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <button
           disabled={loading}
-          className="rounded-xl border border-amber-300/30 bg-amber-300/10 px-5 py-2 text-sm hover:border-amber-300/60 hover:bg-amber-300/15 transition disabled:opacity-60 disabled:cursor-not-allowed"
+          className="brand-primary rounded-xl border px-5 py-2 text-sm transition disabled:opacity-60 disabled:cursor-not-allowed"
           type="submit"
         >
           {loading ? "Se trimite..." : "Trimite cererea"}
@@ -221,7 +228,7 @@ export default function RequestForm({ offers }: { offers: { slug: string; title:
 
         <Link
           href="/#oferte"
-          className="rounded-xl border border-white/15 bg-white/5 px-5 py-2 text-sm hover:border-amber-300/50 hover:bg-white/10 transition"
+          className="rounded-xl border border-white/15 bg-white/5 px-5 py-2 text-sm hover:border-brand/50 hover:bg-white/10 transition"
         >
           Înapoi la oferte
         </Link>

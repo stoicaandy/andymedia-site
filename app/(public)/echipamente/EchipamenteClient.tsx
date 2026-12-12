@@ -1,160 +1,31 @@
 
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-
-import { GEAR_TABLE } from "@/app/data/gear-table";
-import { GEAR_IMAGE_DIR, GEAR_IMAGE_EXTS } from "@/app/data/gear-images";
+import Link from "next/link";
+import { useState } from "react";
 import { SITE } from "@/app/data/site";
 import PhotoLightbox from "@/app/components/PhotoLightbox";
+import ServiceLinks from "@/app/components/ServiceLinks";
+import type { EquipmentRow } from "@/sanity/equipment-content";
 
-type ImgItem = {
-  nr: number;
-  src: string;
-};
-
-function buildSrc(nr: number, ext: string) {
-  return `${GEAR_IMAGE_DIR}/${nr}.${ext}`;
+function searchText(value: string) {
+  return value.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 }
 
-async function headExists(url: string): Promise<boolean> {
-  try {
-    const res = await fetch(url, {
-      method: "HEAD",
-      cache: "force-cache",
-    });
-
-    return res.ok;
-  } catch {
-    return false;
-  }
-}
-
-async function runWithConcurrency<T, R>(
-  items: T[],
-  concurrency: number,
-  worker: (item: T, index: number) => Promise<R>
-): Promise<R[]> {
-  const results = new Array<R>(items.length);
-  let nextIndex = 0;
-
-  const runners = new Array(Math.max(1, concurrency))
-    .fill(0)
-    .map(async () => {
-      while (true) {
-        const i = nextIndex++;
-
-        if (i >= items.length) break;
-
-        results[i] = await worker(items[i], i);
-      }
-    });
-
-  await Promise.all(runners);
-
-  return results;
-}
-
-export default function EchipamenteClient() {
-  const [images, setImages] = useState<ImgItem[]>([]);
-  const [scanning, setScanning] = useState(true);
-
+export default function EchipamenteClient({ rows, managed }: { rows: EquipmentRow[]; managed: boolean }) {
+  const [search, setSearch] = useState("");
+  const [category, setCategory] = useState("");
+  const [selected, setSelected] = useState<{ row: EquipmentRow; index: number } | null>(null);
   const email = SITE.email || "office@andymedia.ro";
-
-  // Lightbox
-  const [lightboxOpen, setLightboxOpen] = useState(false);
-  const [lightboxSrc, setLightboxSrc] = useState("");
-  const [lightboxAlt, setLightboxAlt] = useState("");
-
-  const openPhoto = (src: string, alt: string) => {
-    setLightboxSrc(src);
-    setLightboxAlt(alt);
-    setLightboxOpen(true);
-  };
-
-  // Prevenire duplicate și încărcare progresivă
-  const seen = useRef<Set<number>>(new Set());
-
-  useEffect(() => {
-    let cancelled = false;
-
-    const run = async () => {
-      setScanning(true);
-      setImages([]);
-      seen.current.clear();
-
-      const worker = async (
-        row: (typeof GEAR_TABLE)[number]
-      ) => {
-        let okSrc: string | null = null;
-
-        for (const ext of GEAR_IMAGE_EXTS) {
-          if (cancelled) return null;
-
-          const src = buildSrc(row.nr, ext);
-
-          if (await headExists(src)) {
-            okSrc = src;
-            break;
-          }
-        }
-
-        if (okSrc && !cancelled) {
-          const foundSrc = okSrc;
-
-          if (!seen.current.has(row.nr)) {
-            seen.current.add(row.nr);
-
-            setImages((prev) => {
-              const next = [
-                ...prev,
-                {
-                  nr: row.nr,
-                  src: foundSrc,
-                },
-              ];
-
-              next.sort((a, b) => a.nr - b.nr);
-
-              return next;
-            });
-          }
-        }
-
-        return okSrc;
-      };
-
-      await runWithConcurrency(GEAR_TABLE, 6, worker);
-
-      if (!cancelled) {
-        setScanning(false);
-      }
-    };
-
-    run();
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  const rowByNr = useMemo(() => {
-    const m = new Map<
-      number,
-      (typeof GEAR_TABLE)[number]
-    >();
-
-    for (const r of GEAR_TABLE) {
-      m.set(r.nr, r);
-    }
-
-    return m;
-  }, []);
-
-  const imageSet = useMemo(
-    () => new Set(images.map((i) => i.nr)),
-    [images]
+  const categories = [...new Set(rows.flatMap((row) => row.category ? [row.category] : []))]
+    .sort((a, b) => a.localeCompare(b, "ro"));
+  const term = searchText(search.trim());
+  const visibleRows = rows.filter((row) =>
+    (!category || row.category === category) &&
+    searchText([row.nr, row.name, row.model, row.manufacturer, row.category].join(" ")).includes(term),
   );
+  const gallery = visibleRows.filter((row) => row.photos.length);
+  const photoCount = gallery.reduce((count, row) => count + row.photos.length, 0);
 
   const scrollToImage = (nr: number) => {
     const el = document.getElementById(`img-${nr}`);
@@ -181,7 +52,7 @@ export default function EchipamenteClient() {
 
             <h1 className="text-3xl md:text-4xl font-medium tracking-wide">
               Echipamente{" "}
-              <span className="text-amber-300">PRO</span>
+              <span className="text-brand">PRO</span>
             </h1>
 
             <p className="mt-4 max-w-3xl text-zinc-200/90 leading-relaxed">
@@ -203,14 +74,14 @@ export default function EchipamenteClient() {
               Iași • România •{" "}
               <a
                 href={`tel:${SITE.phoneE164}`}
-                className="hover:text-amber-300 transition"
+                className="hover:text-brand transition"
               >
                 {SITE.phoneNational}
               </a>
               {" • "}
               <a
                 href={`mailto:${email}`}
-                className="hover:text-amber-300 transition"
+                className="hover:text-brand transition"
               >
                 {email}
               </a>
@@ -223,6 +94,23 @@ export default function EchipamenteClient() {
         <section className="border-t border-white/5">
           <div className="mx-auto max-w-6xl px-8 md:px-10 py-12">
 
+            {managed && (
+              <div className="mb-5 flex flex-wrap items-end gap-3">
+                <label className="w-full text-sm text-zinc-300 sm:max-w-72">
+                  Caută echipamente
+                  <input type="search" value={search} onChange={(event) => setSearch(event.target.value)}
+                    className="mt-1 min-h-11 w-full rounded-md border border-white/15 bg-black/40 px-3 text-base text-white" />
+                </label>
+                {categories.length > 0 && <label className="w-full text-sm text-zinc-300 sm:max-w-64">
+                  Categorie
+                  <select value={category} onChange={(event) => setCategory(event.target.value)}
+                    className="mt-1 min-h-11 w-full rounded-md border border-white/15 bg-zinc-900 px-3 text-base text-white">
+                    <option value="">Toate categoriile</option>
+                    {categories.map((name) => <option key={name}>{name}</option>)}
+                  </select>
+                </label>}
+              </div>
+            )}
             <div className="overflow-hidden rounded-2xl border border-white/10 bg-black/35 backdrop-blur">
 
               <table className="w-full text-sm">
@@ -273,8 +161,8 @@ export default function EchipamenteClient() {
                 </thead>
 
                 <tbody>
-                  {GEAR_TABLE.map((it) => {
-                    const hasImage = imageSet.has(it.nr);
+                  {visibleRows.map((it) => {
+                    const hasImage = it.photos.length > 0;
                     const href = hasImage
                       ? `#img-${it.nr}`
                       : undefined;
@@ -324,7 +212,7 @@ export default function EchipamenteClient() {
                             )}
 
                             {href && (
-                              <span className="text-[10px] uppercase tracking-[0.22em] text-amber-200/80">
+                              <span className="text-[10px] uppercase tracking-[0.22em] text-brand/80">
                                 view
                               </span>
                             )}
@@ -335,6 +223,12 @@ export default function EchipamenteClient() {
                             {it.notes}
                           </div>
 
+                          {it.detailSlug && <Link href={`/echipamente/${it.detailSlug}`}
+                            onClick={(event) => event.stopPropagation()}
+                            className="mt-1 inline-block text-xs text-zinc-300 underline underline-offset-4 hover:text-brand focus-visible:text-brand">
+                            Detalii tehnice
+                          </Link>}
+                          {!hasImage && it.serviceLinks?.length ? <ServiceLinks services={it.serviceLinks} variant="equipment" className="mt-2" /> : null}
                         </td>
 
                         <td className="px-5 py-4 text-zinc-300 hidden md:table-cell">
@@ -352,6 +246,9 @@ export default function EchipamenteClient() {
                       </tr>
                     );
                   })}
+                  {!visibleRows.length && <tr><td colSpan={5} className="px-5 py-5 text-zinc-300">
+                    Nu există echipamente pentru selecția curentă.
+                  </td></tr>}
                 </tbody>
               </table>
             </div>
@@ -364,7 +261,7 @@ export default function EchipamenteClient() {
                 <div>
                   <h2 className="text-2xl md:text-3xl font-medium tracking-wide">
                     Galerie echipamente{" "}
-                    <span className="text-amber-300">#</span>
+                    <span className="text-brand">#</span>
                   </h2>
 
                   <p className="mt-3 text-zinc-300/90">
@@ -378,35 +275,21 @@ export default function EchipamenteClient() {
                   className="text-xs text-zinc-400"
                   aria-live="polite"
                 >
-                  {scanning ? (
-                    <span>
-                      Se încarcă galeria… ({images.length})
-                    </span>
-                  ) : (
-                    <span>
-                      {images.length} fotografii
-                    </span>
-                  )}
+                  {photoCount} fotografii
                 </div>
 
               </div>
 
               <div className="mt-10 grid grid-cols-1 lg:grid-cols-2 gap-8">
 
-                {images.map((img, idx) => {
-                  const row = rowByNr.get(img.nr);
-
-                  const alt = row
-                    ? `${row.name} – echipament profesional ANDYmedia, Iași`
-                    : `Echipament profesional ANDYmedia #${img.nr}`;
-
-                  const loadingMode: "eager" | "lazy" =
-                    idx < 4 ? "eager" : "lazy";
+                {gallery.map((row, idx) => {
+                  const [photo, ...extraPhotos] = row.photos;
+                  const loadingMode = idx < 4 ? "eager" : "lazy";
 
                   return (
                     <article
-                      key={img.nr}
-                      id={`img-${img.nr}`}
+                      key={row.nr}
+                      id={`img-${row.nr}`}
                       className="overflow-hidden rounded-3xl border border-white/10 bg-black/35 backdrop-blur scroll-mt-24 md:scroll-mt-28"
                     >
 
@@ -415,16 +298,17 @@ export default function EchipamenteClient() {
                         <button
                           type="button"
                           className="block w-full text-left"
-                          onClick={() =>
-                            openPhoto(img.src, alt)
-                          }
-                          aria-label={`Deschide imaginea ${alt}`}
+                          onClick={() => setSelected({ row, index: 0 })}
+                          aria-label={`Deschide imaginea ${photo.alt}`}
                           title="Click → zoom"
                         >
 
+                          {/* eslint-disable-next-line @next/next/no-img-element -- Sanity CDN supplies the responsive sources and separate zoom original. */}
                           <img
-                            src={img.src}
-                            alt={alt}
+                            src={photo.src}
+                            srcSet={photo.srcSet}
+                            sizes="(min-width: 1024px) 50vw, 100vw"
+                            alt={photo.alt}
                             className="w-full h-auto block cursor-zoom-in"
                             loading={loadingMode}
                             decoding="async"
@@ -433,7 +317,7 @@ export default function EchipamenteClient() {
                         </button>
 
                         <div className="absolute top-4 left-4 rounded-xl border border-white/15 bg-black/45 px-3 py-2 text-xs tracking-[0.22em] uppercase text-zinc-200">
-                          #{img.nr}
+                          #{row.nr}
                         </div>
 
                         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent" />
@@ -443,29 +327,31 @@ export default function EchipamenteClient() {
                       <div className="p-6">
 
                         <h3 className="text-lg font-medium text-white">
-                          {row?.name ??
-                            `Echipament #${img.nr}`}
+                          {row.name}
                         </h3>
-
-                        {row ? (
-                          <div className="mt-1 text-sm text-zinc-300">
-                            {row.description} • {row.stock}
-                            {row.notes
-                              ? ` • ${row.notes}`
-                              : ""}
-                          </div>
-                        ) : (
-                          <div className="mt-1 text-sm text-zinc-300">
-                            Detalii în curând
+                        <div className="mt-1 text-sm text-zinc-300">
+                          {[row.description, row.stock, row.notes].filter(Boolean).join(" • ")}
+                        </div>
+                        {extraPhotos.length > 0 && (
+                          <div className="mt-4 flex flex-wrap gap-2">
+                            {extraPhotos.map((item, index) => (
+                              <button key={item.key} type="button" aria-label={`Deschide imaginea ${item.alt}`}
+                                className="h-14 w-16 overflow-hidden rounded border border-white/15 hover:border-brand"
+                                onClick={() => setSelected({ row, index: index + 1 })}>
+                                {/* eslint-disable-next-line @next/next/no-img-element -- The image sources already use the Sanity CDN. */}
+                                <img src={item.src} srcSet={item.srcSet} sizes="64px" alt="" className="h-full w-full object-cover" loading="lazy" />
+                              </button>
+                            ))}
                           </div>
                         )}
+                        <ServiceLinks services={row.serviceLinks} variant="equipment" />
 
                       </div>
                     </article>
                   );
                 })}
 
-                {!scanning && images.length === 0 && (
+                {!photoCount && (
                   <div className="rounded-3xl border border-white/10 bg-black/35 p-8 text-zinc-300">
                     Galeria foto va fi actualizată.
                   </div>
@@ -485,12 +371,12 @@ export default function EchipamenteClient() {
       </div>
 
       {/* LIGHTBOX */}
-      <PhotoLightbox
-        open={lightboxOpen}
-        onClose={() => setLightboxOpen(false)}
-        src={lightboxSrc}
-        alt={lightboxAlt}
-      />
+      {selected && <PhotoLightbox
+        open
+        onClose={() => setSelected(null)}
+        images={selected.row.photos.map(({ zoomSrc, alt }) => ({ src: zoomSrc, alt }))}
+        startIndex={selected.index}
+      />}
 
     </main>
   );

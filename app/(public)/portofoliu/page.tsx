@@ -108,7 +108,7 @@ export default async function Page() {
 
           <h1 className="text-3xl md:text-4xl font-medium">
             Portofoliu{" "}
-            <span className="text-amber-300">.</span>
+            <span className="text-brand">.</span>
           </h1>
 
           <p className="mt-4 text-zinc-300 max-w-3xl leading-relaxed">
@@ -134,7 +134,7 @@ export default async function Page() {
 
             <Link
               href="/cere-oferta"
-              className="inline-flex items-center gap-2 rounded-md bg-amber-400 px-5 py-3 text-black font-medium hover:bg-amber-300 transition"
+              className="inline-flex items-center gap-2 rounded-md brand-primary px-5 py-3 text-black font-medium hover:bg-brand transition"
             >
               Cere ofertă
             </Link>

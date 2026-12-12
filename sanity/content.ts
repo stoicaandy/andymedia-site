@@ -5,11 +5,16 @@ import { editorialTag, slugPattern, type EditorialType } from "./editorial";
 import { legacyEntries } from "./legacy";
 import type { EditorialEntry } from "./content-types";
 import { serviceLinksProjection } from "./service-projection";
+import { localEditorialEnabled, localEditorialQuery } from "./local-editorial";
 
-const client = projectId && process.env.SANITY_USE_LEGACY_CONTENT !== "1" ? createClient({
+const remote = projectId && process.env.SANITY_USE_LEGACY_CONTENT !== "1" ? createClient({
   apiVersion, dataset, projectId, useCdn: false, perspective: "published",
   token: process.env.SANITY_API_READ_TOKEN,
 }) : null;
+const client = localEditorialEnabled || remote ? {
+  fetch: <T>(query: string, params: Record<string, unknown>, options?: { cache?: RequestCache; next?: { tags: string[]; revalidate: number } }) =>
+    localEditorialEnabled ? localEditorialQuery<T>(query, params) : remote!.fetch<T>(query, params, options),
+} : null;
 
 const publicFilter = `_type in ["news", "offer"] && !(_id in path("drafts.**"))
   && !(_id in path("versions.**")) && archived != true

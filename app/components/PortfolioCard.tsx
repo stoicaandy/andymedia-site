@@ -50,8 +50,8 @@ export default function PortfolioCard({ item, priority = false, onOpenGallery }:
 
       <div className="mt-4">
         <h3 className="text-lg font-medium text-white md:text-xl">
-          <Link href={`/portofoliu/${item.slug}`} className="hover:text-amber-300">{item.title}</Link>{" "}
-          <span className="text-amber-300">.</span>
+          <Link href={`/portofoliu/${item.slug}`} className="hover:text-brand">{item.title}</Link>{" "}
+          <span className="text-brand">.</span>
         </h3>
         <div className="mt-2 flex flex-wrap gap-2 text-xs text-white/70">
           {[item.location, item.date].filter(Boolean).map((text) => <span key={text} className="rounded-full border border-white/10 bg-white/5 px-3 py-1">{text}</span>)}
@@ -69,7 +69,7 @@ export default function PortfolioCard({ item, priority = false, onOpenGallery }:
             className="rounded-md border border-white/10 bg-white/5 px-4 py-2 text-sm text-white/85 transition hover:bg-white/10">
             Vezi poze (zoom)
           </button>}
-          <Link href="/cere-oferta" className="rounded-md bg-amber-400 px-4 py-2 text-sm font-medium text-black transition hover:bg-amber-300">
+          <Link href="/cere-oferta" className="rounded-md brand-primary px-4 py-2 text-sm font-medium text-black transition hover:bg-brand">
             Cere ofertă
           </Link>
         </div>

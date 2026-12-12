@@ -1,0 +1,12 @@
+# Folosește o adresă din VPN și un certificat valid pentru numele de staging.
+{$STAGING_HOST} {
+  bind {$STAGING_VPN_IP}
+  tls {$STAGING_CERT} {$STAGING_CERT_KEY}
+  @private remote_ip {$STAGING_CLIENT_CIDR}
+  handle @private {
+    header X-Robots-Tag "noindex, nofollow"
+    header Referrer-Policy "no-referrer"
+    reverse_proxy 127.0.0.1:3175
+  }
+  respond 403
+}

@@ -27,6 +27,7 @@ export type PortfolioProject = {
   collaborators?: string[];
   services?: string[];
   equipment?: string[];
+  equipmentRefIds?: string[];
   tags?: string[];
   body?: (PortableTextBlock | ArbitraryTypedObject)[];
   media?: (PortfolioPhoto | PortfolioVideo)[];

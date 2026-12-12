@@ -10,7 +10,7 @@ export default async function NewsSection() {
       <div className="mx-auto max-w-6xl px-8 md:px-10 py-16 md:py-18">
         <div className="flex items-center justify-between gap-4">
           <h2 className="text-xl md:text-2xl font-medium tracking-wide">
-            Noutăți <span className="text-amber-300">.</span>
+            Noutăți <span className="text-brand">.</span>
           </h2>
 
           <Link href="/noutati" className="text-sm text-zinc-300/85 hover:text-white transition">
@@ -26,7 +26,7 @@ export default async function NewsSection() {
           {items.map((x) => (
             <article
               key={x.slug}
-              className="group relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.06] hover:border-amber-300/40 focus-within:border-amber-300/50 transition"
+              className="group relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.06] hover:border-brand/40 focus-within:border-brand/50 transition"
             >
               <EditorialCardMedia entry={x} />
 

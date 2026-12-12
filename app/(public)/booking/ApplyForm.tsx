@@ -11,7 +11,7 @@ function cx(...c: Array<string | false | undefined>) {
 
 const inputBase =
   "w-full rounded-xl border border-white/10 bg-black/20 text-white/90 placeholder:text-white/35 " +
-  "outline-none focus:border-amber-300/40 transition";
+  "outline-none focus:border-brand/40 transition";
 
 export default function ApplyForm() {
   const [name, setName] = useState("");
@@ -222,7 +222,7 @@ export default function ApplyForm() {
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <button
           disabled={loading}
-          className="rounded-xl border border-amber-300/30 bg-amber-300/10 px-5 py-2 text-sm hover:border-amber-300/60 hover:bg-amber-300/15 transition disabled:opacity-60 disabled:cursor-not-allowed"
+          className="brand-primary rounded-xl border px-5 py-2 text-sm transition disabled:opacity-60 disabled:cursor-not-allowed"
           type="submit"
         >
           {loading ? "Se trimite..." : "Trimite aplicația"}
@@ -230,7 +230,7 @@ export default function ApplyForm() {
 
         <Link
           href="/parteneri"
-          className="rounded-xl border border-white/15 bg-white/5 px-5 py-2 text-sm hover:border-amber-300/50 hover:bg-white/10 transition"
+          className="rounded-xl border border-white/15 bg-white/5 px-5 py-2 text-sm hover:border-brand/50 hover:bg-white/10 transition"
         >
           Înapoi la Parteneri
         </Link>

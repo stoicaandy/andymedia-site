@@ -1,0 +1,8 @@
+# Completează numai în .andymedia-local/staging.env. Exclusiv resurse de test noi.
+STAGING_ORIGIN=https://staging-pro.example.invalid
+STAGING_SUPABASE_REF=
+STAGING_PUBLISHABLE_KEY=
+STAGING_AUTH_SECRET=
+STAGING_SANITY_ID=
+STAGING_EDITOR_TOKEN=
+STAGING_READ_TOKEN=

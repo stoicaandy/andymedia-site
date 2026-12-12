@@ -2,17 +2,19 @@
 import type { Metadata } from "next";
 import EchipamenteClient from "./EchipamenteClient";
 import { SITE } from "@/app/data/site";
+import { getEquipmentCatalog, isEquipmentPreview } from "@/sanity/equipment-content";
 
 const SEO_TITLE =
   "Închiriere echipamente audio, lumini și LED Iași";
 
 const SEO_DESCRIPTION =
-  "Echipamente profesionale pentru evenimente: sisteme PA d&b audiotechnik, mixere digitale, microfoane wireless, monitorizare, lumini de scenă, ecrane LED și scenotehnică. ANDYmedia – Iași și România.";
+  "Închiriere echipamente pentru evenimente: sisteme de sonorizare d&b audiotechnik, mixere, microfoane, lumini de scenă și ecrane LED. ANDYmedia asigură producție tehnică în Iași, Moldova și în țară.";
 
 const OG_IMAGE = "/og/schela-lumini-iasi.jpg";
 
 export const metadata: Metadata = {
   title: SEO_TITLE,
+  robots: isEquipmentPreview() ? { index: false, follow: false } : undefined,
 
   description: SEO_DESCRIPTION,
 
@@ -55,7 +57,8 @@ export const metadata: Metadata = {
   },
 };
 
-export default function Page() {
+export default async function Page() {
+  const catalog = await getEquipmentCatalog();
   const pageSchema = {
     "@context": "https://schema.org",
 
@@ -96,7 +99,7 @@ export default function Page() {
         }}
       />
 
-      <EchipamenteClient />
+      <EchipamenteClient {...catalog} />
     </>
   );
 }

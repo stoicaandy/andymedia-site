@@ -2,6 +2,7 @@ import type { ServiceDocument, ServicePhoto } from "@/sanity/service-types";
 import { technicalServices } from "./service-technical";
 import { serviceGallery } from "./service-gallery";
 import { stageRentals } from "./stage-rentals";
+import { eventProductionAnchor, eventProductionTitle } from "./event-production";
 
 export const servicesTitle = "Servicii Iași | Sonorizare, lumini, LED, scenă și Truss";
 export const servicesDescription = "Sonorizare d&b audiotechnik, lumini DMX și ecrane LED. Închiriere podium de scenă, practicabile și Truss în Iași, Moldova și România.";
@@ -68,4 +69,17 @@ export const legacyServices: ServiceDocument[] = [
     id: serviceId(anchor), anchor, title, description, navLabel: title, layout: "simple", order: 120 + index * 10,
     actions: [{ label: href === "/echipamente" ? "Vezi inventarul" : "Vezi portofoliul", href }],
   })),
+  {
+    id: serviceId(eventProductionAnchor), anchor: eventProductionAnchor, navLabel: "Organizare integrală",
+    title: eventProductionTitle, description: "De la concept la ultima notă.", order: 150, layout: "simple",
+    body: [
+      "ANDYmedia oferă servicii integrate de organizare, producție și coordonare a concertelor, festivalurilor, evenimentelor corporate și proiectelor culturale.",
+      "Prin resursele tehnice proprii și colaborarea cu o rețea de parteneri specializați, asigurăm toate componentele necesare desfășurării unui eveniment, de la booking artistic și infrastructură scenică până la sonorizare, iluminat, producție video și logistică.",
+      "Un singur interlocutor. O singură coordonare. O producție coerentă.",
+    ].map((text, index) => ({
+      _type: "block", _key: `productie-${index}`, style: "normal",
+      children: [{ _type: "span", _key: `text-${index}`, text }],
+    })),
+    actions: [{ label: "Cere ofertă", href: `/cere-oferta?serviciu=${eventProductionAnchor}`, primary: true }],
+  },
 ];

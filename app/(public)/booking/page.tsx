@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import ApplyForm from "./ApplyForm";
+import { getEditorPage } from "@/sanity/local-editorial";
 
 export const metadata: Metadata = {
   title: "Booking — Aplică să apari pe ANDYmedia",
@@ -9,7 +10,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/booking" },
 };
 
-export default function BookingPage() {
+export default async function BookingPage() {
+  const content = await getEditorPage("booking");
   return (
     <main className="relative min-h-screen text-white">
       <div className="relative z-10 pt-20 md:pt-24">
@@ -20,11 +22,11 @@ export default function BookingPage() {
             </p>
 
             <h1 className="mt-2 text-xl md:text-2xl font-medium leading-tight text-white/95">
-              Aplică pentru listare <span className="text-amber-300">.</span>
+              {content?.title || "Aplică pentru listare"} <span className="text-brand">.</span>
             </h1>
 
             <p className="mt-2 text-sm md:text-base text-zinc-300/85 leading-snug max-w-3xl">
-              Trimite datele de bază + linkuri oficiale. Revenim rapid cu pașii pentru publicare.
+              {content?.description || "Trimite datele de bază + linkuri oficiale. Revenim rapid cu pașii pentru publicare."}
             </p>
 
             <div className="mt-6">

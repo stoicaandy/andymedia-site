@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { PortableText, type PortableTextComponents } from "@portabletext/react";
-import { GEAR_TABLE } from "@/app/data/gear-table";
+import type { GearRow } from "@/app/data/gear-table";
 import { offerState, type EditorialVideo as MediaVideo } from "@/sanity/content-types";
 import { safeEditorialLink, slugPattern } from "@/sanity/editorial";
 import { imageUrl } from "@/sanity/images";
@@ -37,7 +37,7 @@ function bodyComponents(service: ServiceDocument): PortableTextComponents {
     marks: {
       link: ({ value, children }) => {
         const href = value?.href;
-        return isAction(href) ? <a href={href} className="text-amber-300 underline">{children}</a> : <>{children}</>;
+        return isAction(href) ? <a href={href} className="text-brand underline">{children}</a> : <>{children}</>;
       },
     },
   };
@@ -45,8 +45,8 @@ function bodyComponents(service: ServiceDocument): PortableTextComponents {
 
 function Details({ label, lines, highlight = false }: { label: string; lines?: string[]; highlight?: boolean }) {
   if (!lines?.length) return null;
-  return <div className={`rounded-xl border p-5 ${highlight ? "border-amber-300/30 bg-amber-300/10" : "border-white/10 bg-black/20"}`}>
-    <p className={`text-sm ${highlight ? "text-amber-200" : "text-zinc-400"}`}>{label}</p>
+  return <div className={`rounded-xl border p-5 ${highlight ? "border-brand/30 bg-brand/10" : "border-white/10 bg-black/20"}`}>
+    <p className={`text-sm ${highlight ? "text-brand" : "text-zinc-400"}`}>{label}</p>
     <ul className="mt-3 list-inside list-disc space-y-2 text-zinc-200">
       {lines.map((text, index) => <li key={index}>{text}</li>)}
     </ul>
@@ -64,12 +64,11 @@ function Related({ label, items, path }: { label: string; items?: RelatedContent
   </div>;
 }
 
-export default function ServiceSection({ service }: { service: ServiceDocument }) {
+export default function ServiceSection({ service, equipment }: { service: ServiceDocument; equipment: (GearRow & { detailSlug?: string })[] }) {
   const technical = service.layout === "technical";
   const simple = service.layout === "simple";
   const photo = imageUrl(service.image);
   const hasMedia = Boolean(photo || service.video);
-  const equipment = GEAR_TABLE.filter(({ nr }) => service.equipmentNumbers?.includes(nr));
   const offers = service.offers?.filter((item) => offerState(item) === "active");
 
   return <section id={service.anchor} aria-labelledby={`${service.anchor}-title`}
@@ -100,11 +99,13 @@ export default function ServiceSection({ service }: { service: ServiceDocument }
           <ul className="mt-3 divide-y divide-white/10 text-sm text-zinc-300">
             {equipment.map((item) => <li key={item.nr} className="flex items-start justify-between gap-4 py-3 last:pb-0">
               <div>
-                <span className="font-medium text-zinc-100">{item.name.replace(/ \d+ kg – /, " – ")}</span>
+                {item.detailSlug ? <Link href={`/echipamente/${item.detailSlug}`} className="font-medium text-zinc-300 underline underline-offset-4 hover:text-brand focus-visible:text-brand">
+                  {item.name}
+                </Link> : <span className="font-medium text-zinc-100">{item.name.replace(/ \d+ kg – /, " – ")}</span>}
                 <p className="mt-1">{item.description}</p>
                 {item.notes && item.notes !== "Bucată" && <p className="mt-1">{item.notes}</p>}
               </div>
-              <span className="shrink-0 text-amber-200">{item.stock}</span>
+              <span className="shrink-0 text-brand">{item.stock}</span>
             </li>)}
           </ul>
         </div>}
@@ -113,7 +114,7 @@ export default function ServiceSection({ service }: { service: ServiceDocument }
         {service.layout === "rental" && <p className="mt-3 text-sm text-zinc-400">Trimite-ne data, locația și dimensiunile dorite pentru a discuta disponibilitatea, transportul și montajul.</p>}
         {!!service.actions?.length && <div className="mt-7 flex flex-wrap gap-3">
           {service.actions.filter(({ href }) => isAction(href)).map(({ href, label, primary }, index) => (
-            <Link key={index} href={href} className={`${button} ${primary ? "bg-amber-400 font-medium text-black hover:bg-amber-300" : secondary}`}>{label}</Link>
+            <Link key={index} href={href} className={`${button} ${primary ? "brand-primary font-medium text-black hover:bg-brand" : secondary}`}>{label}</Link>
           ))}
         </div>}
         <Related label="Proiecte în portofoliu" items={service.projects} path="/portofoliu" />
