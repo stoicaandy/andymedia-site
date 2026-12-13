@@ -228,9 +228,14 @@ export async function saveEditorial(form: FormData) {
         if (!canSyncInventory()) throw new Error("sync");
         const snapshot = await readInventorySnapshot();
         const review=await db.rpc("business_sync_review",{p_data:{...snapshot,mode:"review"}});
-        // Only a new model from this exact publication can be imported without a second review.
+        // A photo or description edit advances the revision without changing inventory.
         const items=review.data?.diff;
-        if(!items||review.data?.issue||items.some(item=>item.id!==id||item.action!=="new")) throw Error("review");
+        if(!items||review.data?.issue||items.some(item=>{
+          if(item.id!==id) return true;
+          if(item.action==="new") return false;
+          return item.action!=="update" || !item.before || !item.after ||
+            JSON.stringify(item.before)!==JSON.stringify(item.after);
+        })) throw Error("review");
         const result=await db.rpc("business_sync_review",{p_data:{...snapshot,mode:"apply",verified:true,fingerprint:review.data?.fingerprint}});
         if (result.error||result.data?.issue) state = "nesincronizat";
         else if (intake && state !== "achizitie") {

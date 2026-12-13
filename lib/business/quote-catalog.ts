@@ -32,6 +32,7 @@ export async function quoteCatalog(db: Db) {
   ]);
   if (archive.error || inventory.error || services.error || rates.error) throw new Error("Catalogul comercial nu a putut fi încărcat.");
   const prior = new Map((archive.data ?? []).filter(row=>!row.unit_review).map(row=>[row.inventory_id ?? row.service_id,row]));
+  const pending = new Map((archive.data ?? []).filter(row=>row.unit_review).map(row=>[row.inventory_id ?? row.service_id,row.amount_bani]));
   const inventoryRates = new Map((rates.data ?? []).map((rate) => [rate.inventory_id, rate]));
   const serviceRates = new Map((rates.data ?? []).map((rate) => [rate.service_id, rate]));
   const stockUnits = { piece: "bucată", "square-metre": "m²", "linear-metre": "m" };
@@ -44,6 +45,7 @@ export async function quoteCatalog(db: Db) {
       return {
         id: item.id, kind: "inventory", label: item.title, group: item.category || "Echipamente", historical:historical!==undefined,
         stock: Number(item.stock_quantity), stockUnit: stockUnits[item.stock_unit],
+        reviewAmount: rate ? undefined : pending.get(item.id),
         rateId: rate?.id ?? null, amount: rate?.amount_bani ?? historical ?? null, unit: rate?.billing_unit ?? old?.billing_unit ?? stockUnits[item.stock_unit],
         conversion: Math.round(Number(rate?.units_per_billing ?? 1) * 1000), durationMinutes: rate?.duration_minutes ?? old?.duration_minutes ?? null,
         conditions: rate?.conditions ?? "",
@@ -54,6 +56,7 @@ export async function quoteCatalog(db: Db) {
       const old = !rate ? prior.get(service.id) : undefined;
       return {
         id: service.id, kind: "service", label: service.name, group: "Servicii auxiliare",
+        reviewAmount: rate ? undefined : pending.get(service.id),
         stock: null, stockUnit: "", rateId: rate?.id ?? null, historical: !!old, amount: rate?.amount_bani ?? old?.amount_bani ?? null,
         unit: rate?.billing_unit ?? "prestație", conversion: Math.round(Number(rate?.units_per_billing ?? 1) * 1000),
         durationMinutes: rate?.duration_minutes ?? null, conditions: rate?.conditions ?? "",

@@ -40,6 +40,7 @@ export type QuotePreset = { id: string; name: string; configuration: Pick<QuoteI
 export type QuoteChoice = {
   id: string; kind: "inventory" | "service"; label: string; group: string;
   historical?: boolean;
+  reviewAmount?: number;
   stock: number | null; stockUnit: string; rateId: string | null; amount: number | null;
   unit: string; conversion: number; durationMinutes: number | null; conditions: string;
 };

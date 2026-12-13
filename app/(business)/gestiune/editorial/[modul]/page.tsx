@@ -105,7 +105,7 @@ function EditForm({ module, doc, id, categories, services, intake, initial }: {
         <Check name="activateRate" title="Confirm activarea tarifului introdus" checked={intake?.activate === true} />
       </div>
       <Notes name="physicalUnits" title="Unități fizice, un rând pentru fiecare: inventar | serie opțională"
-        value={intake?.units.map(unit => unit.number + (unit.serial ? " | " + unit.serial : "")).join("\n")} max={20000} />
+        value={(intake?.units ?? []).map(unit => unit.number + (unit.serial ? " | " + unit.serial : "")).join("\n")} max={20000} />
     </details>}
     {mainFields && <>
       <div className={fields}>
