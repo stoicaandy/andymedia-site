@@ -1,8 +1,10 @@
+import {copyFields} from "@/sanity/page-copy";
 import { randomUUID } from "node:crypto";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { editorialModules } from "@/lib/business/platform";
-import { editorialWritable, listEditable, localEditorialPath } from "@/lib/business/editorial-store";
+import { SITE } from "@/app/data/site";
+import { productionEditor, editorialWritable, listEditable, localEditorialPath } from "@/lib/business/editorial-store";
 import { requireBusinessAdmin } from "@/lib/business/server";
 import type { EditorialDocument } from "@/lib/business/editorial-seed";
 import type { EquipmentIntake } from "@/lib/business/database";
@@ -32,6 +34,8 @@ function EditForm({ module, doc, id, categories, services, intake, initial }: {
   initial?:{title:string;description:string;day:string;location:string};
 }) {
   const type = module.type;
+  const mediaVideo=Array.isArray(doc?.media)?doc.media.find(item=>item._key==="pro-video"):undefined;
+  const video=type==="portfolio"?mediaVideo:doc?.video as {embedUrl?:string;file?:unknown;mp4Url?:string}|undefined;
   const photo = (type === "equipment" && Array.isArray(doc?.gallery) ? doc.gallery[0] :
     type === "partner" || module.key === "despre-noi" ? doc?.photo : type === "service" ? doc?.image : doc?.mainImage) as EditorialImage | undefined;
   const source = imageUrl(photo)?.replace(/^\/echipamente\/foto\//,"/gestiune/editorial/foto/") ||
@@ -45,12 +49,33 @@ function EditForm({ module, doc, id, categories, services, intake, initial }: {
   return <form action={saveEditorial} className={`${panel} grid gap-4`}>
     <input type="hidden" name="module" value={module.key} /><input type="hidden" name="id" value={id} />
     <input type="hidden" name="revision" value={doc?._rev ?? ""} />
+    {doc && <details className="rounded-xl border border-brand/40 p-4" open={doc._id.startsWith("drafts.")}>
+      <summary className="cursor-pointer">Previzualizare · ultima versiune salvată</summary>
+      {source && <div role="img" aria-label={title(doc)} className="my-3 aspect-video rounded-lg bg-cover" style={{backgroundImage:"url("+JSON.stringify(source)+")",backgroundPosition:((photo?.hotspot?.x??.5)*100)+"% "+((photo?.hotspot?.y??.5)*100)+"%"}}/>}
+      <h2 className="text-xl">{title(doc)}</h2><p className="whitespace-pre-line">{str(doc,"description")}</p>
+      <p className="whitespace-pre-line">{body?.children?.[0]?.text}</p>
+      {type==="partner"&&<p className="break-all">{str(doc,"category")} · {str(doc,"city")} · {(doc.links as Record<string,string>)?.contact} · {str(doc,"youtubeEmbed")}</p>}
+    </details>}
+    {module.key==="contact"?<>
+      <input type="hidden" name="title" value="Contact"/>
+      {([["phoneE164","Telefon internațional (+40…)"],["phoneNational","Telefon afișat"],["email","E-mail"],["facebook","Facebook"],["instagram","Instagram"],["tiktok","TikTok"],["youtube","YouTube"]] as const).map(([key,label])=>
+        <TextField key={key} name={key} title={label} value={typeof doc?.[key]==="string"?str(doc,key):SITE[key]} required={["phoneE164","phoneNational","email"].includes(key)} max={500}/>)}
+    </>:<>
     <div className={fields}>
       <TextField name="title" title={type === "partner" ? "Nume" : "Titlu"} value={doc?title(doc):initial?.title} max={200} required />
       {type !== "sitePage" && type !== "equipmentCategory" && type !== "partner" && <TextField name="slug" title="Adresă (slug)"
         value={(doc?.slug as { current?: string })?.current} max={96} required={!(["news","portfolio"] as string[]).includes(type)} />}
     </div>
     {type !== "equipmentCategory" && <Notes name="description" title={type === "sitePage" ? "Text introductiv" : "Descriere"} value={doc?str(doc,"description"):initial?.description} max={6000} />}
+    </>}
+    {type==="sitePage"&&module.key!=="contact"&&<>
+      <details className="rounded-xl border border-white/15 p-4"><summary className="cursor-pointer">Textele paginii · în ordinea afișării</summary>
+        <div className="mt-4 grid gap-4">{Object.entries(copyFields(module.key)).map(([key,text],index)=>
+          <Notes key={key} name={key} title={String(index+1)+" · "+text.slice(0,50)} value={(doc?.copy as Record<string,string>)?.[key]??text} max={3500}/>)}</div>
+      </details>
+      <TextField name="seoTitle" title="Titlu SEO personalizat" value={str(doc,"seoTitle")} max={160}/>
+      <TextField name="seoDescription" title="Descriere SEO personalizată" value={str(doc,"seoDescription")} max={360}/>
+    </>}
     {type === "equipment" && <>
       <div className={fields}>
         {doc?.inventoryNumber != null ? <Label title="Număr de inventar">
@@ -134,7 +159,7 @@ function EditForm({ module, doc, id, categories, services, intake, initial }: {
       <TextField name="tags" title="Etichete separate prin virgulă" value={Array.isArray(doc?.tags) ? doc.tags.join(", ") : ""} />
       <TextField name="youtubeEmbed" title="Clip YouTube (ID sau URL)" value={str(doc,"youtubeEmbed")} />
       {["website","facebook","instagram","youtube","spotify","tiktok","contact"].map((key) => <TextField key={key}
-        name={`link-${key}`} title={key} value={(doc?.links as Record<string,string> | undefined)?.[key]} />)}
+        name={`link-${key}`} title={key==="contact"?"Telefon, e-mail sau adresă de contact":key} value={(doc?.links as Record<string,string> | undefined)?.[key]} />)}
       <Toggle doc={doc} name="exclusive" label="Partener exclusiv" />
       <Toggle doc={doc} name="collaborated" label="Colaborare confirmată" />
       </div></details>
@@ -149,10 +174,22 @@ function EditForm({ module, doc, id, categories, services, intake, initial }: {
     </details>}
     {(["equipment","service","news","offer","portfolio"].includes(type) || module.key === "despre-noi") &&
       <MediaField source={source} alt={photo?.alt ?? title(doc)} hotspot={photo?.hotspot} />}
-    <Check name="archived" title="Arhivează în catalogul editorial" checked={doc?.archived === true} />
+    {["news","portfolio","offer","equipment"].includes(type)&&!video?.file&&!video?.mp4Url&&
+      <TextField name="videoUrl" title={type==="portfolio"?"Clip YouTube sau Vimeo suplimentar":"Clip YouTube sau Vimeo"} value={video?.embedUrl} max={1000}/>}
+    {type==="equipment"&&<p>Numerele 1–51 sunt rezervate catalogului istoric. Încarcă numai imagini publicabile. Pentru bunuri interne folosește Achiziții și logistică.</p>}
+    <Label title="Stare la publicare"><select name="visibility" className={field} defaultValue={doc?.archived===true?str(doc,"proVisibility")||"archive":"visible"}>
+      <option value="visible">Vizibil</option>
+      <option value="hidden">{type==="sitePage"?"Folosește temporar conținutul original":"Ascuns"}</option>
+      <option value="archive">Arhivat</option>
+      <option value="trash">Mută în coș</option>
+    </select></Label>
+    <details className="text-sm text-zinc-300"><summary className="cursor-pointer">Eliminare controlată și restaurare</summary>
+      <p>Mutarea în coș este reversibilă. Pentru restaurare alege Vizibil și publică. Pagina de bază revine la textele originale dacă retragi modificările.</p>
+      <Check name="confirmTrash" title="Confirm mutarea în coș" />
+    </details>
     <div className="flex flex-wrap gap-2">
       <button type="submit" name="operation" value="draft" className={secondary}>Salvează ciorna</button>
-      <button type="submit" name="operation" value="publish" className={primary}>{localEditorialPath() ? "Aplică în previzualizarea locală" : "Publică în datasetul de test"}</button>
+      <button type="submit" name="operation" value="publish" className={primary}>{localEditorialPath() ? "Aplică în previzualizarea locală" : productionEditor() ? "Publică pe website" : "Publică în datasetul de test"}</button>
     </div>
   </form>;
 }
@@ -188,15 +225,18 @@ export default async function EditorialModulePage({ params, searchParams }: {
   const intake = editing && selected.type === "equipment" && current
     ? (await db.rpc("business_equipment_intake", { p_sanity_id: id, p_data: null })).data : null;
   const messages: Record<string,string> = {
-    publicat: "Previzualizarea locală a fost actualizată.",
+    publicat: productionEditor()?"Publicat pe website.":"Previzualizarea locală a fost actualizată.",
     "test-publicat": "Datasetul de test a fost actualizat.",
     ciorna: "Ciorna a fost salvată.",
+    reserved: "Pozițiile 1–51 sunt rezervate catalogului recuperat. Alege un număr de la 52 în sus.",
     invalid: "Datele nu au putut fi salvate. Verifică câmpurile, adresa unică și numărul de inventar.",
     conflict: "Documentul s-a schimbat într-o altă sesiune. Redeschide-l înainte de editare.",
     achizitie: "Catalogul a fost salvat. Verifică și retrimite datele private pentru a finaliza achiziția.",
     nesincronizat: "Documentul a fost actualizat. Sincronizarea comercială trebuie reluată din Inventar și stocuri.",
   };
   return <main className="px-4 py-6 sm:px-7 lg:px-8 lg:py-8">
+    <Link href="/gestiune/website" className="mb-4 inline-block text-brand">← Website</Link>
+    {selected.key==="booking"&&<Link className={secondary+" mb-3 ml-4"} href="/gestiune/editorial/parteneri">Artiști și date de contact</Link>}
     <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
       <h1 className="text-3xl font-medium tracking-wide sm:text-4xl">{selected.label}</h1>
       <div className="flex flex-wrap gap-2">
@@ -204,6 +244,9 @@ export default async function EditorialModulePage({ params, searchParams }: {
         {editable && selected.type !== "sitePage" && <Link className={primary} href={`${path}?id=nou`}>Adaugă</Link>}
       </div>
     </div>
+    {selected.type==="equipment"&&productionEditor()&&<p className={panel}>După publicare verifică diferențele în Inventar. Pentru alocarea automată a numerelor noi folosește Achiziții și logistică.</p>}
+    {selected.type==="equipment"&&<div className="mb-4 flex flex-wrap gap-3"><Link href="/gestiune/editorial/categorii?id=nou" className={secondary}>Adaugă categorie</Link><Link href="/gestiune/logistica#adauga" className={secondary}>Achiziție internă</Link></div>}
+    {current?.proVisibility==="trash"&&<p className={panel}>În coș · selectează Vizibil și publică pentru restaurare.</p>}
     {input.stare && Object.hasOwn(messages,input.stare) && <p role="status" className="mb-4 rounded-xl border border-white/10 bg-black/50 p-3 text-sm text-zinc-200">{messages[input.stare]}</p>}
     {!editable ? <section className={panel}>Editarea nu este activă în acest mediu. <a className="underline" href="/gestiune?sectiune=integrari">Verifică integrările</a>.</section> :
       <div className={editing && selected.type !== "sitePage" ? "grid items-start gap-4 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.3fr)]" : "grid gap-4"}>
@@ -216,13 +259,13 @@ export default async function EditorialModulePage({ params, searchParams }: {
             {shown.map((doc) => <li key={doc._id}>
               <Link className="flex min-h-12 items-center justify-between gap-3 py-2 text-sm hover:text-brand" href={`${path}?id=${encodeURIComponent(cleanId(doc._id))}`}>
                 <span className="break-words">{doc.inventoryNumber != null && `#${doc.inventoryNumber} · `}{title(doc)}</span>
-                <span className="shrink-0 text-xs text-zinc-400">{doc._id.startsWith("drafts.") ? "Ciornă" : doc.archived ? "Arhivat" : "Publicat"} →</span>
+                <span className="shrink-0 text-xs text-zinc-400">{doc._id.startsWith("drafts.") ? "Ciornă" : doc.proVisibility==="trash"?"În coș":doc.proVisibility==="hidden"?"Ascuns":doc.archived?"Arhivat":doc._rev==="legacy"?"Din website":"Publicat"} →</span>
               </Link>
             </li>)}
           </ul>
           {!shown.length && <p className="text-sm text-zinc-400">Nu există documente pentru această selecție.</p>}
         </section>}
-        {editing && <EditForm key={id} module={selected} doc={current} id={id} categories={published(categories)} services={published(services)} intake={intake} initial={initial} />}
+        {editing && <EditForm key={id+(current?._rev??"")} module={selected} doc={current} id={id} categories={published(categories)} services={published(services)} intake={intake} initial={initial} />}
       </div>}
   </main>;
 }

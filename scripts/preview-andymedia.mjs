@@ -43,6 +43,7 @@ const rpcArgs={
  business_units:['p_operation','p_data'],
  business_logistics:['p_operation','p_data'],
  business_technical_lots:['p_operation','p_data'],
+ business_custody:['p_operation','p_data'],
  business_staff:['p_operation','p_data'],
  business_calendar_feed:['p_token'],
  business_asset_flags:['p_id','p_data'],
@@ -217,7 +218,7 @@ async function handle(req,res){
  console.log(persistent?'Test persistent în '+directory:'Demo temporar');
  const server = spawn(process.execPath, ['node_modules/next/dist/bin/next','dev','--hostname','127.0.0.1','--port',String(frontendPort)], {
    env: { ...process.env, NODE_ENV:'development', NEXT_PUBLIC_SANITY_PROJECT_ID:'', SANITY_API_READ_TOKEN:'',
-     ANDYMEDIA_SNAPSHOT_IMAGES: snapshot ? '1' : '',
+     ANDYMEDIA_SNAPSHOT_IMAGES: snapshot || persistent ? '1' : '',
      ANDYMEDIA_PRIVATE_MEDIA_DIR: path.join(directory,'private-media'),
      ANDYMEDIA_SANITY_EDITOR_TOKEN:'', EQUIPMENT_SYNC_DATASET:'', ANDYMEDIA_LOCAL_EDITORIAL:'1', EQUIPMENT_CATALOG_FILE:fixture,
      ANDYMEDIA_LOCAL_HISTORICAL_RATES_FILE:persistent?(process.env.ANDYMEDIA_LOCAL_HISTORICAL_RATES_FILE??''):'',

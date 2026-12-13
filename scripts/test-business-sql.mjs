@@ -42,7 +42,7 @@ try {
       as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
     grant usage on schema auth to anon, authenticated;
   `);
-  for (const file of ["20261210000100_commercial_management.sql", "20261210000200_commercial_operations.sql", "20261210000400_equipment_acquisition.sql", "20261210000500_rate_list_documents.sql", "20261210000600_production_management.sql", "20261210000700_physical_units.sql", "20261210000800_logistics_documents_media.sql", "20261210000900_rental_terms.sql", "20261210001000_logistics_containers.sql", "20261210001100_technical_lots.sql", "20261210001200_staff_fleet_calendar.sql", "20261210001300_internal_assets.sql", "20261211001500_flexible_events_units.sql", "20261211001600_shared_unit_resources.sql", "20261211001700_project_resource_shortcuts.sql", "20261211001800_inventory_retirement_and_quote_copy.sql", "20261212002000_container_registry.sql", "20261212002100_event_transport.sql", "20261212002200_project_finance.sql", "20261212002400_archive.sql", "20261212002500_auth_invitations.sql"]) {
+  for (const file of ["20261210000100_commercial_management.sql", "20261210000200_commercial_operations.sql", "20261210000400_equipment_acquisition.sql", "20261210000500_rate_list_documents.sql", "20261210000600_production_management.sql", "20261210000700_physical_units.sql", "20261210000800_logistics_documents_media.sql", "20261210000900_rental_terms.sql", "20261210001000_logistics_containers.sql", "20261210001100_technical_lots.sql", "20261210001200_staff_fleet_calendar.sql", "20261210001300_internal_assets.sql", "20261211001500_flexible_events_units.sql", "20261211001600_shared_unit_resources.sql", "20261211001700_project_resource_shortcuts.sql", "20261211001800_inventory_retirement_and_quote_copy.sql", "20261212002000_container_registry.sql", "20261212002100_event_transport.sql", "20261212002200_project_finance.sql", "20261212002400_archive.sql", "20261212002500_auth_invitations.sql","20261213002700_reserve_legacy_numbers.sql","20261213002800_commercial_visibility.sql","20261213002900_asset_custody.sql","20261213003000_rate_provenance.sql"]) {
     await db.exec(await readFile(new URL(`../supabase/migrations/${file}`, import.meta.url), "utf8"));
   }
   await db.query("insert into auth.users values ($1), ($2)", [admin, outsider]);
@@ -242,6 +242,12 @@ try {
   assert.deepEqual((await logistics("lookup",{id:cases[0].id})).photos,[photo]);
   assert.equal(lots.members.filter(member=>member.container_id===cases[0].id).length,2);
   const {model}=await logistics("acquisition",{id:batchId});
+  assert.ok(model.inventory_number>51);
+  const flags={kind:"rental",register:true,qr:true,reservable:true,rentable:true,public:true,internal:true};
+  for(const [quotes,rates] of [[false,true],[true,false],[true,true]]){
+    await db.query("select public.business_asset_flags($1,$2)",[model.id,JSON.stringify({...flags,quotes,rates})]);
+    assert.deepEqual((await db.query("select show_in_quotes,show_in_rates from public.business_inventory where id=$1",[model.id])).rows[0],{show_in_quotes:quotes,show_in_rates:rates});
+  }
   assert.equal(Number(model.stock_quantity),4);
   await logistics("link",{id:batchId,publishedAt:"2026-12-11T00:00:00Z"});
   const rateRow=(await db.query("select amount_bani from public.business_rates where inventory_id=$1 and status='active'",[model.id])).rows[0];
@@ -315,6 +321,22 @@ try {
   const {id:person}=await staff("person",memberSpec);
   const {id:colleague}=await staff("person",{name:"Colaborator fără cont",access:"inactive",specialties:["Scenă"]});
   const {id:vehicle}=await staff("vehicle",{title:"Dubă fictivă",plate:"TEST-QA",technical:"ready",details:{vin:"privat"}});
+  const custody=async(operation,data={})=>(await db.query("select public.business_custody($1,$2) as result",[operation,JSON.stringify(data)])).rows[0].result;
+  const laptop=(await logistics("list")).acquisitionUnits.find(u=>u.acquisition_id===internalId).id;
+  for(const [kind,id] of [["unit",laptop],["vehicle",vehicle]]){
+    await custody(kind,{id,person});
+    await assert.rejects(()=>custody(kind,{id,person}),{code:"23505"});
+    const record=(await custody("list")).find(row=>row[kind]===id&&!row.returned_at);
+    assert.equal(record.person,person);
+    await asRole("authenticated",outsider);
+    await assert.rejects(()=>custody("list"),{code:"42501"});
+    await assert.rejects(()=>custody("return",{id:record.id}),{code:"42501"});
+    await asRole("authenticated",admin);
+    await custody("return",{id:record.id});
+    await assert.rejects(()=>custody("return",{id:record.id}),{code:"22023"});
+    await custody(kind,{id,person});
+    assert.ok((await custody("list")).find(row=>row.id===record.id).returned_at);
+  }
   await staff("trip",{project:retroProject.id,vehicle,person});
   await assert.rejects(()=>staff("trip",{project:retroProject.id,vehicle,person}),{code:"23514"});
   const {id:assignment}=await staff("assign",{project:retroProject.id,person,vehicle,duty:"Tehnician LED",fee:12500});

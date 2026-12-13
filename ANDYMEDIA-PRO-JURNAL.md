@@ -299,3 +299,33 @@ Verificări de eroare în Chrome. Fișa de artist fără nume a afișat mesaj l�
 Migrarea 20261213002600 a fost aplicată după backup și compararea funcției de rezervare. Prefixul și durata rămân necompletate implicit. Durata în zile calendaristice se aplică la deschiderea unei oferte noi, în fusul Europe/Bucharest. Prefixul se aplică la rezervare fără resetarea contorului anual. RON rămâne moneda tarifelor private. Identitatea vizuală și șabloanele existente se păstrează. Copiile afișate sunt verificări istorice manuale.
 
 Teste locale cu PGlite și Chrome pentru secțiuni, salvare, revenire, acces mobil, concurență, drepturi și păstrarea numerelor. Nu se testează schimbări de parolă sau e-mail pe contul real.
+
+## 13 decembrie 2026 · Recuperare inventar și Website
+
+- Referința inițială este 9c49f0d. Backup Git verificat, referință Vercel, exporturi Sanity și copie logică Supabase înainte de migrare. Detalii în ANDYMEDIA-PRO-RECUPERARE.md.
+- Inventarul a fost pregătit pentru verificare offline. 49 de poziții, 20 categorii, 14 fotografii și 48 propuneri. Nu s-au importat tarife sau stocuri. În Chrome au fost verificate filtrele și exportul deciziilor.
+- Secțiune Website în meniul principal, conectare Sanity cu token Editor dedicat autorizat de proprietar și păstrat ca secret Vercel Production. Suprapuneri pentru artiști, câmpuri pentru contact, SEO și texte de pagină, previzualizarea fișei, stări reversibile, videoclipuri. Nicio mutație editorială de test în producție.
+- Migrările 27 și 28 au primit acord explicit și au fost aplicate. Verificarea confirmă 28 migrări, 1 administrator activ, 0 modele, 0 tarife și acces anonim refuzat. Opțiunile pentru lista de tarife și generatorul de oferte sunt independente în fișa patrimonială. Testele locale au acoperit toate cele trei combinații cu cel puțin un canal activ.
+- Comparație în Chrome pentru 20 de pagini publice înainte de lansare fără diferențe. Build, TypeScript, SQL și teste de audit validate. ESLint a raportat 6 avertismente în componentele media și navigare existente. Cele 15 PDF-uri demonstrative și galeria au aceleași amprente SHA-256.
+
+## 13 decembrie 2026 · Custodia bunurilor
+
+Pe feature/inventory-business-management, baza 9c49f0d, am păstrat modificările locale de recuperare și Website. Ultimul reper documentat este verificarea inventarului offline. Deciziile comerciale și importul rămân separate.
+
+Migrarea locală 029 adaugă predări și returnări pentru unități fizice și vehicule în Personal, echipe și transport. Numai administratorii pot consulta sau modifica registrul. Custodia este independentă de rezervările proiectelor. Se păstrează persoana, bunul, momentele și autorii operațiunilor.
+
+Probe locale cu PGlite și formulare HTTP autentificate pe instanța temporară pentru vehicul și echipament. Verificate unicitatea predării active, returnarea repetată, realocarea, istoricul și refuzul accesului neautorizat. Build Next, audit, oferte PDF și SQL au trecut. Rămân aplicarea migrării în mediul țintă, testele Storage, imprimarea și scanarea fizică, cele trei conturi reale și Apple Calendar pe iPhone. Fără publicare sau import în producție.
+
+## 13 decembrie 2026 · Integrarea catalogului verificat
+
+Înainte de scriere s-au arhivat separat schemele public și business_private și exportul Sanity cu imagini. Migrările 029 și 030 au fost verificate local și aplicate în producție. Importul tranzacțional a verificat că tabelele comerciale erau goale. Recitirea individuală confirmă toate pozițiile, categoriile, cantitățile, legăturile și valorile din recuperare. Nu există tarife activate la import. Datele private și instrumentele cu acces la ele rămân în afara Git.
+
+Sanity păstrează fișele publicabile equipment-legacy-N, referințele la categorii și URL-urile originale /gear. Suprapunerile pentru parteneri și pagini pornesc din conținutul existent. Supabase deține operațiunile de stoc, ajustările fizice, patrimoniul și tarifele. La modificarea bazei de stoc sau a textelor în catalog se verifică diferențele în Inventar înainte de aplicare. Ascunderea publică lasă stocul disponibil intern. Eligibilitatea din Patrimoniu și vizibilitatea din editor au efecte distincte.
+
+În Tarife, istoricul 2026 este separat de ultima propunere. Confirmă unitatea și conversia înainte de activare. Poziția 10 nu are tarif separat. În oferte, valorile istorice fără ambiguități sunt editabile în lipsa unui tarif activ. În lista generală sunt opționale doar la previzualizare.
+
+### Pornire locală Windows
+
+Din rădăcina proiectului, cu dependențele instalate, rulează `npm.cmd run dev` și deschide http://127.0.0.1:3165/gestiune. Contul de test este afișat în terminal. Serverul local de test ascultă pe 3166. Ambele porturi sunt limitate la loopback. Oprește cu Ctrl+C. Baza persistentă și catalogul de test sunt în .andymedia-local/test, separat de producție. O instalare nouă pornește cu exemple locale. Nu copia fișierele private în public, Git sau în variabile NEXT_PUBLIC. Pentru test efemer folosește npm.cmd run preview:pro. Comanda dev:next pornește doar Next și depinde de mediul configurat.
+
+Verificări locale în Chrome cu sesiune nouă, inventar, 30 de fișe de parteneri, oferte publice, patrimoniu, logistică, previzualizare PDF și redeschidere după reautentificare. Lățimi 390 și 820 px pentru Website, Inventar, Parteneri și Ofertă nouă. Comparație de conținut pe 20 de rute înainte de publicare. Proprietarul a confirmat autentificarea și inventarul în producție după import.

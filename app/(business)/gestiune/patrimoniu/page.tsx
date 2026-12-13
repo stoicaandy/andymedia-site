@@ -22,6 +22,11 @@ export default async function AssetPage({searchParams}:{searchParams:Promise<{id
     {current && <form action={saveAssetFlags} className={panel+" grid gap-3"}>
       <input type="hidden" name="id" value={current.id} />
       <h2 className="text-xl">{current.title}</h2>
+      <div className="flex flex-wrap gap-3">
+        {current.sanity_id&&<Link className={secondary} href={"/gestiune/editorial/echipamente?id="+encodeURIComponent(current.sanity_id)}>Date și imagini pentru website</Link>}
+        <Link className={secondary} href={"/gestiune?sectiune=tarife&pozitie="+current.id}>Istoric și tarif privat</Link>
+        <Link className={secondary} href={"/gestiune/logistica?model="+current.id}>Unități, loturi și containere</Link>
+      </div>
       <div className={fields}>
         <Label title="Categorie patrimonială"><select name="kind" className={field} defaultValue={current.asset_kind??"rental"}>
           {Object.entries(kinds).map(([key,title])=><option key={key} value={key}>{title}</option>)}</select></Label>
@@ -33,6 +38,8 @@ export default async function AssetPage({searchParams}:{searchParams:Promise<{id
         <Check title="Inventariabil" name="register" checked={current.asset_register} />
         <Check title="Etichete QR" name="qr" checked={current.asset_qr} />
         <Check title="Rezervabil" name="reservable" checked={current.asset_reservable} />
+        <Check title="Include în ofertele noi dacă este tarifabil" name="quotes" checked={current.show_in_quotes!==false} />
+        <Check title="Include în lista de tarife dacă este tarifabil" name="rates" checked={current.show_in_rates!==false} />
         <Check title="Tarifabil" name="rentable" checked={current.asset_rentable} />
         <Check title="Eligibil pentru publicare explicită" name="public" checked={current.asset_public} />
         <Check title="Disponibil pentru utilizare internă" name="internal" checked={current.asset_internal} />

@@ -6,7 +6,7 @@ import type { SyncItem } from "./database";
 
 const query = `*[_type == "equipment" && !(_id in path("drafts.**")) && !(_id in path("versions.**"))] {
   "sanity_id":_id, "inventory_number":inventoryNumber, title, "category":category->title,
-  "stock_quantity":stockQuantity, "stock_unit":stockUnit, "archived":coalesce(archived,false),
+  "stock_quantity":stockQuantity, "stock_unit":stockUnit, "archived":select(proVisibility=="hidden"=>false,coalesce(archived,false)),
   "source_updated_at":select(category->_updatedAt > _updatedAt => category->_updatedAt, _updatedAt)
 }`;
 

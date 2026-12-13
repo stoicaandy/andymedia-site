@@ -11,7 +11,7 @@ export async function saveAssetFlags(form:FormData) {
   if (!unitUuid.test(id)) redirect("/gestiune/patrimoniu?stare=invalid");
   const {error}=await db.rpc("business_asset_flags",{p_id:id,p_data:{
     kind:read("kind"),ownerType:read("ownerType"),owner:read("owner"),
-    ...Object.fromEntries(["register","qr","reservable","rentable","public","internal"].map(key=>[key,form.has(key)])),
+    ...Object.fromEntries(["register","qr","reservable","rentable","quotes","rates","public","internal"].map(key=>[key,form.has(key)])),
   }});
   redirect("/gestiune/patrimoniu?id="+id+"&stare="+(error?"invalid":"salvat"));
 }

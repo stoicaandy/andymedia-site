@@ -1,11 +1,13 @@
 "use server";
 
+import { videoProvider } from "@/sanity/editorial";
+import { copyFields } from "@/sanity/page-copy";
 import { editPhoto } from "@/sanity/photo-framing";
 import { redirect } from "next/navigation";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { requireBusinessAdmin } from "@/lib/business/server";
 import { editorialModules } from "@/lib/business/platform";
-import { changeEditorial, listEditable, localEditorialPath } from "@/lib/business/editorial-store";
+import { productionEditor, changeEditorial, listEditable, localEditorialPath } from "@/lib/business/editorial-store";
 import { readInventorySnapshot, canSyncInventory } from "@/lib/business/inventory";
 import { parseDecimal } from "@/lib/business/money";
 import type { EquipmentIntake } from "@/lib/business/database";
@@ -46,9 +48,19 @@ export async function saveEditorial(form: FormData) {
   const next = `/gestiune/editorial/${section.key}`;
   const where = `${next}?id=${encodeURIComponent(id)}`;
   const publish = read("operation") === "publish";
+  const visibility=read("visibility")||(form.has("archived")?"archive":"visible");
   let state = publish ? "publicat" : "ciorna";
   try {
-    const intake = section.type === "equipment" ? readIntake(form) : null;
+    if(!["visible","hidden","archive","trash"].includes(visibility)||
+      (visibility==="trash"&&!form.has("confirmTrash")))throw Error("invalid");
+    if(productionEditor()&&section.type==="equipment"&&Number(read("inventoryNumber"))<=51 &&
+      id!=="equipment-legacy-"+Number(read("inventoryNumber")))throw Error("reserved");
+    if(publish&&section.type==="equipment"&&visibility==="visible"){
+      const model=await db.from("business_inventory").select("asset_public,sanity_id").eq("inventory_number",Number(read("inventoryNumber"))).maybeSingle();
+      if(model.error||model.data&&(model.data.asset_public===false||model.data.sanity_id!==id))throw Error("conflict");
+    }
+    const fields=section.type==="equipment"?readIntake(form):null;
+    const intake=fields&&(fields.purchase_bani!=null||fields.purchase_date||fields.rate_bani!=null||fields.units.length)?fields:null;
     const upload = form.get("editorialPhoto");
     const alt = read("photoAlt") || [read("title"), read("city"), "ANDYmedia"].filter(Boolean).join(" · ").slice(0,200);
     const focalX = Number(read("photoX") || "50") / 100;
@@ -72,11 +84,30 @@ export async function saveEditorial(form: FormData) {
         if (slug==="admin" || other.some(doc=>(doc.slug as {current?:string}|undefined)?.current===slug)) slug+="-"+id.slice(0,8).toLowerCase();
       }
       if (!title || title.length > 200 || description.length > 6000) throw new Error("invalid");
-      const result: Record<string, unknown> = { title, archived: form.has("archived") };
+      const result: Record<string, unknown> = { title, archived: visibility!=="visible", proVisibility:visibility };
       if (section.type !== "equipmentCategory") result.description = description;
       if (section.type === "sitePage") {
         if (id !== `site-page-${section.key}`) throw new Error("invalid");
         result.key = section.key;
+        const copy={...(current?.copy as Record<string,string>)};
+        for(const [key,text] of Object.entries(copyFields(section.key))){
+          if(!form.has(key))continue;
+          if(read(key).length>3500)throw Error("invalid");
+          if(!read(key)||read(key)===text)delete copy[key];
+          else copy[key]=read(key);
+        }
+        if(Object.keys(copy).length||current?.copy)result.copy=copy;
+        if(section.key==="contact"){
+          const phone=read("phoneE164").replace(/[ ()-]/g,"");
+          if(!/^\+[1-9]\d{7,14}$/.test(phone)||!/^[-+0-9 ().]{7,30}$/.test(read("phoneNational"))||
+            !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(read("email")))throw Error("invalid");
+          Object.assign(result,{phoneE164:phone,phoneNational:read("phoneNational"),email:read("email")});
+          for(const key of ["facebook","instagram","tiktok","youtube"]){
+            const url=read(key);
+            if(url&&(url.length>500||new URL(url).protocol!=="https:"))throw Error("invalid");
+            result[key]=url;
+          }
+        }
       } else if (section.type !== "equipmentCategory") {
         if (!slugPattern.test(slug) || slug.length > 96 || slug === "admin" ||
             other.some((doc) => (doc.slug as { current?: string } | undefined)?.current === slug)) throw new Error("invalid");
@@ -117,12 +148,17 @@ export async function saveEditorial(form: FormData) {
         result.serviceRefs = [...previous, ...chosen.map((value) => ({ _key: value, _type: "reference", _ref: value, _weak: true }))];
       }
       if (section.type === "partner") {
+        const clip=read("youtubeEmbed");
+        if(clip&&clip!==current?.youtubeEmbed&&!/^[\w-]{11}$/.test(clip)&&videoProvider(clip)?.name!=="youtube")throw Error("invalid");
         const category = read("partnerCategory");
         if (!["Trupe exclusive", "Trupe colaborări", "DJ", "Foto-Video", "Artiști", "Servicii", "Booking"].includes(category)) throw new Error("invalid");
         Object.assign(result, { category,
           tags: read("tags").split(",").map((tag) => tag.trim()).filter(Boolean),
           links: Object.fromEntries(partnerFields.flatMap((key) => {
-            const value = read(`link-${key}`);
+            let value = read(`link-${key}`);
+            if(key==="contact" && /^\+?[0-9 ()-]{7,22}$/.test(value)) value="tel:"+value.replace(/[ ()-]/g,"");
+            if(key==="contact" && !value.includes(":") && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) value="mailto:"+value;
+            if(key==="contact" && /^(?:\/(?!\/)|#)/.test(value))return [[key,value]];
             if (!value) return [];
             if (!/^(https?:\/\/|mailto:|tel:)/i.test(value) || value.length > 1000) throw new Error("invalid");
             return [[key, value]];
@@ -145,6 +181,26 @@ export async function saveEditorial(form: FormData) {
             if (section.type === "partner") result.image = "";
           } else if (uploaded) result[mediaKey] = uploaded;
           else if (old && typeof old === "object") result[mediaKey] = editPhoto(old,alt,focalX,focalY);
+        }
+      }
+      if(form.has("videoUrl")&&["news","portfolio","offer","equipment"].includes(section.type)){
+        const url=read("videoUrl");
+        if(url.length>1000)throw Error("invalid");
+        if(section.type==="portfolio"){
+          const media=Array.isArray(current?.media)?[...current.media]:[];
+          const index=media.findIndex(m=>m._key==="pro-video");
+          if(url && media[index]?.embedUrl!==url){
+            if(!videoProvider(url))throw Error("invalid");
+            const clip={_key:"pro-video",_type:"portfolioVideo",embedUrl:url};
+            if(index<0)media.push(clip);else media[index]={...media[index],...clip};
+          }else if(!url&&index>=0)media.splice(index,1);
+          result.media=media;
+        }else{
+          const previous=current?.video as {embedUrl?:string;file?:unknown;mp4Url?:string}|undefined;
+          if(url!==(previous?.embedUrl??"")){
+            if(previous?.file||previous?.mp4Url||(url&&!videoProvider(url)))throw Error("invalid");
+            result.video={_type:"editorialVideo",...previous,embedUrl:url||null};
+          }
         }
       }
       if (section.type === "offer") {
@@ -183,9 +239,13 @@ export async function saveEditorial(form: FormData) {
         }
       } catch { state = "nesincronizat"; }
     }
-    if (publish) revalidatePath(section.publicPath);
-  } catch (reason) { state = reason instanceof Error && reason.message === "conflict" ? "conflict" : "invalid"; }
+    if (publish) {
+      updateTag("sanity-editorial");
+      if(section.key==="contact") revalidatePath("/","layout");
+      else revalidatePath(section.publicPath);
+    }
+  } catch (reason) { state = reason instanceof Error && ["conflict","reserved"].includes(reason.message) ? reason.message : "invalid"; }
   revalidatePath(next);
-  const suffix = localEditorialPath() || state !== "publicat" ? state : "test-publicat";
+  const suffix = productionEditor() || localEditorialPath() || state !== "publicat" ? state : "test-publicat";
   redirect(`${where}&stare=${suffix}`);
 }

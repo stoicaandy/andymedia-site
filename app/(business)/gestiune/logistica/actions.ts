@@ -106,6 +106,7 @@ export async function registerBatch(form:FormData) {
   let photo;
   const gallery=[];
   try {
+    if(mode==="new"&&assetKind!=="rental"&&media.length) throw Error("private");
     if (mode==="new") {
       for (const [index,file] of media.entries()) {
         const alt=read("photoAlt").slice(0,200) || title.slice(0,170)+" · ANDYmedia";
@@ -142,12 +143,13 @@ export async function publishBatch(form:FormData) {
   const records=await listEditable("equipment");
   const published=records.find(item=>item._id===target);
   const draft=records.find(item=>item._id==="drafts."+target);
+  if(draft)redirect("/gestiune/editorial/echipamente?id="+encodeURIComponent(target));
   const units=await db.rpc("business_units",{p_operation:"list",p_data:{}});
   if (units.error) bail("batch="+id);
   const owned=(units.data?.units??[]).filter(unit=>unit.inventory_id===model.id).reduce((sum,unit)=>
     sum+(unit.additional && unit.technical!=="retired"?1:!unit.additional && unit.technical==="retired"?-1:0),Number(model.catalog_quantity));
   try {
-    await changeEditorial("equipment",target,(draft??published)?._rev??"",true,(current,all)=>{
+    await changeEditorial("equipment",target,published?._rev??"",true,(current,all)=>{
       const slug=slugify(model.title).slice(0,80)+"-"+model.inventory_number;
       if (all.some(item=>item._id.replace(/^drafts\./,"")!==target &&
         (item.inventoryNumber===model.inventory_number || (item.slug as {current?:string})?.current===slug))) throw Error("conflict");

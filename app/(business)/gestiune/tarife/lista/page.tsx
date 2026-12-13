@@ -29,6 +29,7 @@ export default async function RateListPage({ searchParams }: {
       <a className="mt-3 inline-block underline" target="_blank" rel="noopener" href={endpoint + "?id=" + issued.id + "&inline=1"}>Deschide pentru imprimare</a>
     </section>}
     <RateListForm endpoint={endpoint} className={panel}>
+      <Check name="historicPreview" title="Doar în previzualizare, completează tarifele lipsă cu valorile istorice 2026 cu unitate confirmată" />
       <details className="mb-4"><summary className="cursor-pointer">An, valabilitate și opțiuni de afișare</summary>
       <div className={fields+" mt-3"}>
         <TextField title="An de referință" name="year" type="number" value={date.slice(0,4)} required />

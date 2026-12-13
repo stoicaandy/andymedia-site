@@ -314,7 +314,7 @@ export default async function ProductionPage({ searchParams }: { searchParams: P
       </details>
     </section>}
     <section className={panel}>
-      <h2 className="text-xl font-medium">Furnizori și subcontractori</h2>
+      <h2 id="furnizori" className="scroll-mt-28 text-xl font-medium">Furnizori și subcontractori</h2>
       {[...suppliers,null].map(supplier => <details className="mt-3 border-t border-white/10 pt-3" key={supplier?.id ?? "new"}>
         <summary className="cursor-pointer">{supplier?.name ?? "Adaugă furnizor"}</summary>
         <form action={saveProduction} className={fields + " mt-3"}>

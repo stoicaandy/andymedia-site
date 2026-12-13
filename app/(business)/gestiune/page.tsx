@@ -1,3 +1,4 @@
+import reviewNotes from "@/lib/business/rate-history-notes.json";
 import { SettingsPanel } from "./SettingsPanel";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -12,6 +13,7 @@ import { localEditorialPath } from "@/lib/business/editorial-store";
 import { businessDate, Check, DurationFields, field, fields, Label, Notes, Notice, panel, primary, secondary, TextField } from "./ui";
 
 export const dynamic = "force-dynamic";
+const unitReview = new Set(reviewNotes.filter(row=>row.review).map(row=>row.number));
 const root = "/gestiune";
 const navigation = [
   ["panou", "Panou"], ["inventar", "Inventar"], ["tarife", "Tarife"], ["servicii", "Servicii auxiliare"],
@@ -44,7 +46,7 @@ function Empty({ children }: { children: React.ReactNode }) {
 const quick = [["Ofertă nouă","/gestiune/oferte/noua"],["Adaugă echipament","/gestiune/logistica#adauga"],
   ["Imprimă etichete QR","/gestiune/etichete"],["Scanează echipament","/gestiune/unitati#scanare"],
   ["Calculator LED","/gestiune/loturi-led"],["Eveniment nou","/gestiune/productie?nou=1#eveniment"],
-  ["Generează listă de tarife","/gestiune/tarife/lista"],["Editează website","/gestiune#website"]];
+  ["Generează listă de tarife","/gestiune/tarife/lista"],["Editează website","/gestiune/website"]];
 
 function SettingsLinks() {
   return <section className={panel}>
@@ -73,7 +75,7 @@ function Dashboard() {
   </div>
   {localEditorialPath()&&<Link className={secondary+" justify-self-start"} href="/gestiune?demo=1">Verifică demo-ul</Link>}
   <section className={panel} id="website">
-    <h2 className="text-xl font-medium">Administrare website</h2>
+    <h2 className="text-xl font-medium"><Link href="/gestiune/website">Website →</Link></h2>
     <div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">{editorialModules.map(({ key, label }) => <Link className={secondary} key={key} href={`/gestiune/editorial/${key}`}>{label}</Link>)}</div>
   </section>
   <SettingsLinks />
@@ -135,6 +137,13 @@ async function InventoryPanel({ db }: { db: Database }) {
         {active.map((item) => <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
           <div className="min-w-0">
             <p className="break-words font-medium">#{item.inventory_number} · {item.title}</p>
+            {unitReview.has(item.inventory_number) && <p className="text-sm text-amber-300">Verifică unitatea istorică{item.inventory_number===10 && " · fără tarif separat, verifică asocierea cu #11"}</p>}
+            <div className="flex flex-wrap gap-4 py-2 text-sm text-brand">
+              {item.sanity_id&&<Link href={"/gestiune/editorial/echipamente?id="+encodeURIComponent(item.sanity_id)}>Fișă website</Link>}
+              <Link href={sectionUrl("tarife",item.id)}>Tarife și istoric</Link>
+              <Link href={"/gestiune/patrimoniu?id="+item.id}>Fișă și vizibilitate</Link>
+              <Link href={"/gestiune/logistica?model="+item.id}>Loturi și flightcase-uri</Link>
+            </div>
             <p className="mt-1 text-sm text-zinc-400">{[item.category, `${stockNumber.format(Number(item.stock_quantity))} ${stockLabels[item.stock_unit]}`, item.archived ? "Arhivat" : null].filter(Boolean).join(" · ")}</p>
           </div>
           {!item.archived && <div className="flex flex-wrap gap-2">
@@ -199,11 +208,12 @@ function RateForm({ target, current, active }: { target: RateTarget; current?: R
   return <form action={saveRate} className="mt-5 grid gap-4">
     <input type="hidden" name={target.kind === "inventory" ? "inventory_id" : "service_id"} value={target.id} />
     {current && <input type="hidden" name="previous_id" value={current.id} />}
+    {current?.unit_review && <p className="text-amber-300">De confirmat · {current.unit_review}</p>}
     {active && <p className="text-sm text-zinc-300">Tarif activ · {formatMoney(active.amount_bani)} / {active.billing_unit}</p>}
     <div className={fields}>
       <Label title="Tarif (RON)"><input className={field} name="amount" inputMode="decimal" maxLength={14} required
         defaultValue={current ? (current.amount_bani / 100).toFixed(2) : ""} /></Label>
-      <Label title="Unitate facturabilă"><select name="billing_unit" className={field} defaultValue={current?.billing_unit ?? ""} required>
+      <Label title="Unitate facturabilă"><select name="billing_unit" className={field} defaultValue={current?.unit_review ? "" : current?.billing_unit ?? ""} required>
         <option value="" disabled>Alege unitatea</option>
         {billingUnits.map((unit) => <option key={unit}>{unit}</option>)}
       </select></Label>
@@ -254,6 +264,7 @@ async function RatesPanel({ db, selected }: { db: Database; selected?: string })
           </Label></div>
           <button type="submit" className={secondary}>Deschide</button>
         </form> : <div className="mt-4"><Empty>Sincronizează inventarul sau adaugă un serviciu auxiliar.</Empty></div>}
+        {target && inventory.data?.some(row=>row.id===target.id && row.inventory_number===10) && !indexed.has(target.id) && <p className="mt-4 text-amber-300">Fără tarif separat. Confirmă facturarea cu #11 sau separat.</p>}
         {target && !target.archived && <RateForm key={indexed.get(target.id)?.id ?? target.id}
           target={target} current={indexed.get(target.id)} active={activeByTarget.get(target.id)} />}
       </section>
@@ -261,8 +272,8 @@ async function RatesPanel({ db, selected }: { db: Database; selected?: string })
         <h2 className="text-lg font-semibold">Versiuni tarifare</h2>
         {history.length ? <ul className="mt-3 divide-y divide-zinc-800">
           {history.map((rate) => <li key={rate.id} className="flex flex-wrap justify-between gap-3 py-2.5 text-sm">
-            <span>{formatMoney(rate.amount_bani)} / {rate.billing_unit}</span>
-            <span className="text-zinc-400">{statuses[rate.status]} · {businessDate.format(new Date(rate.created_at))}</span>
+            <span>{formatMoney(rate.amount_bani)} / {rate.unit_review ? "unitate de confirmat" : rate.billing_unit}</span>
+            <span className="text-zinc-400">{rate.historical_2026 ? "Istoric 2026" : statuses[rate.status]} · {businessDate.format(new Date(rate.created_at))}</span>
           </li>)}
         </ul> : <div className="mt-3"><Empty>Poziția nu are versiuni tarifare.</Empty></div>}
       </section>}

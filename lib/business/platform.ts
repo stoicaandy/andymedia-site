@@ -1,7 +1,8 @@
 export const editorialModules = [
+  { key: "contact", type: "sitePage", label: "Contact și rețele sociale", publicPath: "/" },
   { key: "noutati", type: "news", label: "Noutăți", publicPath: "/noutati", studio: "noutati" },
   { key: "portofoliu", type: "portfolio", label: "Portofoliu", publicPath: "/portofoliu", studio: "portofoliu" },
-  { key: "parteneri", type: "partner", label: "Parteneri", publicPath: "/parteneri" },
+  { key: "parteneri", type: "partner", label: "Artiști și parteneri", publicPath: "/parteneri" },
   { key: "booking", type: "sitePage", label: "Booking", publicPath: "/booking" },
   { key: "promotii", type: "offer", label: "Oferte și promoții publice", publicPath: "/oferte", studio: "oferte" },
   { key: "servicii", type: "service", label: "Servicii", publicPath: "/servicii", studio: "servicii" },

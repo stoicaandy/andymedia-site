@@ -1,3 +1,4 @@
+import {pageCopy} from "./page-copy";
 import { defineArrayMember, defineField, defineType } from "sanity";
 
 export const partnerCategories = ["Trupe exclusive", "Trupe colaborări", "DJ", "Foto-Video", "Artiști", "Servicii", "Booking"];
@@ -6,9 +7,11 @@ export const platformSchemas = [
   defineType({
     name: "sitePage", title: "Texte pagini", type: "document",
     fields: [
-      defineField({ name: "key", title: "Pagină", type: "string", options: { list: ["acasa", "booking", "despre-noi", "cere-oferta"] }, validation: (rule) => rule.required() }),
+      defineField({ name: "key", title: "Pagină", type: "string", options: { list: ["acasa", "booking", "despre-noi", "cere-oferta", "contact"] }, validation: (rule) => rule.required() }),
       defineField({ name: "title", title: "Titlu", type: "string", validation: (rule) => rule.required() }),
       defineField({ name: "description", title: "Text introductiv", type: "text" }),
+      ...["phoneE164","phoneNational","email","facebook","instagram","tiktok","youtube","seoTitle","seoDescription"].map(name=>defineField({name,type:"string"})),
+      defineField({name:"copy",title:"Textele paginii",type:"object",fields:Object.entries(Object.assign({},...Object.values(pageCopy))).map(([name,value])=>defineField({name,type:"text",title:String(value).slice(0,55)}))}),
       defineField({ name: "photo", title: "Fotografie de profil", type: "editorialImage" }),
       defineField({ name: "archived", title: "Arhivat", type: "boolean" }),
     ],

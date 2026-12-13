@@ -45,7 +45,7 @@ export async function loadRateList(db: Db) {
   const issued = new Map(rates.data?.filter(rate => rate.valid_from && Date.parse(rate.valid_from) <= Date.now())
     .map(rate => [rate.inventory_id ?? rate.service_id, rate]));
   const rows: RateListRow[] = [
-    ...(equipment.data ?? []).filter(item=>item.asset_rentable!==false).map((item): RateListRow => {
+    ...(equipment.data ?? []).filter(item=>item.asset_rentable!==false && item.show_in_rates!==false).map((item): RateListRow => {
       const historical = historic.get(item.inventory_number);
       const publicRow = display.get(item.inventory_number);
       const rate = issued.get(item.id);

@@ -1,4 +1,5 @@
-import { SITE, whatsappUrl } from "@/app/data/site";
+import { publicContacts } from "@/sanity/local-editorial";
+import { SITE as defaults, whatsappUrl } from "@/app/data/site";
 
 function cx(...c: Array<string | false | undefined>) {
   return c.filter(Boolean).join(" ");
@@ -21,7 +22,8 @@ function SmallLink({ href, label }: { href: string; label: string }) {
   );
 }
 
-export default function SiteFooter() {
+export default async function SiteFooter() {
+  const SITE = {...defaults,...await publicContacts()};
   const wa = whatsappUrl(SITE.phoneE164);
 
   return (

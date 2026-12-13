@@ -1,3 +1,4 @@
+import {pageCopy} from "@/sanity/page-copy";
 
 import type { Metadata } from "next";
 import RotatingHeadline from "@/app/components/RotatingHeadline";
@@ -15,7 +16,7 @@ const SEO_DESCRIPTION =
 
 const OG_IMAGE = "/og/schela-lumini-iasi.jpg";
 
-export const metadata: Metadata = {
+const originalMetadata: Metadata = {
   title: {
     absolute: SEO_TITLE,
   },
@@ -64,9 +65,7 @@ export default async function Home() {
         <section className="relative min-h-[84vh] sm:min-h-[88vh] md:min-h-[92vh] flex items-center overflow-hidden">
           <div className="relative z-10 mx-auto max-w-6xl px-8 md:px-10">
 
-            <p className="text-[12px] md:text-sm uppercase tracking-[0.26em] text-zinc-200/85">
-              Da! Ai ajuns unde trebuie.
-            </p>
+            <p className="text-[12px] md:text-sm uppercase tracking-[0.26em] text-zinc-200/85">{editorial?.copy?.copy11a3ce37759a || pageCopy["acasa"].copy11a3ce37759a}</p>
 
             <h1 className="mt-3 max-w-3xl text-2xl md:text-3xl lg:text-4xl font-medium leading-tight text-white/95">
               {editorial?.title || "Sonorizare, lumini și ecrane LED pentru evenimentul tău."}
@@ -80,43 +79,31 @@ export default async function Home() {
               {editorial?.description || "Oricât de complexe și grandioase îndrăznești tu să visezi."}
             </p>
 
-            <p className="mt-3 text-sm md:text-base text-zinc-300/85 tracking-wide">
-              Sunet • Lumini • LED • Scenă • Broadcast • Live / Studio Records • Booking
-            </p>
+            <p className="mt-3 text-sm md:text-base text-zinc-300/85 tracking-wide">{editorial?.copy?.copy10b6e8c666e0 || pageCopy["acasa"].copy10b6e8c666e0}</p>
 
-            <p className="mt-3 text-xs md:text-sm text-zinc-300/80 tracking-wide">
-              Producție tehnică profesională · Iași · Moldova · România
-            </p>
+            <p className="mt-3 text-xs md:text-sm text-zinc-300/80 tracking-wide">{editorial?.copy?.copy1e3f40461f51 || pageCopy["acasa"].copy1e3f40461f51}</p>
 
             {/* CTA BUTTONS */}
             <div className="mt-7 md:mt-10 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:gap-3">
               <a
                 href="#noutati"
                 className="inline-flex items-center justify-center rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-sm hover:border-brand/50 hover:bg-white/10 transition"
-              >
-                Noutăți
-              </a>
+              >{editorial?.copy?.copy5a1eb7c88957 || pageCopy["acasa"].copy5a1eb7c88957}</a>
 
               <a
                 href="#oferte"
                 className="inline-flex items-center justify-center rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-sm hover:border-brand/50 hover:bg-white/10 transition"
-              >
-                Oferte
-              </a>
+              >{editorial?.copy?.copyd3ab43f66f2d || pageCopy["acasa"].copyd3ab43f66f2d}</a>
 
               <a
                 href="#despre-noi"
                 className="inline-flex items-center justify-center rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-sm hover:border-brand/50 hover:bg-white/10 transition"
-              >
-                Despre noi
-              </a>
+              >{editorial?.copy?.copye8f0cecfed8b || pageCopy["acasa"].copye8f0cecfed8b}</a>
 
               <Link
                 href="/parteneri"
                 className="brand-primary inline-flex items-center justify-center rounded-lg border px-3 py-2 text-sm transition"
-              >
-                Artiști
-              </Link>
+              >{editorial?.copy?.copy9a53ede2a73b || pageCopy["acasa"].copy9a53ede2a73b}</Link>
             </div>
           </div>
 
@@ -142,25 +129,11 @@ export default async function Home() {
                   Despre noi <span className="text-brand">.</span>
                 </h2>
 
-                <p className="mt-3 text-sm md:text-base text-zinc-300/85 leading-snug max-w-xl">
-                  ANDYmedia – Event Pro Rentals oferă servicii profesionale
-                  de sonorizare, lumini de scenă, închiriere ecrane LED,
-                  scenotehnică, broadcast și producție tehnică pentru
-                  evenimente în Iași, Moldova și în întreaga Românie.
-                </p>
+                <p className="mt-3 text-sm md:text-base text-zinc-300/85 leading-snug max-w-xl">{editorial?.copy?.copyb9c96ee9c5f6 || pageCopy["acasa"].copyb9c96ee9c5f6}</p>
 
-                <p className="mt-4 text-sm md:text-base text-zinc-300/85 leading-snug max-w-xl">
-                  Realizăm producții tehnice pentru concerte, festivaluri,
-                  spectacole, conferințe și evenimente corporate.
-                  Lucrăm organizat, previzibil și adaptat fiecărui proiect,
-                  cu accent pe calitatea sunetului, imagine și control tehnic.
-                </p>
+                <p className="mt-4 text-sm md:text-base text-zinc-300/85 leading-snug max-w-xl">{editorial?.copy?.copy68e26a84a6de || pageCopy["acasa"].copy68e26a84a6de}</p>
 
-                <p className="mt-4 text-sm md:text-base text-zinc-300/85 leading-snug max-w-xl">
-                  De la configurarea sistemelor de sonorizare și mixajul
-                  live până la integrarea luminilor și a sistemelor video,
-                  construim soluții tehnice complete pentru fiecare eveniment.
-                </p>
+                <p className="mt-4 text-sm md:text-base text-zinc-300/85 leading-snug max-w-xl">{editorial?.copy?.copy8e4d13071f67 || pageCopy["acasa"].copy8e4d13071f67}</p>
 
                 <p className="mt-4 text-sm text-zinc-300/85 leading-snug max-w-xl">
                   Pentru articole, măsurători și resurse de inginerie audio,
@@ -168,9 +141,7 @@ export default async function Home() {
                   <a
                     href={SITE.professionalUrl}
                     className="text-brand hover:text-brand transition"
-                  >
-                    Andy Stoica
-                  </a>
+                  >{editorial?.copy?.copy93446edbe87c || pageCopy["acasa"].copy93446edbe87c}</a>
                   , sunetist și inginer de sunet din Iași, activ în România.
                 </p>
 
@@ -178,16 +149,12 @@ export default async function Home() {
                   <Link
                     href="/despre-noi"
                     className="rounded-xl border border-white/15 bg-white/5 px-6 py-3 text-sm hover:border-brand/50 hover:bg-white/10 transition"
-                  >
-                    Citește varianta completă
-                  </Link>
+                  >{editorial?.copy?.copy1244d8f97767 || pageCopy["acasa"].copy1244d8f97767}</Link>
 
                   <Link
                     href="/cere-oferta"
                     className="brand-primary rounded-xl border px-6 py-3 text-sm transition"
-                  >
-                    Cere ofertă
-                  </Link>
+                  >{editorial?.copy?.copyfc0cb638e520 || pageCopy["acasa"].copyfc0cb638e520}</Link>
                 </div>
               </div>
 
@@ -217,16 +184,12 @@ export default async function Home() {
                   <Link
                     href="/echipamente"
                     className="text-sm text-zinc-300/85 hover:text-white transition"
-                  >
-                    Vezi echipamentele →
-                  </Link>
+                  >{editorial?.copy?.copy720c7c682860 || pageCopy["acasa"].copy720c7c682860}</Link>
 
                   <Link
                     href="/servicii"
                     className="text-sm text-zinc-300/85 hover:text-white transition"
-                  >
-                    Descoperă serviciile →
-                  </Link>
+                  >{editorial?.copy?.copy31a8c1f6530f || pageCopy["acasa"].copy31a8c1f6530f}</Link>
                 </div>
 
               </div>
@@ -236,4 +199,11 @@ export default async function Home() {
       </div>
     </main>
   );
+}
+
+export async function generateMetadata():Promise<Metadata>{
+  const page=await getEditorPage("acasa");
+  if(!page?.seoTitle&&!page?.seoDescription)return originalMetadata;
+  const overrides={...(page.seoTitle?{title:page.seoTitle}:{}),...(page.seoDescription?{description:page.seoDescription}:{})};
+  return {...originalMetadata,...overrides,openGraph:{...originalMetadata.openGraph,...overrides},twitter:{...originalMetadata.twitter,...overrides}};
 }

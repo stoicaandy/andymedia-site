@@ -1,3 +1,4 @@
+import {pageCopy} from "@/sanity/page-copy";
 
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -14,7 +15,7 @@ const SEO_DESCRIPTION =
 
 const OG_IMAGE = "/og/schela-lumini-iasi.jpg";
 
-export const metadata: Metadata = {
+const originalMetadata: Metadata = {
   title: SEO_TITLE,
 
   description: SEO_DESCRIPTION,
@@ -101,9 +102,7 @@ export default async function DespreNoiPage() {
         <section className="border-b border-white/5">
           <div className="mx-auto max-w-6xl px-8 md:px-10 pt-10 pb-10 md:pt-12 md:pb-12">
 
-            <p className="text-[12px] md:text-sm uppercase tracking-[0.26em] text-zinc-200/85">
-              Despre ANDYmedia – Event Pro Rentals
-            </p>
+            <p className="text-[12px] md:text-sm uppercase tracking-[0.26em] text-zinc-200/85">{editorial?.copy?.copye0ac35cd37cf || pageCopy["despre-noi"].copye0ac35cd37cf}</p>
 
             <h1 className="mt-3 text-2xl md:text-3xl lg:text-4xl font-medium leading-tight text-white/95 max-w-4xl">
               {editorial?.title || "Producție tehnică pentru evenimente, construită pe control, claritate și execuție impecabilă."}
@@ -122,24 +121,18 @@ export default async function DespreNoiPage() {
               indiferent de complexitate.</>}
             </p>
 
-            <p className="mt-3 text-sm text-zinc-300/80 tracking-wide">
-              Iași · Moldova · România
-            </p>
+            <p className="mt-3 text-sm text-zinc-300/80 tracking-wide">{editorial?.copy?.copy4c8aacf8f3fc || pageCopy["despre-noi"].copy4c8aacf8f3fc}</p>
 
             <div className="mt-7 flex flex-wrap gap-4">
               <Link
                 href="/cere-oferta"
                 className="brand-primary rounded-xl border px-6 py-3 text-sm transition"
-              >
-                Cere ofertă
-              </Link>
+              >{editorial?.copy?.copyfc0cb638e520 || pageCopy["despre-noi"].copyfc0cb638e520}</Link>
 
               <Link
                 href="/echipamente"
                 className="rounded-xl border border-white/15 bg-white/5 px-6 py-3 text-sm hover:border-brand/50 hover:bg-white/10 transition"
-              >
-                Vezi echipamente
-              </Link>
+              >{editorial?.copy?.copy744de0c0fff5 || pageCopy["despre-noi"].copy744de0c0fff5}</Link>
             </div>
           </div>
         </section>
@@ -156,33 +149,20 @@ export default async function DespreNoiPage() {
                   Cine suntem <span className="text-brand">.</span>
                 </h2>
 
-                <p className="mt-3 text-sm md:text-base text-zinc-300/85 leading-snug">
-                  ANDYmedia – Event Pro Rentals este o echipă din Iași,
-                  specializată în producție tehnică pentru concerte,
-                  festivaluri, spectacole live, conferințe, evenimente
-                  corporate și producții speciale la nivel național.
-                </p>
+                <p className="mt-3 text-sm md:text-base text-zinc-300/85 leading-snug">{editorial?.copy?.copyd2d275c08e84 || pageCopy["despre-noi"].copyd2d275c08e84}</p>
 
                 <p className="mt-3 text-sm md:text-base text-zinc-300/85 leading-snug">
                   Activitatea tehnică este coordonată de{" "}
                   <a
                     href={SITE.professionalUrl}
                     className="text-brand hover:text-brand transition"
-                  >
-                    Andy Stoica
-                  </a>
+                  >{editorial?.copy?.copy93446edbe87c || pageCopy["despre-noi"].copy93446edbe87c}</a>
                   , sunetist și inginer de sunet, specializat în mixaj
                   live, Front of House (FOH), configurarea și optimizarea
                   sistemelor profesionale de sonorizare.
                 </p>
 
-                <p className="mt-3 text-sm md:text-base text-zinc-300/85 leading-snug">
-                  Ne concentrăm pe siguranța tehnică, calitatea
-                  execuției și controlul fiecărui element al producției.
-                  Nu lucrăm pe pachete standard. Fiecare proiect este
-                  analizat în funcție de spațiu, public, cerințe
-                  artistice și obiective.
-                </p>
+                <p className="mt-3 text-sm md:text-base text-zinc-300/85 leading-snug">{editorial?.copy?.copy75b68db8cf87 || pageCopy["despre-noi"].copy75b68db8cf87}</p>
               </div>
 
               {/* Ce facem */}
@@ -213,9 +193,7 @@ export default async function DespreNoiPage() {
                   <Link
                     href="/servicii"
                     className="text-sm text-brand hover:text-brand transition"
-                  >
-                    Descoperă toate serviciile →
-                  </Link>
+                  >{editorial?.copy?.copyed08b4ab049a || pageCopy["despre-noi"].copyed08b4ab049a}</Link>
                 </div>
               </div>
             </div>
@@ -245,10 +223,7 @@ export default async function DespreNoiPage() {
                 ))}
               </div>
 
-              <p className="mt-5 text-sm text-zinc-300/85 italic">
-                Preferăm să prevenim problemele, nu să le rezolvăm
-                în timpul evenimentului.
-              </p>
+              <p className="mt-5 text-sm text-zinc-300/85 italic">{editorial?.copy?.copydda1ee0f324f || pageCopy["despre-noi"].copydda1ee0f324f}</p>
             </div>
 
             {/* Inginerie și tehnologie */}
@@ -268,12 +243,7 @@ export default async function DespreNoiPage() {
                 acoperirii și inteligibilității.
               </p>
 
-              <p className="mt-3 text-sm md:text-base text-zinc-300/85 leading-relaxed max-w-4xl">
-                Mixajul live, procesarea audio, controlul luminilor prin
-                DMX și operarea conținutului video cu Resolume Arena
-                fac parte dintr-un flux tehnic integrat, adaptat
-                fiecărei producții.
-              </p>
+              <p className="mt-3 text-sm md:text-base text-zinc-300/85 leading-relaxed max-w-4xl">{editorial?.copy?.copy05caa9b7bd05 || pageCopy["despre-noi"].copy05caa9b7bd05}</p>
 
               <p className="mt-4 text-sm text-zinc-300/85 leading-relaxed max-w-4xl">
                 Pentru aprofundarea subiectelor de acustică, inginerie
@@ -282,25 +252,19 @@ export default async function DespreNoiPage() {
                 <a
                   href={SITE.professionalUrl}
                   className="text-brand hover:text-brand transition"
-                >
-                  AndyStoica.ro – Sound. Technology. Ideas.
-                </a>
+                >{editorial?.copy?.copy7e5781fa6b72 || pageCopy["despre-noi"].copy7e5781fa6b72}</a>
               </p>
 
               <div className="mt-5 flex flex-wrap gap-5">
                 <Link
                   href="/echipamente"
                   className="text-sm text-brand hover:text-brand transition"
-                >
-                  Echipamente profesionale →
-                </Link>
+                >{editorial?.copy?.copy54e3d9f645b1 || pageCopy["despre-noi"].copy54e3d9f645b1}</Link>
 
                 <Link
                   href="/portofoliu"
                   className="text-sm text-brand hover:text-brand transition"
-                >
-                  Proiecte și portofoliu →
-                </Link>
+                >{editorial?.copy?.copye11b7f937936 || pageCopy["despre-noi"].copye11b7f937936}</Link>
               </div>
             </div>
 
@@ -361,46 +325,29 @@ export default async function DespreNoiPage() {
                 Unde lucrăm <span className="text-brand">.</span>
               </h2>
 
-              <p className="mt-3 text-sm md:text-base text-zinc-300/85 leading-relaxed max-w-4xl">
-                ANDYmedia are baza operațională în Iași și oferă
-                servicii de producție tehnică pentru evenimente în
-                întreaga regiune a Moldovei și la nivel național,
-                în funcție de cerințele fiecărui proiect.
-              </p>
+              <p className="mt-3 text-sm md:text-base text-zinc-300/85 leading-relaxed max-w-4xl">{editorial?.copy?.copy5c52ccaeeea5 || pageCopy["despre-noi"].copy5c52ccaeeea5}</p>
 
-              <p className="mt-3 text-sm text-zinc-300/85 leading-relaxed max-w-4xl">
-                Iași, Bacău, Suceava, Botoșani, Neamț, Vaslui,
-                București și alte locații din România.
-              </p>
+              <p className="mt-3 text-sm text-zinc-300/85 leading-relaxed max-w-4xl">{editorial?.copy?.copy03a4960f4965 || pageCopy["despre-noi"].copy03a4960f4965}</p>
             </div>
 
             {/* CTA final */}
             <div className="mt-12 rounded-2xl border border-brand/20 bg-brand/10 p-6 md:p-7">
 
-              <h3 className="text-lg md:text-xl font-medium text-white/95">
-                Ai un eveniment în plan?
-              </h3>
+              <h3 className="text-lg md:text-xl font-medium text-white/95">{editorial?.copy?.copy12d0c449e6a0 || pageCopy["despre-noi"].copy12d0c449e6a0}</h3>
 
-              <p className="mt-2 text-sm md:text-base text-zinc-200/85 max-w-3xl leading-snug">
-                Spune-ne câteva detalii despre proiectul tău și
-                revenim cu o soluție tehnică adaptată, fără obligații.
-              </p>
+              <p className="mt-2 text-sm md:text-base text-zinc-200/85 max-w-3xl leading-snug">{editorial?.copy?.copyce66e877dc48 || pageCopy["despre-noi"].copyce66e877dc48}</p>
 
               <div className="mt-5 flex flex-wrap gap-4">
 
                 <Link
                   href="/cere-oferta"
                   className="rounded-xl border border-brand/40 bg-black/25 px-6 py-3 text-sm hover:bg-black/35 transition"
-                >
-                  Cere ofertă
-                </Link>
+                >{editorial?.copy?.copyfc0cb638e520 || pageCopy["despre-noi"].copyfc0cb638e520}</Link>
 
                 <Link
                   href="/echipamente"
                   className="rounded-xl border border-white/15 bg-white/5 px-6 py-3 text-sm hover:border-brand/50 hover:bg-white/10 transition"
-                >
-                  Vezi echipamente
-                </Link>
+                >{editorial?.copy?.copy744de0c0fff5 || pageCopy["despre-noi"].copy744de0c0fff5}</Link>
               </div>
             </div>
           </div>
@@ -423,4 +370,11 @@ export default async function DespreNoiPage() {
       </div>
     </main>
   );
+}
+
+export async function generateMetadata():Promise<Metadata>{
+  const page=await getEditorPage("despre-noi");
+  if(!page?.seoTitle&&!page?.seoDescription)return originalMetadata;
+  const overrides={...(page.seoTitle?{title:page.seoTitle}:{}),...(page.seoDescription?{description:page.seoDescription}:{})};
+  return {...originalMetadata,...overrides,openGraph:{...originalMetadata.openGraph,...overrides},twitter:{...originalMetadata.twitter,...overrides}};
 }

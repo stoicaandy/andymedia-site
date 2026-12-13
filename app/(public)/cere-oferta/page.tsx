@@ -1,3 +1,4 @@
+import {pageCopy} from "@/sanity/page-copy";
 
 import { Suspense } from "react";
 import Link from "next/link";
@@ -15,7 +16,7 @@ const SEO_DESCRIPTION =
 
 const OG_IMAGE = "/og/schela-lumini-iasi.jpg";
 
-export const metadata: Metadata = {
+const originalMetadata: Metadata = {
   title: SEO_TITLE,
 
   description: SEO_DESCRIPTION,
@@ -106,9 +107,7 @@ export default async function CereOfertaPage() {
             <div className="flex items-end justify-between gap-6">
 
               <div>
-                <p className="text-[11px] uppercase tracking-[0.26em] text-zinc-200/70">
-                  Contact rapid
-                </p>
+                <p className="text-[11px] uppercase tracking-[0.26em] text-zinc-200/70">{editorial?.copy?.copy8948865637b0 || pageCopy["cere-oferta"].copy8948865637b0}</p>
 
                 <h1 className="mt-2 text-xl md:text-2xl font-medium leading-tight text-white/95">
                   {editorial?.title || "Cere ofertă"}{" "}
@@ -130,9 +129,7 @@ export default async function CereOfertaPage() {
               <Link
                 href="/#oferte"
                 className="hidden md:inline-flex rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm hover:bg-white/10 transition"
-              >
-                Înapoi la oferte
-              </Link>
+              >{editorial?.copy?.copy6913e2639ae4 || pageCopy["cere-oferta"].copy6913e2639ae4}</Link>
 
             </div>
 
@@ -157,15 +154,11 @@ export default async function CereOfertaPage() {
 
             <div className="text-xs text-gray-400">
 
-              <span className="text-white/90 font-medium">
-                ANDYmedia
-              </span>
+              <span className="text-white/90 font-medium">{editorial?.copy?.copy5258bebbe3d4 || pageCopy["cere-oferta"].copy5258bebbe3d4}</span>
 
               <span className="mx-2 text-white/20">•</span>
 
-              <span>
-                Event production • Technical rentals
-              </span>
+              <span>{editorial?.copy?.copyb3404bebe204 || pageCopy["cere-oferta"].copyb3404bebe204}</span>
 
             </div>
           </div>
@@ -174,4 +167,11 @@ export default async function CereOfertaPage() {
       </div>
     </main>
   );
+}
+
+export async function generateMetadata():Promise<Metadata>{
+  const page=await getEditorPage("cere-oferta");
+  if(!page?.seoTitle&&!page?.seoDescription)return originalMetadata;
+  const overrides={...(page.seoTitle?{title:page.seoTitle}:{}),...(page.seoDescription?{description:page.seoDescription}:{})};
+  return {...originalMetadata,...overrides,openGraph:{...originalMetadata.openGraph,...overrides},twitter:{...originalMetadata.twitter,...overrides}};
 }

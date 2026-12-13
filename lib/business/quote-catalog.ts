@@ -23,34 +23,38 @@ async function localHistoricPrices() {
 }
 
 export async function quoteCatalog(db: Db) {
-  const [inventory, services, rates,historic] = await Promise.all([
+  const [inventory, services, rates,historic,archive] = await Promise.all([
     db.from("business_inventory").select("*").order("inventory_number"),
     db.from("business_services").select("*").order("name"),
     db.from("business_rates").select("*").eq("status", "active"),
     localHistoricPrices(),
+    db.from("business_rates").select("*").eq("historical_2026", true),
   ]);
-  if (inventory.error || services.error || rates.error) throw new Error("Catalogul comercial nu a putut fi încărcat.");
+  if (archive.error || inventory.error || services.error || rates.error) throw new Error("Catalogul comercial nu a putut fi încărcat.");
+  const prior = new Map((archive.data ?? []).filter(row=>!row.unit_review).map(row=>[row.inventory_id ?? row.service_id,row]));
   const inventoryRates = new Map((rates.data ?? []).map((rate) => [rate.inventory_id, rate]));
   const serviceRates = new Map((rates.data ?? []).map((rate) => [rate.service_id, rate]));
   const stockUnits = { piece: "bucată", "square-metre": "m²", "linear-metre": "m" };
   return [
-    ...(inventory.data ?? []).filter((item) => !item.archived && item.asset_rentable!==false).map((item): QuoteChoice => {
+    ...(inventory.data ?? []).filter((item) => !item.archived && item.asset_rentable!==false && item.show_in_quotes!==false).map((item): QuoteChoice => {
       const rate = inventoryRates.get(item.id);
       const source=!rate&&item.sanity_id&&!item.sanity_id.startsWith("rapid-")?historic.get(item.inventory_number):undefined;
-      const historical=source?.sourceUnit===item.stock_unit?source?.amount:undefined;
+      const old = !rate ? prior.get(item.id) : undefined;
+      const historical=old?.amount_bani ?? (source?.sourceUnit===item.stock_unit?source?.amount:undefined);
       return {
         id: item.id, kind: "inventory", label: item.title, group: item.category || "Echipamente", historical:historical!==undefined,
         stock: Number(item.stock_quantity), stockUnit: stockUnits[item.stock_unit],
-        rateId: rate?.id ?? null, amount: rate?.amount_bani ?? historical ?? null, unit: rate?.billing_unit ?? stockUnits[item.stock_unit],
-        conversion: Math.round(Number(rate?.units_per_billing ?? 1) * 1000), durationMinutes: rate?.duration_minutes ?? null,
+        rateId: rate?.id ?? null, amount: rate?.amount_bani ?? historical ?? null, unit: rate?.billing_unit ?? old?.billing_unit ?? stockUnits[item.stock_unit],
+        conversion: Math.round(Number(rate?.units_per_billing ?? 1) * 1000), durationMinutes: rate?.duration_minutes ?? old?.duration_minutes ?? null,
         conditions: rate?.conditions ?? "",
       };
     }),
     ...(services.data ?? []).filter((service) => !service.archived).map((service): QuoteChoice => {
       const rate = serviceRates.get(service.id);
+      const old = !rate ? prior.get(service.id) : undefined;
       return {
         id: service.id, kind: "service", label: service.name, group: "Servicii auxiliare",
-        stock: null, stockUnit: "", rateId: rate?.id ?? null, amount: rate?.amount_bani ?? null,
+        stock: null, stockUnit: "", rateId: rate?.id ?? null, historical: !!old, amount: rate?.amount_bani ?? old?.amount_bani ?? null,
         unit: rate?.billing_unit ?? "prestație", conversion: Math.round(Number(rate?.units_per_billing ?? 1) * 1000),
         durationMinutes: rate?.duration_minutes ?? null, conditions: rate?.conditions ?? "",
       };

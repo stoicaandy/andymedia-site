@@ -17,7 +17,7 @@ const groups = [
   ["Control lumini", [46,47]], ["Efecte scenice", [48,50]], ["Podium și practicabile", [51]],
 ] as const;
 export const editorialTextPages = {
-  acasa: { title: "Sonorizare, lumini și ecrane LED pentru evenimentul tău.", description: "" },
+  acasa: { title: "Sonorizare, lumini și ecrane LED pentru evenimentul tău.", description: "Oricât de complexe și grandioase îndrăznești tu să visezi." },
   booking: { title: "Aplică pentru listare", description: "Trimite datele de bază + linkuri oficiale. Revenim rapid cu pașii pentru publicare." },
   "despre-noi": { title: "Producție tehnică pentru evenimente, construită pe control, claritate și execuție impecabilă.", description: "" },
   "cere-oferta": { title: "Cere ofertă", description: "Spune-ne detaliile evenimentului tău. Revenim rapid cu disponibilitate și o soluție tehnică adaptată proiectului." },
@@ -26,13 +26,10 @@ export const editorialTextPages = {
 const slugify = (text: string) => text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase()
   .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
-export async function makeEditorialSeed(): Promise<EditorialDocument[]> {
+export async function historicalEquipment() {
   const files = new Set(await readdir(resolve("public/gear")));
-  const categories = groups.map(([title], index) => ({ _id: `categorie-${index + 1}`, _type: "equipmentCategory", title }));
-  const docs: EditorialDocument[] = [
-    ...legacyEntries.map(({ slug, ...entry }) => ({ ...entry, slug: { _type: "slug", current: slug } })),
-    ...legacyPortfolio.map(({ slug, ...entry }) => ({ ...entry, _type: "portfolio", slug: { _type: "slug", current: slug } })),
-    ...legacyServices.map(({ id, anchor, ...entry }) => ({ ...entry, _id: id, _type: "service", slug: { _type: "slug", current: anchor } })),
+  const categories = groups.map(([title], index) => ({ _id: `equipment-category-${index + 1}`, _type: "equipmentCategory", title }));
+  return [
     ...categories,
     ...GEAR_TABLE.map((row) => {
       const index = groups.findIndex(([, numbers]) => (numbers as readonly number[]).includes(row.nr));
@@ -40,13 +37,22 @@ export async function makeEditorialSeed(): Promise<EditorialDocument[]> {
       if (index < 0 || !physical) throw new Error(`Invalid inventory row ${row.nr}`);
       const photo = GEAR_IMAGE_EXTS.map((ext) => `${row.nr}.${ext}`).find((name) => files.has(name));
       return {
-        _id: `fixture-legacy-${row.nr}`, _type: "equipment", inventoryNumber: row.nr, title: row.name,
+        _id: `equipment-legacy-${row.nr}`, _type: "equipment", inventoryNumber: row.nr, title: row.name,
         slug: { _type: "slug", current: `${row.nr}-${slugify(row.name)}` }, description: row.description, notes: row.notes,
         category: { _type: "reference", _ref: categories[index]._id }, order: row.nr,
         stockQuantity: Number(physical[1]), stockUnit: physical[2] === "mp" ? "square-metre" : "piece", showStock: true,
         legacyImageUrl: photo ? `/gear/${photo}` : undefined,
       };
     }),
+  ];
+}
+
+export async function makeEditorialSeed(): Promise<EditorialDocument[]> {
+  const docs: EditorialDocument[] = [
+    ...legacyEntries.map(({ slug, ...entry }) => ({ ...entry, slug: { _type: "slug", current: slug } })),
+    ...legacyPortfolio.map(({ slug, ...entry }) => ({ ...entry, _type: "portfolio", slug: { _type: "slug", current: slug } })),
+    ...legacyServices.map(({ id, anchor, ...entry }) => ({ ...entry, _id: id, _type: "service", slug: { _type: "slug", current: anchor } })),
+    ...await historicalEquipment(),
     ...PARTNERS.map(({ id, name, ...entry }) => ({
       ...entry, title: name, _id: `partner-${id}`, _type: "partner", slug: { _type: "slug", current: id },
     })),

@@ -19,7 +19,7 @@ const states={ready:"Disponibil",fault:"Defect",maintenance:"În mentenanță",r
 const eventNames:Record<string,string>={loaded:"Încărcat",returned:"Returnat",missing:"Componentă lipsă",fault:"Componentă defectă",
   "moved-in":"Componentă adăugată","moved-out":"Componentă mutată"};
 const time=new Intl.DateTimeFormat("ro-RO",{dateStyle:"short",timeStyle:"short",timeZone:"Europe/Bucharest"});
-const messages:Record<string,string>={publicat:"Modelul a fost publicat în mediul de test.",publicare:"Achiziția este salvată. Publicarea are un conflict.",
+const messages:Record<string,string>={publicat:"Modelul a fost publicat în catalog.",publicare:"Achiziția este salvată. Publicarea are un conflict.",
   relua:"Documentul public a fost salvat. Reia publicarea pentru a finaliza legătura cu inventarul."};
 
 export default async function LogisticsPage({searchParams}:{searchParams:Promise<{batch?:string;container?:string;stare?:string;project?:string;model?:string}>}) {
@@ -50,7 +50,7 @@ export default async function LogisticsPage({searchParams}:{searchParams:Promise
   const edits=editorialWritable();
   const projectSelect=(includeClosed=false)=><Label title="Proiect"><select className={field} name="project" required defaultValue={args.project??""}>
     <option value="">Alege proiectul</option>{projects.filter(project=>includeClosed || ["planned","confirmed"].includes(project.status)).map(project=>
-      <option key={project.id} value={project.id}>{project.title}</option>)}
+      <option key={project.id} value={project.id}>{project.title} · {project.starts&&project.ends?time.format(new Date(project.starts))+" – "+time.format(new Date(project.ends)):"Interval neconfigurat"}</option>)}
   </select></Label>;
   const movementFields=(id:string)=> <>
     <input type="hidden" name="id" value={id} />
@@ -73,7 +73,10 @@ export default async function LogisticsPage({searchParams}:{searchParams:Promise
     {args.stare && messages[args.stare] && <p role="status" className="text-brand">{messages[args.stare]}</p>}
     {!boxId && <section id="adauga" className={panel}>
       <h2 className="text-xl font-semibold">Adaugă echipament</h2>
-      <QuickEquipment id={randomUUID()} categories={categories.filter(category=>!category.archived).map(({_id,title})=>({_id,title:String(title)}))} />
+      <div className="mt-3 flex flex-wrap gap-3"><Link className={secondary} href="/gestiune/editorial/categorii?id=nou">Adaugă categorie</Link>
+        <Link className={secondary} href="/gestiune/editorial/echipamente?id=nou">Fișă publică și tarif privat</Link>
+      </div>
+      <QuickEquipment id={randomUUID()} categories={categories.filter(category=>!category.archived&&!category._id.startsWith("drafts.")).map(({_id,title})=>({_id,title:String(title)}))} />
     </section>}
     {!boxId&&<details className={panel} id="stoc" open={Boolean(args.model)}>
       <summary className="cursor-pointer font-semibold">Adaugă la stocul unui model existent</summary>
@@ -102,11 +105,11 @@ export default async function LogisticsPage({searchParams}:{searchParams:Promise
       {batch.data.details?.mode==="new" && batch.data.model.asset_public!==false && edits && <form action={publishBatch} className="mt-4 flex flex-wrap items-center gap-3">
         <input type="hidden" name="id" value={batchId} />
         {!batch.data.details.categoryId && <Label title="Categorie pentru catalog"><select className={field} name="categoryId" required defaultValue="">
-          <option value="">Alege categoria</option>{categories.filter(category=>!category.archived).map(category=><option key={category._id} value={category._id}>{String(category.title)}</option>)}
+          <option value="">Alege categoria</option>{categories.filter(category=>!category.archived&&!category._id.startsWith("drafts.")).map(category=><option key={category._id} value={category._id}>{String(category.title)}</option>)}
         </select></Label>}
         {args.stare==="categorie"&&<p role="alert" className="text-brand">Alege o categorie activă pentru publicarea în catalog.</p>}
         <Check title="Afișează cantitatea deținută în catalog" name="showStock" checked={batch.data.details.showStock} />
-        <button className={primary}>Publică modelul în catalogul de test</button>
+        <button className={primary}>Publică modelul pe website</button>
       </form>}
     </section>}
     {current && <section className={panel}>
@@ -213,10 +216,10 @@ export default async function LogisticsPage({searchParams}:{searchParams:Promise
           <TextField name="rate" title="Tarif de închiriere (RON, se activează dacă este introdus)" />
           <Label title="Unitate tarifară"><select name="billing" className={field}>{billingUnits.map(unit=><option key={unit}>{unit}</option>)}</select></Label>
           <TextField name="conversion" title="Bucăți per unitate tarifară" value={1} />
-          <Check name="showStock" title="Propune afișarea stocului la publicare" checked />
+          <Check name="showStock" title="Propune afișarea stocului la publicare" />
         </div>
         <Notes name="description" title="Descriere model nou" max={6000} />
-        {edits && <><MediaField /><Label title="Fotografii suplimentare pentru modelul nou"><input name="photos" type="file"
+        {edits && <><p>Încarcă în Sanity doar imagini pentru catalogul public. Păstrează fotografiile private în fișa logistică.</p><MediaField /><Label title="Fotografii suplimentare pentru modelul nou"><input name="photos" type="file"
           className={field} multiple accept="image/jpeg,image/png,image/webp" /></Label></>}
         <Notes name="series" title="Serii opționale · o serie pe rând, în ordinea unităților" max={35000} />
         <PackingEditor types={types} boxes={boxes.filter(box=>box.technical==="ready")} />

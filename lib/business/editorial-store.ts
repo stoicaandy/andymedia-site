@@ -10,11 +10,16 @@ export function localEditorialPath() {
     process.env.EQUIPMENT_CATALOG_FILE ? resolve(process.env.EQUIPMENT_CATALOG_FILE) : null;
 }
 
+export function productionEditor() {
+  return process.env.VERCEL_ENV === "production" && projectId === "h1hfty3l" &&
+    dataset === "production" && !process.env.ANDYMEDIA_STAGE && !!process.env.ANDYMEDIA_SANITY_EDITOR_TOKEN;
+}
+
 export function stagedEditorialClient() {
   const token = process.env.ANDYMEDIA_SANITY_EDITOR_TOKEN;
   const isolated=process.env.ANDYMEDIA_STAGE==="isolated" && projectId!=="h1hfty3l" &&
     process.env.EQUIPMENT_SYNC_DATASET==="andymedia-pro-dev";
-  return (isolated||process.env.NODE_ENV === "development") && projectId && dataset === "andymedia-pro-dev" && token
+  return projectId && token && (productionEditor() || ((isolated||process.env.NODE_ENV === "development") && dataset === "andymedia-pro-dev"))
     ? createClient({ projectId, dataset, apiVersion, perspective: "raw", useCdn: false, token })
     : null;
 }
@@ -31,7 +36,10 @@ export async function readLocalEditorial() {
 
 export async function listEditable(type: string) {
   if (localEditorialPath()) return (await readLocalEditorial()).filter((doc) => doc._type === type);
-  return stagedEditorialClient()?.fetch<EditorialDocument[]>('*[_type==$type && !(_id in path("versions.**"))]', { type }, { cache: "no-store" }) ?? [];
+  const remote = await stagedEditorialClient()?.fetch<EditorialDocument[]>('*[_type==$type && !(_id in path("versions.**"))]', { type }, { cache: "no-store" }) ?? [];
+  if (!productionEditor() || !["partner","sitePage"].includes(type)) return remote;
+  const { legacyDocuments } = await import("./website-defaults");
+  return [...remote,...legacyDocuments(type).filter(doc=>!remote.some(r=>r._id===doc._id))];
 }
 
 let localWrites: Promise<unknown> = Promise.resolve();
@@ -64,10 +72,15 @@ export async function changeEditorial(
   const original = records.find((doc) => doc._id === id);
   const current = draft ?? original;
   if ((current?._rev ?? "") !== revision) throw new Error("conflict");
+  if (!current && !/^[0-9a-f-]{36}$/.test(id) && type!=="sitePage" && !/^rapid-[0-9a-f-]{36}$/.test(id)) throw new Error("invalid");
   const changes = merge(current, records);
   const clean = Object.fromEntries(Object.entries({ ...current, ...changes }).filter(([key]) => !key.startsWith("_")));
   const target = publish ? id : `drafts.${id}`;
-  const base = publish ? original : draft;
+  const persisted = original?._rev==="legacy" ? undefined : original;
+  if (publish && draft && draft.proSourceRevision !== (persisted?._rev??"")) throw new Error("conflict");
+  if (!publish) clean.proSourceRevision = draft?.proSourceRevision ?? persisted?._rev ?? "";
+  else delete clean.proSourceRevision;
+  const base = publish ? persisted : draft;
   const transaction = client.transaction();
   if (draft && publish && draft._rev) transaction.patch(draft._id, (patch) => patch.ifRevisionId(draft._rev!).set({ title: draft.title }));
   if (base?._rev) transaction.patch(target, (patch) => patch.ifRevisionId(base._rev!).set(clean));

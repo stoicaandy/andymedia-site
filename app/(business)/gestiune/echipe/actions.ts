@@ -2,10 +2,22 @@
 
 import { randomBytes } from "node:crypto";
 import { redirect } from "next/navigation";
-import { businessClient } from "@/lib/business/server";
+import { requireBusinessAdmin, businessClient } from "@/lib/business/server";
 import { parseDuration } from "@/lib/business/duration";
 import { parseDecimal } from "@/lib/business/money";
 import { unitUuid } from "@/lib/business/units";
+
+export async function saveCustody(form: FormData) {
+  const db = await requireBusinessAdmin(true);
+  const [operation,id] = String(form.get("resource")).split(":");
+  const person = String(form.get("person") ?? "");
+  const valid = unitUuid.test(id ?? "") && (operation === "return" ||
+    (["vehicle","unit"].includes(operation) && unitUuid.test(person)));
+  const saved = valid && !(await db.rpc("business_custody", {
+    p_operation: operation, p_data: { id, person },
+  })).error;
+  redirect("/gestiune/echipe?custodie=1&stare=" + (saved ? "salvat" : "invalid") + "#custodie");
+}
 
 export async function saveStaff(form:FormData) {
   const db=await businessClient(true);

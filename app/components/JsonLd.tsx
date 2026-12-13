@@ -1,3 +1,4 @@
+import {publicContacts} from "@/sanity/local-editorial";
 
 import { SITE } from "@/app/data/site";
 import { getServiceCatalogIndex } from "@/sanity/service-content";
@@ -40,6 +41,7 @@ const serviceArea = [
 export default async function JsonLd({
   id = "localbusiness-jsonld",
 }: JsonLdProps) {
+  const contact=await publicContacts();
   const services = (await getServiceCatalogIndex()).filter(({ anchor }) => slugPattern.test(anchor));
   const data = {
     "@context": "https://schema.org",
@@ -58,7 +60,7 @@ export default async function JsonLd({
 
         description,
 
-        telephone: SITE.phoneE164,
+        telephone: contact.phoneE164,
 
         priceRange: SITE.priceRange,
 
@@ -67,16 +69,16 @@ export default async function JsonLd({
         image: `${companyUrl}/og/schela-lumini-iasi.jpg`,
 
         sameAs: [
-          SITE.facebook,
-          SITE.instagram,
-          SITE.tiktok,
-          SITE.youtube,
+          contact.facebook,
+          contact.instagram,
+          contact.tiktok,
+          contact.youtube,
         ].filter(Boolean),
 
         contactPoint: {
           "@type": "ContactPoint",
 
-          telephone: SITE.phoneE164,
+          telephone: contact.phoneE164,
 
           contactType: "customer service",
 

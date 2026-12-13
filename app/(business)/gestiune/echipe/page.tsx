@@ -4,7 +4,7 @@ import { requireBusinessAdmin } from "@/lib/business/server";
 import { crewStatus, staffCalendarDate } from "@/lib/business/staff";
 import { formatMoney } from "@/lib/business/money";
 import { Check, DurationFields, field, fields, Label, Notes, Notice, panel, primary, secondary, TextField } from "../ui";
-import { saveStaff } from "./actions";
+import { saveCustody, saveStaff } from "./actions";
 import Subscriptions from "./Subscriptions";
 
 export const dynamic="force-dynamic";
@@ -15,15 +15,36 @@ const fleetFields={vin:"VIN",owner:"Proprietar",year:"An",purchaseDate:"Data ach
 const dates=["purchaseDate","rca","casco","itp","rovinieta","service"];
 const money=(value:number|null|undefined)=>value==null?"—":formatMoney(value);
 
-export default async function TeamPage({searchParams}:{searchParams:Promise<{project?:string;stare?:string}>}) {
+export default async function TeamPage({searchParams}:{searchParams:Promise<{project?:string;stare?:string;custodie?:string}>}) {
   const db=await requireBusinessAdmin();
   const args=await searchParams;
-  const [roster,production]=await Promise.all([
+  const [roster,production,custody,stock]=await Promise.all([
     db.rpc("business_staff",{p_operation:"list",p_data:{}}),
     db.rpc("business_production",{p_operation:"list",p_data:{}}),
+    db.rpc("business_custody",{p_operation:"list",p_data:{}}),
+    db.rpc("business_units",{p_operation:"list",p_data:{}}),
   ]);
   if (roster.error||production.error) throw Error("Gestiunea echipei nu este disponibilă.");
   const {people=[],vehicles=[],assignments=[],vehiclesBooked=[],cash=[],absences=[],feeds=[],today}=roster.data??{};
+  const records = custody.data ?? [];
+  const active = records.filter(row => !row.returned_at);
+  const held = new Set(active.map(row => row.unit ?? row.vehicle));
+  const assets = [
+    ...vehicles.map(v => ({id:v.id, kind:"vehicle", title:[v.plate,v.title].filter(Boolean).join(" · "), ready:v.technical==="ready"})),
+    ...(stock.data?.units ?? []).map(u => ({id:u.id, kind:"unit", title:u.unit_number+" · "+u.title, ready:u.technical==="ready"})),
+  ];
+  const names = new Map(assets.map(asset => [asset.id,asset.title]));
+  const crew = new Map(people.map(person => [person.id,person.name]));
+  const timestamp = new Intl.DateTimeFormat("ro-RO",{dateStyle:"short",timeStyle:"short",timeZone:"Europe/Bucharest"});
+  const custodyRow = (row: typeof records[number]) => <li key={row.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 py-3">
+    <div><strong>{names.get(row.unit ?? row.vehicle!) ?? row.unit ?? row.vehicle}</strong> · {crew.get(row.person) ?? row.person}
+      <p className="text-sm text-zinc-400">Predat {timestamp.format(new Date(row.issued_at))}
+        {row.returned_at && " · Returnat "+timestamp.format(new Date(row.returned_at))}</p>
+    </div>
+    {!row.returned_at && <form action={saveCustody}>
+      <button className={secondary} name="resource" value={"return:"+row.id}>Înregistrează returnarea</button>
+    </form>}
+  </li>;
   const dayMs = 86_400_000;
   const referenceDate = Date.parse(today ?? "");
   const vehicleAlerts = vehicles.filter(vehicle=>vehicle.technical!=="inactive").flatMap(vehicle=>
@@ -53,7 +74,28 @@ export default async function TeamPage({searchParams}:{searchParams:Promise<{pro
         </li>)}
       </ul>
     </section>}
-    <Notice state={args.stare} />
+    <div id="custodie" className="scroll-mt-24"><Notice state={args.stare} /></div>
+    <details className={panel} open={args.custodie==="1"}>
+      <summary className="cursor-pointer text-xl font-semibold">Bunuri în custodie · {custody.error ? "—" : active.length}</summary>
+      {custody.error || stock.error ? <p>Registrul de predări este indisponibil.</p> : <>
+        <p className="my-3 text-sm text-zinc-300">Predarea indică persoana responsabilă. Rezervările pentru evenimente se gestionează separat.</p>
+        <form action={saveCustody} className={fields}>
+          <Label title="Bun disponibil pentru predare"><select required className={field} name="resource" defaultValue="">
+            <option value="">Alege unitatea sau vehiculul</option>
+            {assets.filter(a=>a.ready&&!held.has(a.id)).map(a=><option key={a.id} value={a.kind+":"+a.id}>{a.title}</option>)}
+          </select></Label>
+          <Label title="Persoană responsabilă"><select required className={field} name="person" defaultValue="">
+            <option value="">Alege persoana</option>
+            {people.filter(p=>p.access!=="suspended").map(p=><option key={p.id} value={p.id}>{p.name}</option>)}
+          </select></Label>
+          <button className={primary}>Înregistrează predarea</button>
+        </form>
+        <ul>{active.map(custodyRow)}</ul>
+        <details className="mt-4"><summary className="cursor-pointer">Istoric returnări · {records.length-active.length}</summary>
+          <ul>{records.filter(row=>row.returned_at).map(custodyRow)}</ul>
+        </details>
+      </>}
+    </details>
     {args.stare==="duplicat"&&<p role="alert">Referința este deja înregistrată în proiect. Verifică documentul și poziția.</p>}
     {args.stare==="configurare"&&<p role="alert">Serviciul de invitații Supabase Auth nu este configurat pentru acest mediu.</p>}
     {args.stare==="trimis"&&<p role="status">Mesaj solicitat. Persoana introduce codul pe pagina de autentificare.</p>}

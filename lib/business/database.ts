@@ -13,6 +13,7 @@ export type Inventory = Entity & {
   stock_quantity: number; stock_unit: "piece" | "square-metre" | "linear-metre"; archived: boolean;
   source_updated_at: string | null;
   catalog_quantity?: number | null;
+  show_in_quotes?:boolean;show_in_rates?:boolean;
   asset_kind?:string; asset_owner_type?:string|null;asset_owner?:string;asset_register?:boolean;asset_qr?:boolean;
   asset_reservable?:boolean;asset_rentable?:boolean;asset_public?:boolean;asset_internal?:boolean;
 };
@@ -20,6 +21,7 @@ export type AuxiliaryService = Entity & { name: string; notes: string; archived:
 export const billingUnits = ["bucată", "pereche", "set", "case", "sistem", "m²", "m", "prestație", "zi", "oră", "eveniment", "km", "fix"] as const;
 export type BillingUnit = typeof billingUnits[number];
 export type Rate = {
+  historical_2026?: boolean; unit_review?: string | null;
   id: string; inventory_id: string | null; service_id: string | null; amount_bani: number; currency: "RON";
   billing_unit: BillingUnit; units_per_billing: number; duration_minutes: number | null; conditions: string;
   status: "draft" | "active" | "retired"; valid_from: string | null; valid_to: string | null;
@@ -69,6 +71,7 @@ export type BusinessDatabase = {
       business_units: { Args: { p_operation: string; p_data: Record<string, unknown> }; Returns: UnitResult | null };
       business_logistics: { Args: { p_operation:string; p_data:Record<string,unknown> }; Returns: LogisticsResult | null };
       business_technical_lots: { Args: {p_operation:string;p_data:Record<string,unknown>};Returns:TechnicalResult|null };
+      business_custody: { Args: {p_operation:string;p_data:Record<string,unknown>};Returns:{id:string;unit:string|null;vehicle:string|null;person:string;issued_at:string;returned_at:string|null}[] };
       business_staff: { Args: {p_operation:string;p_data:Record<string,unknown>};Returns:StaffResult|null };
       business_calendar_feed: { Args: {p_token:string};Returns:CalendarFeedEvent[]|null };
       business_asset_flags: { Args:{p_id:string;p_data:Record<string,unknown>};Returns:undefined };

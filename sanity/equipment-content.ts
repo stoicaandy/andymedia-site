@@ -101,6 +101,7 @@ export function isEquipmentPreview() {
   return process.env.NODE_ENV === "development" && Boolean(process.env.EQUIPMENT_CATALOG_FILE);
 }
 
+const mixedCatalog=process.env.VERCEL_ENV==="production" && projectId==="h1hfty3l" && dataset==="production" && process.env.EQUIPMENT_CATALOG_SOURCE!=="sanity";
 const getEquipmentDocuments = cache(async (): Promise<EquipmentDocument[] | null> => {
   if (isEquipmentPreview()) {
     await connection();
@@ -112,14 +113,18 @@ const getEquipmentDocuments = cache(async (): Promise<EquipmentDocument[] | null
       !document._id.startsWith("drafts.") && !document._id.startsWith("versions."));
     return (await evaluate(parse(query), { dataset: published })).get();
   }
-  if (process.env.EQUIPMENT_CATALOG_SOURCE !== "sanity") return null;
+  if (!mixedCatalog && process.env.EQUIPMENT_CATALOG_SOURCE !== "sanity") return null;
   if (!client) throw new Error("Catalogul Sanity necesită configurarea proiectului editorial.");
-  return client.fetch<EquipmentDocument[]>(query, {}, { next: { tags: [editorialTag], revalidate: 60 } });
+  const records = await client.fetch<EquipmentDocument[]>(query, {}, { next: { tags: [editorialTag], revalidate: 60 } });
+  if(!mixedCatalog) return records;
+  const ids = await client.fetch<string[]>('*[_type=="equipment"]._id', {}, { next: { tags: [editorialTag], revalidate: 60 } });
+  if (!GEAR_TABLE.every(row=>ids.includes("equipment-legacy-"+row.nr))) return null;
+  return records;
 });
 
 export const getEquipmentCatalog = cache(async () => {
   const documents = await getEquipmentDocuments();
-  if (documents) return { managed: true, rows: documents.map(projectRow) };
+  if (documents) return { managed: !mixedCatalog || documents.some(doc=>doc.inventoryNumber>51), rows: documents.map(projectRow) };
 
   const files = new Set(await readdir(resolve("public", `.${GEAR_IMAGE_DIR}`)));
   return {

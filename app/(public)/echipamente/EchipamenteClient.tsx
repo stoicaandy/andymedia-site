@@ -3,7 +3,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { SITE } from "@/app/data/site";
+import { SITE as defaults } from "@/app/data/site";
 import PhotoLightbox from "@/app/components/PhotoLightbox";
 import ServiceLinks from "@/app/components/ServiceLinks";
 import type { EquipmentRow } from "@/sanity/equipment-content";
@@ -12,10 +12,11 @@ function searchText(value: string) {
   return value.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 }
 
-export default function EchipamenteClient({ rows, managed }: { rows: EquipmentRow[]; managed: boolean }) {
+export default function EchipamenteClient({ rows, managed, contacts }: { contacts:Record<string,string>; rows: EquipmentRow[]; managed: boolean }) {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
   const [selected, setSelected] = useState<{ row: EquipmentRow; index: number } | null>(null);
+  const SITE={...defaults,...contacts};
   const email = SITE.email || "office@andymedia.ro";
   const categories = [...new Set(rows.flatMap((row) => row.category ? [row.category] : []))]
     .sort((a, b) => a.localeCompare(b, "ro"));

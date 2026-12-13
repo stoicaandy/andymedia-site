@@ -63,7 +63,7 @@ function Catalog({ choices, add }: { choices: QuoteChoice[]; add: (choice: Quote
         <div className="min-w-0"><p className="break-words font-medium">{item.label}</p>
           <p className="mt-1 text-xs leading-relaxed text-zinc-400">
             {[item.group, item.stock != null ? `Stoc total ${showQuantity.format(item.stock)} ${item.stockUnit}` : "",
-              item.amount == null ? "Tarif de completat" : `${formatMoney(item.amount)} / ${item.unit}${item.historical?" · tarif istoric de probă":""}`,
+              item.amount == null ? "Tarif de completat" : `${formatMoney(item.amount)} / ${item.unit}${item.historical?" · tarif istoric 2026":""}`,
               item.durationMinutes ? `${formatDuration(item.durationMinutes)} / interval` : ""].filter(Boolean).join(" · ")}
           </p>
         </div>

@@ -56,6 +56,19 @@ export async function POST(request: Request) {
     if (!/^(20|21)\d{2}$/.test(read("year")) || (from&&!validDate(from)) || (until&&!validDate(until)) || (from&&until&&from>until)) return fail("Verifică anul de referință și datele de valabilitate pe care ai ales să le completezi.");
     const { company, rows } = await loadRateList(access.db);
     const preview=read("operation").startsWith("preview");
+    if (form.has("historicPreview")) {
+      if (!preview) return fail("Debifează previzualizarea istorică înainte de emitere.");
+      const archive = await access.db.from("business_rates").select("*").eq("historical_2026",true);
+      if (archive.error) return fail("Istoricul nu este disponibil.",503);
+      const history = new Map(archive.data.filter(rate=>!rate.unit_review).map(rate=>[rate.inventory_id ?? rate.service_id,rate]));
+      for (const row of rows) {
+        const old = history.get(row.id);
+        if (row.amount !== null || !old) continue;
+        row.amount = old.amount_bani;
+        row.unit = old.billing_unit;
+        row.notes = ["Istoric 2026",row.notes].filter(Boolean).join(" · ");
+      }
+    }
     if (!company?.name || (!preview && (!company.tax_id || !company.registration_no || !company.billing_address ||
         !company.email || !company.phone || company.vat_registered == null))) {
       return fail("Pentru emitere, completează datele emitentului și regimul TVA în «Datele companiei».");

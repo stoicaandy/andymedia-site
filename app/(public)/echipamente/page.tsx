@@ -1,3 +1,4 @@
+import { publicContacts } from "@/sanity/local-editorial";
 
 import type { Metadata } from "next";
 import EchipamenteClient from "./EchipamenteClient";
@@ -99,7 +100,7 @@ export default async function Page() {
         }}
       />
 
-      <EchipamenteClient {...catalog} />
+      <EchipamenteClient contacts={await publicContacts()} {...catalog} />
     </>
   );
 }
