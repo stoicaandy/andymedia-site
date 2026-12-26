@@ -52,12 +52,11 @@ export function videoEmbed(input?: string) {
 }
 
 export function directVideo(input?: string) {
-  if (!input) return;
-  if (["/noutati/video-2017.mp4", "/portofoliu/portf1/video.mp4", "/portofoliu/portf3/video.mp4"].includes(input)) return input;
+  if (!input || /[\u0000-\u001f\\]/.test(input) || !/^(?:\/(?!\/)|https:\/\/[^/\s])/i.test(input)) return;
   try {
-    const url = new URL(input);
-    if (url.protocol === "https:" && !url.username && !url.password && /\.mp4$/i.test(url.pathname)) {
-      return url.href;
+    const url = new URL(input, "https://local.invalid");
+    if (url.protocol === "https:" && !url.pathname.startsWith("//") && !url.username && !url.password && /\.mp4$/i.test(url.pathname)) {
+      return input.startsWith("/") ? url.pathname + url.search + url.hash : url.href;
     }
   } catch {
     return;

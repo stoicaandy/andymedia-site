@@ -4,13 +4,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { editorialModules } from "@/lib/business/platform";
 import { SITE } from "@/app/data/site";
-import { productionEditor, editorialWritable, listEditable, localEditorialPath } from "@/lib/business/editorial-store";
+import { draftConflict, videoLibrary, productionEditor, editorialWritable, listEditable, localEditorialPath } from "@/lib/business/editorial-store";
 import { requireBusinessAdmin } from "@/lib/business/server";
 import type { EditorialDocument } from "@/lib/business/editorial-seed";
 import type { EquipmentIntake } from "@/lib/business/database";
 import { Check, field, fields, Label, Notes, panel, primary, secondary, TextField } from "../../ui";
 import { saveEditorial } from "./actions";
 import MediaField from "./MediaField";
+import VideoFields, { AssociatedLinks } from "./VideoFields";
+import { videoAddress, videoSlots, videoSource } from "@/sanity/video-source";
 import { imageUrl } from "@/sanity/images";
 import type { EditorialImage } from "@/sanity/content-types";
 
@@ -28,14 +30,21 @@ function Toggle({ doc, name, label }: { doc?: EditorialDocument; name: string; l
   return <><input type="hidden" name={`field-${name}`} value="1" /><Check name={name} title={label} checked={doc?.[name] === true} /></>;
 }
 
-function EditForm({ module, doc, id, categories, services, intake, initial }: {
+function EditForm({ module, doc, id, categories, services, intake, initial, assets, blocked }: {
+  assets: Awaited<ReturnType<typeof videoLibrary>>; blocked: boolean;
   module: Module; doc?: EditorialDocument; id: string; categories: EditorialDocument[]; services: EditorialDocument[];
   intake?: EquipmentIntake | null;
   initial?:{title:string;description:string;day:string;location:string};
 }) {
   const type = module.type;
-  const mediaVideo=Array.isArray(doc?.media)?doc.media.find(item=>item._key==="pro-video"):undefined;
-  const video=type==="portfolio"?mediaVideo:doc?.video as {embedUrl?:string;file?:unknown;mp4Url?:string}|undefined;
+  const clips = videoSlots(type, doc).map(({ label, video }) => {
+    const url = videoAddress(video);
+    return {
+      label, address: videoSource(url)?.address ?? url, existing: !!video,
+      title: video?.title, description: video?.description, customPoster: !!video?.poster,
+      poster: imageUrl(video?.poster ?? video?.autoPoster ?? doc?.mainImage as EditorialImage)?.replace(/^\/echipamente\/foto\//, "/gestiune/editorial/foto/"),
+    };
+  });
   const photo = (type === "equipment" && Array.isArray(doc?.gallery) ? doc.gallery[0] :
     type === "partner" || module.key === "despre-noi" ? doc?.photo : type === "service" ? doc?.image : doc?.mainImage) as EditorialImage | undefined;
   const source = imageUrl(photo)?.replace(/^\/echipamente\/foto\//,"/gestiune/editorial/foto/") ||
@@ -54,7 +63,7 @@ function EditForm({ module, doc, id, categories, services, intake, initial }: {
       {source && <div role="img" aria-label={title(doc)} className="my-3 aspect-video rounded-lg bg-cover" style={{backgroundImage:"url("+JSON.stringify(source)+")",backgroundPosition:((photo?.hotspot?.x??.5)*100)+"% "+((photo?.hotspot?.y??.5)*100)+"%"}}/>}
       <h2 className="text-xl">{title(doc)}</h2><p className="whitespace-pre-line">{str(doc,"description")}</p>
       <p className="whitespace-pre-line">{body?.children?.[0]?.text}</p>
-      {type==="partner"&&<p className="break-all">{str(doc,"category")} · {str(doc,"city")} · {(doc.links as Record<string,string>)?.contact} · {str(doc,"youtubeEmbed")}</p>}
+      {type==="partner"&&<p className="break-all">{str(doc,"category")} · {str(doc,"city")} · {(doc.links as Record<string,string>)?.contact}</p>}
     </details>}
     {module.key==="contact"?<>
       <input type="hidden" name="title" value="Contact"/>
@@ -157,7 +166,6 @@ function EditForm({ module, doc, id, categories, services, intake, initial }: {
       <TextField name="priority" title="Ordine" type="number" value={str(doc,"priority")} />
       <TextField name="since" title="Colaborare din" value={str(doc,"since")} />
       <TextField name="tags" title="Etichete separate prin virgulă" value={Array.isArray(doc?.tags) ? doc.tags.join(", ") : ""} />
-      <TextField name="youtubeEmbed" title="Clip YouTube (ID sau URL)" value={str(doc,"youtubeEmbed")} />
       {["website","facebook","instagram","youtube","spotify","tiktok","contact"].map((key) => <TextField key={key}
         name={`link-${key}`} title={key==="contact"?"Telefon, e-mail sau adresă de contact":key} value={(doc?.links as Record<string,string> | undefined)?.[key]} />)}
       <Toggle doc={doc} name="exclusive" label="Partener exclusiv" />
@@ -174,8 +182,8 @@ function EditForm({ module, doc, id, categories, services, intake, initial }: {
     </details>}
     {(["equipment","service","news","offer","portfolio"].includes(type) || module.key === "despre-noi") &&
       <MediaField source={source} alt={photo?.alt ?? title(doc)} hotspot={photo?.hotspot} />}
-    {["news","portfolio","offer","equipment"].includes(type)&&!video?.file&&!video?.mp4Url&&
-      <TextField name="videoUrl" title={type==="portfolio"?"Clip YouTube sau Vimeo suplimentar":"Clip YouTube sau Vimeo"} value={video?.embedUrl} max={1000}/>}
+    {clips.length > 0 && <VideoFields clips={clips} assets={assets} />}
+    {(type === "news" || type === "offer") && <AssociatedLinks initial={Array.isArray(doc?.links) ? doc.links : []} />}
     {type==="equipment"&&<p>Numerele 1–51 sunt rezervate catalogului istoric. Încarcă numai imagini publicabile. Pentru bunuri interne folosește Achiziții și logistică.</p>}
     <Label title="Stare la publicare"><select name="visibility" className={field} defaultValue={doc?.archived===true?str(doc,"proVisibility")||"archive":"visible"}>
       <option value="visible">Vizibil</option>
@@ -187,10 +195,11 @@ function EditForm({ module, doc, id, categories, services, intake, initial }: {
       <p>Mutarea în coș este reversibilă. Pentru restaurare alege Vizibil și publică. Pagina de bază revine la textele originale dacă retragi modificările.</p>
       <Check name="confirmTrash" title="Confirm mutarea în coș" />
     </details>
+    {blocked ? <p role="alert" className="text-brand">Ciorna aparține Studio sau pornește de la o revizie diferită. Verifică și rezolvă ciorna în <Link className="underline" href="/admin">Sanity Studio</Link> înainte de a salva în PRO.</p> :
     <div className="flex flex-wrap gap-2">
       <button type="submit" name="operation" value="draft" className={secondary}>Salvează ciorna</button>
       <button type="submit" name="operation" value="publish" className={primary}>{localEditorialPath() ? "Aplică în previzualizarea locală" : productionEditor() ? "Publică pe website" : "Publică în datasetul de test"}</button>
-    </div>
+    </div>}
   </form>;
 }
 
@@ -224,7 +233,11 @@ export default async function EditorialModulePage({ params, searchParams }: {
     .sort((a,b) => Number(a.inventoryNumber ?? 0) - Number(b.inventoryNumber ?? 0) || title(a).localeCompare(title(b),"ro"));
   const intake = editing && selected.type === "equipment" && current
     ? (await db.rpc("business_equipment_intake", { p_sanity_id: id, p_data: null })).data : null;
+  const blocked = draftConflict(current?._id.startsWith("drafts.") ? current : undefined, records.find(item => item._id === id));
+  const assets = editing && videoSlots(selected.type, current).length ? await videoLibrary() : [];
   const messages: Record<string,string> = {
+    video: "Verifică sursa și formatul MP4. Pentru eliminare bifează explicit opțiunea din fișă.",
+    links: "Verifică eticheta și adresa fiecărui link asociat.",
     publicat: productionEditor()?"Publicat pe website.":"Previzualizarea locală a fost actualizată.",
     "test-publicat": "Datasetul de test a fost actualizat.",
     ciorna: "Ciorna a fost salvată.",
@@ -265,7 +278,7 @@ export default async function EditorialModulePage({ params, searchParams }: {
           </ul>
           {!shown.length && <p className="text-sm text-zinc-400">Nu există documente pentru această selecție.</p>}
         </section>}
-        {editing && <EditForm key={id+(current?._rev??"")} module={selected} doc={current} id={id} categories={published(categories)} services={published(services)} intake={intake} initial={initial} />}
+        {editing && <EditForm key={id+(current?._rev??"")} module={selected} doc={current} assets={assets} blocked={blocked} id={id} categories={published(categories)} services={published(services)} intake={intake} initial={initial} />}
       </div>}
   </main>;
 }

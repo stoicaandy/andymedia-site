@@ -39,7 +39,7 @@ export async function readPublishedEquipmentPhoto(name: string) {
   const url = route+name;
   const published = (await readLocalEditorial()).some(doc => !doc.archived && !/^(drafts|versions)\./.test(doc._id) &&
     (doc.legacyImageUrl === url && !doc.hideLegacyImage ||
-      [doc.photo,doc.mainImage,doc.gallery,typeof doc.image === "object" && doc.image].some(value=>containsUrl(value,url))));
+      [doc.photo,doc.mainImage,doc.gallery,doc.video,doc.media,doc.body,typeof doc.image === "object" && doc.image].some(value=>containsUrl(value,url))));
   return published ? readFile(join(dirname(fixture), "equipment-images", name)).catch(() => null) : null;
 }
 

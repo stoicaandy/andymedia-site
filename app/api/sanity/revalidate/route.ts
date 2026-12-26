@@ -44,6 +44,11 @@ export async function POST(request: Request) {
     return Response.json({ ok: false }, { status: 400 });
   }
   const type = event?.type;
+  if (type === "partner") {
+    revalidateTag(editorialTag, { expire: 0 });
+    revalidatePath("/parteneri");
+    return Response.json({ ok: true });
+  }
   if (type !== "news" && type !== "offer" && type !== "portfolio" && type !== "service" &&
       type !== "equipment" && type !== "equipmentCategory") return Response.json({ ok: false }, { status: 400 });
 
@@ -51,11 +56,13 @@ export async function POST(request: Request) {
     typeof slug === "string" && slug.length <= 96 && slugPattern.test(slug) && slug !== "admin",
   );
   if (type === "equipment" || type === "equipmentCategory") {
-    if (process.env.EQUIPMENT_CATALOG_SOURCE !== "sanity") return Response.json({ ok: true });
+    // Studio can publish videos on legacy models while the catalog is still mixed.
+    const managed = process.env.EQUIPMENT_CATALOG_SOURCE === "sanity";
+    if (!managed && type === "equipmentCategory") return Response.json({ ok: true });
     const details = type === "equipment" ? [...new Set(slugs.map((slug) => `/echipamente/${slug}`))] : [];
     revalidateTag(editorialTag, { expire: 0 });
     for (const path of ["/echipamente", "/servicii", "/sitemap.xml", ...details]) revalidatePath(path);
-    if (process.env.VERCEL_ENV === "production") after(() => notifyIndexNow(["/echipamente", ...details]));
+    if (managed && process.env.VERCEL_ENV === "production") after(() => notifyIndexNow(["/echipamente", ...details]));
     return Response.json({ ok: true });
   }
   const listingPath = type === "service" ? "/servicii" : type === "portfolio" ? portfolioPath : `/${sections[type].path}`;

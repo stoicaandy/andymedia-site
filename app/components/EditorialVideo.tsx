@@ -14,7 +14,7 @@ export default function EditorialVideo({ title, poster, src, embed, ratio, compa
 }) {
   const [playing, setPlaying] = useState(false);
   const [nativeRatio, setNativeRatio] = useState<number>();
-  const embedUrl = embed ? new URL(embed) : undefined;
+  const embedUrl = !src && embed ? new URL(embed) : undefined;
   embedUrl?.searchParams.set("autoplay", "1");
   const aspect = nativeRatio ?? ratio;
 
@@ -35,6 +35,7 @@ export default function EditorialVideo({ title, poster, src, embed, ratio, compa
         className="absolute inset-0 h-full w-full object-contain"
         src={src}
         poster={poster}
+        aria-label={title}
         controls
         playsInline
         autoPlay

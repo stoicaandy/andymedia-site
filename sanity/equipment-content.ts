@@ -7,7 +7,7 @@ import { cache } from "react";
 import { GEAR_IMAGE_DIR, GEAR_IMAGE_EXTS } from "@/app/data/gear-images";
 import { GEAR_TABLE, type GearRow } from "@/app/data/gear-table";
 import type { EditorialImage, EditorialVideo } from "./content-types";
-import { editorialTag, slugPattern } from "./editorial";
+import { directVideo, editorialTag, slugPattern, videoEmbed } from "./editorial";
 import { apiVersion, dataset, projectId } from "./env";
 import { imageUrl } from "./images";
 import { publicDocument, serviceLinksProjection } from "./service-projection";
@@ -85,7 +85,8 @@ function projectRow(document: EquipmentDocument): EquipmentRow {
     const srcSet = [480, 900, 1440].map((width) => `${imageUrl(image, width)} ${width}w`).join(", ");
     return [{ key: image._key ?? String(index), src, srcSet, zoomSrc: imageUrl(image, 2000) ?? src, alt: image.alt || document.title }];
   });
-  const detail = document.specifications?.some(({ label, value }) => label?.trim() && value?.trim()) ||
+  const detail = directVideo(document.video?.fileUrl) || directVideo(document.video?.mp4Url) ||
+    videoEmbed(document.video?.embedUrl) || document.specifications?.some(({ label, value }) => label?.trim() && value?.trim()) ||
     document.body?.some((block) => block.children?.some((child) => "text" in child && typeof child.text === "string" && child.text.trim()));
   return {
     nr, name: document.title, description: document.description, notes: document.notes,

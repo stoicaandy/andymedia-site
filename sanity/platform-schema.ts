@@ -31,7 +31,9 @@ export const platformSchemas = [
       defineField({ name: "since", title: "Colaborare din", type: "string" }),
       defineField({ name: "priority", title: "Ordine", type: "number", validation: (rule) => rule.integer().min(0) }),
       defineField({ name: "tags", title: "Etichete", type: "array", of: [defineArrayMember({ type: "string" })] }),
-      defineField({ name: "youtubeEmbed", title: "ID sau adresă YouTube", type: "string" }),
+      defineField({ name: "video", title: "Video", type: "editorialVideo" }),
+      defineField({ name: "youtubeEmbed", title: "YouTube anterior", type: "string",
+        description: "Folosit doar dacă nu există video principal.", hidden: ({value}) => !value }),
       defineField({ name: "links", title: "Legături", type: "object", fields: [
         ...["website", "facebook", "instagram", "youtube", "spotify", "tiktok", "contact"].map((name) =>
           defineField({ name, type: "string" })),

@@ -5,6 +5,9 @@ import {
   insert, set, setIfMissing, unset, useClient, useFormValue,
   type ArrayOfObjectsInputProps, type ObjectInputProps, type SanityClient,
 } from "sanity";
+import VideoPreview from "./VideoPreview";
+import { videoAddress, videoSource, type StoredVideo } from "./video-source";
+import { imageUrl } from "./images";
 import { apiVersion } from "./env";
 import { captureVideoPoster, inspectMp4, videoUploadHint, videoUploadLimit, preparePhoto } from "./media-upload";
 
@@ -113,7 +116,21 @@ export function MediaVideoInput(props: ObjectInputProps) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const fileAsset = (props.value?.file as { asset?: { _ref?: string } } | undefined)?.asset?._ref;
-  const otherSource = props.value?.embedUrl || props.value?.mp4Url;
+  const video = props.value as StoredVideo | undefined;
+  const address = videoAddress(video);
+  const [replacement, setReplacement] = useState("");
+  const source = videoSource(replacement.trim());
+  function replaceSource() {
+    if (!source || busy || props.readOnly) return;
+    props.onChange([
+      setIfMissing({ _type: props.schemaType.name }),
+      unset(["file"]), unset(["verifiedAsset"]), unset(["autoPoster"]), unset(["ratio"]),
+      ...(source.src ? [unset(["embedUrl"]), set(source.src, ["mp4Url"])] :
+        [unset(["mp4Url"]), set(source.address, ["embedUrl"])]),
+    ]);
+    setReplacement("");
+    setStatus("Sursa a fost schimbată. Publică documentul pentru actualizarea website-ului.");
+  }
 
   async function add(file: File) {
     setBusy(true);
@@ -130,6 +147,8 @@ export function MediaVideoInput(props: ObjectInputProps) {
         try { posterRef = await upload(client, "image", poster, "poster-video.jpg", () => {}); } catch { /* Posterul rămâne opțional. */ }
       }
       props.onChange([
+        setIfMissing({ _type: props.schemaType.name }),
+        unset(["embedUrl"]), unset(["mp4Url"]),
         set({ _type: "file", asset: reference(id) }, ["file"]),
         set(id, ["verifiedAsset"]),
         ...(ratio ? [set(ratio, ["ratio"])] : [unset(["ratio"])]),
@@ -144,9 +163,16 @@ export function MediaVideoInput(props: ObjectInputProps) {
   }
 
   return <>
-    {!props.readOnly && <div style={{ marginBottom: 12 }}>
+    {address && <VideoPreview key={address} url={address} title={video?.title} poster={imageUrl(video?.poster ?? video?.autoPoster)} />}
+    {!props.readOnly && <div style={{ marginBlock: 12 }}>
+      <label style={{ display: "grid", gap: 8, marginBottom: 8 }}>Adresă nouă · MP4 local sau HTTPS, YouTube, Shorts, Vimeo
+        <input style={{ padding: 10, border: "1px solid currentColor", borderRadius: 4, minWidth: 0 }}
+          value={replacement} placeholder="/noutati/video.mp4" onChange={event => setReplacement(event.target.value)} />
+      </label>
+      <button style={button} type="button" disabled={busy || !source} onClick={replaceSource}>Schimbă sursa</button>
+      {replacement && !source && <p role="alert">Adresa video nu este validă.</p>}
       <p id={help}>{videoUploadHint}</p>
-      <button style={button} aria-describedby={help} type="button" disabled={busy || !!otherSource}
+      <button style={button} aria-describedby={help} type="button" disabled={busy}
         onClick={() => input.current?.click()}>{fileAsset ? "Înlocuiește fișierul MP4" : "Alege un fișier MP4"}</button>
       {typeof fileAsset === "string" && <button style={button} type="button" disabled={busy} onClick={() => {
         props.onChange([unset(["file"]), unset(["verifiedAsset"]), unset(["ratio"]), unset(["autoPoster"])]);

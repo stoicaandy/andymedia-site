@@ -51,8 +51,8 @@ const providerPreview = cache(unstable_cache(async (provider: Provider): Promise
 }, ["editorial-provider-preview"], { revalidate: 900 }));
 
 export const resolveVideoPreview = cache(async (video: EditorialVideo, fallback?: EditorialImage) => {
-  const provider = videoProvider(video.embedUrl);
   const src = directVideo(video.fileUrl) ?? directVideo(video.mp4Url);
+  const provider = src ? undefined : videoProvider(video.embedUrl);
   if (!src && !provider) return;
   const poster = imageUrl(video.poster) ?? imageUrl(video.autoPoster);
   const remote = provider && (!poster || provider.name === "vimeo") ? await providerPreview(provider) : undefined;

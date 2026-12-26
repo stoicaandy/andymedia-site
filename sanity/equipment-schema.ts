@@ -9,6 +9,7 @@ export const equipmentCategorySchema = defineType({
   type: "document",
   fields: [
     defineField({ name: "title", title: "Denumire", type: "string", validation: (rule) => rule.required() }),
+    defineField({ name: "archived", title: "Arhivat", type: "boolean" }),
   ],
 });
 

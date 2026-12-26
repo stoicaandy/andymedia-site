@@ -36,6 +36,7 @@ export type Partner = {
    * Noi extragem automat ID-ul.
    */
   youtubeEmbed?: string;
+  video?: import("@/sanity/content-types").EditorialVideo;
   /** 1..10 = sus (featured), 999 = jos */
   priority?: number;
 };

@@ -103,4 +103,17 @@ function documentSchema(type: EditorialType) {
   });
 }
 
-export const schema = { types: [image, defineMediaVideo("editorialVideo"), body, serviceSchema, equipmentSchema, equipmentCategorySchema, documentSchema("news"), documentSchema("offer"), ...portfolioSchemas, ...platformSchemas] };
+const documents = [serviceSchema, equipmentSchema, equipmentCategorySchema, documentSchema("news"),
+  documentSchema("offer"), ...portfolioSchemas, ...platformSchemas];
+
+export const schema = { types: [
+  image, defineMediaVideo("editorialVideo"), body,
+  ...documents.map(type => type.type !== "document" ? type : {
+    ...type,
+    fields: [
+      ...type.fields,
+      defineField({ name: "proVisibility", type: "string", hidden: true, readOnly: true }),
+      defineField({ name: "proSourceRevision", type: "string", hidden: true, readOnly: true }),
+    ],
+  }),
+] };

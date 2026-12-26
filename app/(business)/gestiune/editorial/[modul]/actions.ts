@@ -1,20 +1,21 @@
 "use server";
 
-import { videoProvider } from "@/sanity/editorial";
+import { mediaPatch } from "@/lib/business/editorial-media";
+import type { EditorialImage } from "@/sanity/content-types";
 import { copyFields } from "@/sanity/page-copy";
 import { editPhoto } from "@/sanity/photo-framing";
 import { redirect } from "next/navigation";
 import { revalidatePath, updateTag } from "next/cache";
 import { requireBusinessAdmin } from "@/lib/business/server";
 import { editorialModules } from "@/lib/business/platform";
-import { productionEditor, changeEditorial, listEditable, localEditorialPath } from "@/lib/business/editorial-store";
+import { prepareVideoFiles, productionEditor, changeEditorial, listEditable, localEditorialPath } from "@/lib/business/editorial-store";
 import { readInventorySnapshot, canSyncInventory } from "@/lib/business/inventory";
 import { parseDecimal } from "@/lib/business/money";
 import type { EquipmentIntake } from "@/lib/business/database";
 import { saveEditorialPhoto } from "@/lib/business/editorial-photos";
 
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const textFields = ["manufacturer", "model", "subcategory", "notes", "city", "location", "seoTitle", "seoDescription", "navLabel", "since", "youtubeEmbed", "eventDate", "publishedAt", "validFrom", "validUntil"] as const;
+const textFields = ["manufacturer", "model", "subcategory", "notes", "city", "location", "seoTitle", "seoDescription", "navLabel", "since", "eventDate", "publishedAt", "validFrom", "validUntil"] as const;
 const booleanFields = ["showStock", "hideLegacyImage", "exclusive", "collaborated", "showOnHome", "pinned", "featured"] as const;
 const partnerFields = ["website", "facebook", "instagram", "youtube", "spotify", "tiktok", "contact"];
 
@@ -69,6 +70,16 @@ export async function saveEditorial(form: FormData) {
     const profilePhoto = section.key === "despre-noi";
     const uploaded = (types.includes(section.type) || profilePhoto) && upload instanceof File && upload.size
       ? await saveEditorialPhoto(upload,read("slug") || section.key,alt,focalX,focalY) : null;
+    const files = await prepareVideoFiles(form);
+    const posters = new Map<number, EditorialImage>();
+    if (types.includes(section.type)) {
+      for (const [name, file] of form.entries()) {
+        const match = name.match(/^video(\d*)Poster$/);
+        if (!match || !(file instanceof File) || !file.size) continue;
+        const label = read("video" + match[1] + "Title") || read("title") || "ANDYmedia";
+        posters.set(Number(match[1]), await saveEditorialPhoto(file, read("slug") || section.key, label.slice(0,200), .5, .5));
+      }
+    }
     const categories = section.type === "equipment" ? await listEditable("equipmentCategory") : [];
     const services = section.type === "equipment" || section.type === "news" || section.type === "offer" || section.type === "portfolio"
       ? await listEditable("service") : [];
@@ -145,11 +156,16 @@ export async function saveEditorial(form: FormData) {
         if (chosen.some((value) => !selectable.has(value))) throw new Error("invalid");
         const visible = new Set(selectable);
         const previous = Array.isArray(current?.serviceRefs) ? current.serviceRefs.filter((item) => !visible.has(item._ref)) : [];
-        result.serviceRefs = [...previous, ...chosen.map((value) => ({ _key: value, _type: "reference", _ref: value, _weak: true }))];
+        const prior = Array.isArray(current?.serviceRefs) ? current.serviceRefs : [];
+        const selected = prior.filter(item => visible.has(item._ref));
+        if (selected.length !== chosen.length || selected.some(item => !chosen.includes(item._ref))) {
+          result.serviceRefs = [...previous, ...chosen.map(value => selected.find(item => item._ref === value) ??
+            { _key: value, _type: "reference", _ref: value, _weak: true })];
+        } else if (section.type === "equipment" && current?.serviceRefs === undefined) {
+          result.serviceRefs = chosen.map(value => ({ _key: value, _type: "reference", _ref: value, _weak: true }));
+        }
       }
       if (section.type === "partner") {
-        const clip=read("youtubeEmbed");
-        if(clip&&clip!==current?.youtubeEmbed&&!/^[\w-]{11}$/.test(clip)&&videoProvider(clip)?.name!=="youtube")throw Error("invalid");
         const category = read("partnerCategory");
         if (!["Trupe exclusive", "Trupe colaborări", "DJ", "Foto-Video", "Artiști", "Servicii", "Booking"].includes(category)) throw new Error("invalid");
         Object.assign(result, { category,
@@ -183,26 +199,7 @@ export async function saveEditorial(form: FormData) {
           else if (old && typeof old === "object") result[mediaKey] = editPhoto(old,alt,focalX,focalY);
         }
       }
-      if(form.has("videoUrl")&&["news","portfolio","offer","equipment"].includes(section.type)){
-        const url=read("videoUrl");
-        if(url.length>1000)throw Error("invalid");
-        if(section.type==="portfolio"){
-          const media=Array.isArray(current?.media)?[...current.media]:[];
-          const index=media.findIndex(m=>m._key==="pro-video");
-          if(url && media[index]?.embedUrl!==url){
-            if(!videoProvider(url))throw Error("invalid");
-            const clip={_key:"pro-video",_type:"portfolioVideo",embedUrl:url};
-            if(index<0)media.push(clip);else media[index]={...media[index],...clip};
-          }else if(!url&&index>=0)media.splice(index,1);
-          result.media=media;
-        }else{
-          const previous=current?.video as {embedUrl?:string;file?:unknown;mp4Url?:string}|undefined;
-          if(url!==(previous?.embedUrl??"")){
-            if(previous?.file||previous?.mp4Url||(url&&!videoProvider(url)))throw Error("invalid");
-            result.video={_type:"editorialVideo",...previous,embedUrl:url||null};
-          }
-        }
-      }
+      Object.assign(result, mediaPatch(section.type, current, form, { files, posters }));
       if (section.type === "offer") {
         if (!["active","inactive","expired"].includes(read("offerStatus")) || !["RON","EUR","USD"].includes(read("currency"))) throw new Error("invalid");
         Object.assign(result, { offerStatus: read("offerStatus"), currency: read("currency") || "RON",
@@ -211,8 +208,9 @@ export async function saveEditorial(form: FormData) {
       if (form.has("articleText") && read("articleText")) {
         const value = read("articleText");
         if (value.length > 15000) throw new Error("invalid");
-        const currentBody = Array.isArray(current?.body) ? current.body : [];
-        result.body = [...currentBody.filter((item) => item._key !== "platform-body"), {
+        const currentBody = Array.isArray(result.body) ? result.body : Array.isArray(current?.body) ? current.body : [];
+        const existing = currentBody.find(item => item._key === "platform-body");
+        if (value !== existing?.children?.[0]?.text) result.body = [...currentBody.filter((item) => item._key !== "platform-body"), {
           _type: "block", _key: "platform-body", style: "normal", markDefs: [],
           children: [{ _key: "platform-text", _type: "span", text: value, marks: [] }],
         }];
@@ -248,8 +246,12 @@ export async function saveEditorial(form: FormData) {
       updateTag("sanity-editorial");
       if(section.key==="contact") revalidatePath("/","layout");
       else revalidatePath(section.publicPath);
+      if (section.type === "news" || section.type === "offer") {
+        revalidatePath("/");
+        revalidatePath(section.publicPath + "/[slug]", "page");
+      }
     }
-  } catch (reason) { state = reason instanceof Error && ["conflict","reserved"].includes(reason.message) ? reason.message : "invalid"; }
+  } catch (reason) { state = reason instanceof Error && ["conflict","reserved","video","links"].includes(reason.message) ? reason.message : "invalid"; }
   revalidatePath(next);
   const suffix = productionEditor() || localEditorialPath() || state !== "publicat" ? state : "test-publicat";
   redirect(`${where}&stare=${suffix}`);

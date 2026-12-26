@@ -5,6 +5,8 @@ import Script from "next/script";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
+import { partnerVideo, videoAddress, videoSource } from "@/sanity/video-source";
+import { imageUrl } from "@/sanity/images";
 import { PARTNERS, type Partner, type PartnerCategory } from "@/app/data/partners";
 
 const PAGE_TITLE = "Parteneri • Booking • Trupe • DJ • Foto-Video | ANDYmedia";
@@ -24,57 +26,6 @@ const CATEGORIES: Array<{ key: PartnerCategory | "Toate"; label: string }> = [
 
 function normalize(s: string) {
   return s.toLowerCase().trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-}
-
-/** ✅ Extrage ID-ul YouTube din ID simplu sau URL (watch, shorts, youtu.be). */
-function getYouTubeId(input?: string): string | undefined {
-  if (!input) return undefined;
-
-  const raw = input.trim();
-
-  // deja e ID (11 char), acceptăm direct
-  if (/^[a-zA-Z0-9_-]{11}$/.test(raw)) return raw;
-
-  // încearcă să parseze ca URL
-  try {
-    const url = new URL(raw);
-
-    // watch?v=
-    const v = url.searchParams.get("v");
-    if (v && /^[a-zA-Z0-9_-]{11}$/.test(v)) return v;
-
-    // youtu.be/<id>
-    if (url.hostname.includes("youtu.be")) {
-      const id = url.pathname.split("/").filter(Boolean)[0];
-      if (id && /^[a-zA-Z0-9_-]{11}$/.test(id)) return id;
-    }
-
-    // youtube.com/shorts/<id>
-    const parts = url.pathname.split("/").filter(Boolean);
-    const shortsIdx = parts.indexOf("shorts");
-    if (shortsIdx >= 0) {
-      const id = parts[shortsIdx + 1];
-      if (id && /^[a-zA-Z0-9_-]{11}$/.test(id)) return id;
-    }
-
-    // youtube.com/embed/<id>
-    const embedIdx = parts.indexOf("embed");
-    if (embedIdx >= 0) {
-      const id = parts[embedIdx + 1];
-      if (id && /^[a-zA-Z0-9_-]{11}$/.test(id)) return id;
-    }
-  } catch {
-    // nu e URL valid → ignorăm
-  }
-
-  // fallback: regex (în caz de input ciudat)
-  const m =
-    raw.match(/v=([a-zA-Z0-9_-]{11})/) ||
-    raw.match(/youtu\.be\/([a-zA-Z0-9_-]{11})/) ||
-    raw.match(/shorts\/([a-zA-Z0-9_-]{11})/) ||
-    raw.match(/embed\/([a-zA-Z0-9_-]{11})/);
-
-  return m?.[1];
 }
 
 function IconLink({ href, label }: { href: string; label: string }) {
@@ -127,7 +78,7 @@ function categoryRank(c: PartnerCategory) {
 export default function PartnersClient({ baseUrl, partners = PARTNERS }: { baseUrl: string; partners?: Partner[] }) {
   const [q, setQ] = useState("");
   const [cat, setCat] = useState<PartnerCategory | "Toate">("Toate");
-  const [yt, setYt] = useState<{ open: boolean; title?: string; id?: string }>({ open: false });
+  const [clip, setClip] = useState<{ title: string; src?: string; embed?: string; poster?: string }>();
 
   const filtered = useMemo(() => {
     const nq = normalize(q);
@@ -299,7 +250,8 @@ export default function PartnersClient({ baseUrl, partners = PARTNERS }: { baseU
         ) : (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {filtered.map((p) => {
-              const ytId = getYouTubeId(p.youtubeEmbed);
+              const video = p.video ?? partnerVideo(p.youtubeEmbed);
+              const source = videoSource(videoAddress(video));
 
               return (
                 <article
@@ -371,9 +323,9 @@ export default function PartnersClient({ baseUrl, partners = PARTNERS }: { baseU
                     <div className="mt-5 flex items-center justify-between">
                       <div className="text-xs text-white/55">Linkuri oficiale & demo</div>
 
-                      {ytId ? (
+                      {source ? (
                         <button
-                          onClick={() => setYt({ open: true, title: p.name, id: ytId })}
+                          onClick={() => setClip({ ...source, title: video?.title || p.name, poster: imageUrl(video?.poster ?? video?.autoPoster) })}
                           className="inline-flex items-center justify-center rounded-2xl bg-white px-4 py-2 text-sm font-semibold text-neutral-950 transition hover:bg-white/90"
                           type="button"
                         >
@@ -391,14 +343,13 @@ export default function PartnersClient({ baseUrl, partners = PARTNERS }: { baseU
         )}
       </section>
 
-      {/* YT MODAL */}
-      {yt.open && yt.id ? (
+      {clip ? (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
           role="dialog"
           aria-modal="true"
-          aria-label="YouTube preview"
-          onClick={() => setYt({ open: false })}
+          aria-label="Previzualizare video"
+          onClick={() => setClip(undefined)}
         >
           <div
             className="w-full max-w-4xl overflow-hidden rounded-3xl border border-white/10 bg-black"
@@ -406,24 +357,25 @@ export default function PartnersClient({ baseUrl, partners = PARTNERS }: { baseU
           >
             <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
               <div className="text-sm font-semibold text-white/90">
-                {yt.title ? `Preview: ${yt.title}` : "Preview"}
+                {clip.title}
               </div>
               <button
                 className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-white/90 hover:bg-white/10"
-                onClick={() => setYt({ open: false })}
+                onClick={() => setClip(undefined)}
                 type="button"
               >
                 Închide
               </button>
             </div>
             <div className="relative aspect-video w-full">
+              {clip.src ? <video className="absolute inset-0 h-full w-full" controls playsInline src={clip.src} poster={clip.poster} /> :
               <iframe
                 className="absolute inset-0 h-full w-full"
-                src={`https://www.youtube-nocookie.com/embed/${yt.id}?autoplay=0&rel=0`}
-                title="YouTube video player"
+                src={clip.embed}
+                title={clip.title}
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 allowFullScreen
-              />
+              />}
             </div>
           </div>
         </div>
