@@ -163,7 +163,10 @@ function EditForm({ module, doc, id, categories, services, intake, initial, asse
       <div className={fields+" mt-3"}>
       <TextField name="slug" title="Adresă (generată automat dacă rămâne goală)" value={(doc?.slug as {current?:string})?.current} max={96} />
       <TextField name="city" title="Localitate" value={str(doc,"city")} />
-      <TextField name="priority" title="Ordine" type="number" value={str(doc,"priority")} />
+      <Label title="Ordine">
+        <input className={field} name="priority" type="number" inputMode="decimal" step="any"
+          min={0} max={1_000_000_000} defaultValue={str(doc,"priority")} />
+      </Label>
       <TextField name="since" title="Colaborare din" value={str(doc,"since")} />
       <TextField name="tags" title="Etichete separate prin virgulă" value={Array.isArray(doc?.tags) ? doc.tags.join(", ") : ""} />
       {["website","facebook","instagram","youtube","spotify","tiktok","contact"].map((key) => <TextField key={key}

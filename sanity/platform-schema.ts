@@ -29,7 +29,7 @@ export const platformSchemas = [
       defineField({ name: "exclusive", title: "Exclusiv", type: "boolean" }),
       defineField({ name: "collaborated", title: "Colaborare confirmată", type: "boolean" }),
       defineField({ name: "since", title: "Colaborare din", type: "string" }),
-      defineField({ name: "priority", title: "Ordine", type: "number", validation: (rule) => rule.integer().min(0) }),
+      defineField({ name: "priority", title: "Ordine", type: "number", validation: (rule) => rule.min(0).max(1_000_000_000) }),
       defineField({ name: "tags", title: "Etichete", type: "array", of: [defineArrayMember({ type: "string" })] }),
       defineField({ name: "video", title: "Video", type: "editorialVideo" }),
       defineField({ name: "youtubeEmbed", title: "YouTube anterior", type: "string",
