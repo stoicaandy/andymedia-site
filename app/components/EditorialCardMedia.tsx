@@ -1,15 +1,17 @@
 import Image from "next/image";
 import type { EditorialEntry } from "@/sanity/content-types";
 import { defaultImage, imageUrl } from "@/sanity/images";
-import { resolveVideoPreview } from "@/sanity/video-preview";
+import { newsCoverVideo, resolveEntryVideo } from "@/sanity/video-preview";
 import EditorialVideo from "./EditorialVideo";
 
 export default async function EditorialCardMedia({ entry }: { entry: EditorialEntry }) {
-  const video = entry.video ?? entry.previewVideo;
+  const news = entry._type === "news";
+  const video = news ? newsCoverVideo(entry) : entry.video ?? entry.previewVideo;
   const fallback = imageUrl(entry.mainImage) ? entry.mainImage : entry.ogImage;
-  const preview = video && await resolveVideoPreview(video, fallback);
+  const preview = video && await resolveEntryVideo(entry, video);
   if (video && preview) {
-    return <EditorialVideo key={preview.src ?? preview.embed} compact title={video.title || entry.title}
+    return <EditorialVideo key={preview.src ?? preview.embed} compact news={news} title={video.title || entry.title}
+      coverAlt={news ? entry.mainImage?.alt : undefined}
       poster={preview.poster} src={preview.src} embed={preview.embed} ratio={preview.ratio} />;
   }
 

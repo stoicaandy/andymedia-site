@@ -2,7 +2,7 @@ import { unstable_cache } from "next/cache";
 import { cache } from "react";
 import { directVideo, videoProvider } from "./editorial";
 import { defaultImage, imageUrl } from "./images";
-import type { EditorialImage, EditorialVideo } from "./content-types";
+import type { EditorialEntry, EditorialImage, EditorialVideo } from "./content-types";
 
 type Provider = NonNullable<ReturnType<typeof videoProvider>>;
 type ProviderPreview = {
@@ -50,10 +50,35 @@ const providerPreview = cache(unstable_cache(async (provider: Provider): Promise
   }
 }, ["editorial-provider-preview"], { revalidate: 900 }));
 
-export const resolveVideoPreview = cache(async (video: EditorialVideo, fallback?: EditorialImage) => {
+function playableSource(video: EditorialVideo) {
   const src = directVideo(video.fileUrl) ?? directVideo(video.mp4Url);
   const provider = src ? undefined : videoProvider(video.embedUrl);
-  if (!src && !provider) return;
+  if (src || provider) return { src, provider };
+}
+
+// Detail pages have the actual blocks. Cards only receive the first video projection.
+export const newsCoverVideo = cache((entry: EditorialEntry): EditorialVideo | undefined => {
+  if (entry._type !== "news") return;
+  if (entry.video && playableSource(entry.video)) return entry.video;
+  if (!entry.body && entry.previewVideo && playableSource(entry.previewVideo)) return entry.previewVideo;
+  for (const block of entry.body ?? []) {
+    if (block._type === "editorialVideo" && playableSource(block as EditorialVideo)) return block as EditorialVideo;
+  }
+});
+
+export function resolveEntryVideo(entry: EditorialEntry, video: EditorialVideo) {
+  const cover = imageUrl(entry.mainImage) ? entry.mainImage : undefined;
+  if (entry._type === "news" && cover) {
+    // Secondary clips keep their own posters without repeating the article cover.
+    return resolveVideoPreview(video === newsCoverVideo(entry) ? { ...video, poster: cover } : video);
+  }
+  return resolveVideoPreview(video, cover ?? entry.ogImage);
+}
+
+export const resolveVideoPreview = cache(async (video: EditorialVideo, fallback?: EditorialImage) => {
+  const source = playableSource(video);
+  if (!source) return;
+  const { src, provider } = source;
   const poster = imageUrl(video.poster) ?? imageUrl(video.autoPoster);
   const remote = provider && (!poster || provider.name === "vimeo") ? await providerPreview(provider) : undefined;
   const thumbnail = poster ? { url: poster } : remote?.thumbnail;

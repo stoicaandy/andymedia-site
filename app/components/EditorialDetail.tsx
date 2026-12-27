@@ -9,7 +9,7 @@ import { getEntry } from "@/sanity/content";
 import { offerState, type EditorialEntry, type EditorialImage, type EditorialVideo as Video } from "@/sanity/content-types";
 import { editorialPath, safeEditorialLink, sections, type EditorialType } from "@/sanity/editorial";
 import { defaultImage, imageUrl } from "@/sanity/images";
-import { resolveVideoPreview } from "@/sanity/video-preview";
+import { newsCoverVideo, resolveEntryVideo, resolveVideoPreview } from "@/sanity/video-preview";
 import EditorialShare from "./EditorialShare";
 import EditorialVideo from "./EditorialVideo";
 import ServiceLinks from "./ServiceLinks";
@@ -25,7 +25,8 @@ function absolute(path: string) {
 async function shareImage(entry: EditorialEntry) {
   const dedicated = imageUrl(entry.ogImage, 1200, true);
   const video = entry.video ?? entry.previewVideo;
-  if (!dedicated && video) {
+  const newsCover = entry._type === "news" && imageUrl(entry.mainImage);
+  if (!dedicated && !newsCover && video) {
     const poster = imageUrl(video.poster) ? video.poster : video.autoPoster;
     const override = imageUrl(poster, 1200, true);
     if (override) return {
@@ -122,9 +123,10 @@ function ContentImage({ image, wide = false }: { image: EditorialImage; wide?: b
 }
 
 async function ContentVideo({ video, entry }: { video: Video; entry: EditorialEntry }) {
-  const preview = await resolveVideoPreview(video, imageUrl(entry.mainImage) ? entry.mainImage : entry.ogImage);
+  const preview = await resolveEntryVideo(entry, video);
   if (!preview) return null;
   return <EditorialVideo key={preview.src ?? preview.embed} title={video.title || entry.title}
+    news={entry._type === "news"} coverAlt={video === newsCoverVideo(entry) ? entry.mainImage?.alt : undefined}
     poster={preview.poster} src={preview.src} embed={preview.embed} ratio={preview.ratio} />;
 }
 
@@ -160,6 +162,7 @@ export default async function EditorialDetail({ type, slug }: { type: EditorialT
   const url = absolute(editorialPath(type, slug));
   const state = offerState(entry);
   const legacyNews = type === "news" && slug === "din-2017";
+  const coverVideo = newsCoverVideo(entry);
   const data = await structuredData(entry, url, state);
 
   return <main className="relative min-h-screen text-white">
@@ -176,7 +179,7 @@ export default async function EditorialDetail({ type, slug }: { type: EditorialT
         {entry.previousPrice != null && <del className="text-zinc-400">{currencyFormat(entry.previousPrice, entry.currency)}</del>}
       </p>}
       <div className="mt-8 space-y-6">
-        {entry.mainImage && !(legacyNews && entry.video?.poster) && <ContentImage image={entry.mainImage} wide />}
+        {entry.mainImage && !coverVideo && <ContentImage image={entry.mainImage} wide />}
         {entry.video && <ContentVideo video={entry.video} entry={entry} />}
         {!!entry.body?.length && <div className="max-w-3xl space-y-4 leading-relaxed text-zinc-200">
           <PortableText value={entry.body} components={richText(entry)} />
