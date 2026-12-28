@@ -1,3 +1,4 @@
+import PartnerPreview from "./PartnerPreview";
 import {copyFields} from "@/sanity/page-copy";
 import { randomUUID } from "node:crypto";
 import Link from "next/link";
@@ -170,10 +171,13 @@ function EditForm({ module, doc, id, categories, services, intake, initial, asse
       <TextField name="since" title="Colaborare din" value={str(doc,"since")} />
       <TextField name="tags" title="Etichete separate prin virgulă" value={Array.isArray(doc?.tags) ? doc.tags.join(", ") : ""} />
       {["website","facebook","instagram","youtube","spotify","tiktok","contact"].map((key) => <TextField key={key}
-        name={`link-${key}`} title={key==="contact"?"Telefon, e-mail sau adresă de contact":key} value={(doc?.links as Record<string,string> | undefined)?.[key]} />)}
+        name={`link-${key}`} title={key==="contact"?"Contact · link WhatsApp, telefon, e-mail sau URL":key} value={(doc?.links as Record<string,string> | undefined)?.[key]} />)}
+      <input type="hidden" name="field-preferred" value="1" />
+      <Check name="preferred" title="ANDYmedia Preferred" checked={typeof doc?.preferred === "boolean" ? doc.preferred : Number(doc?.priority) > 0 && Number(doc?.priority) <= 10} />
       <Toggle doc={doc} name="exclusive" label="Partener exclusiv" />
       <Toggle doc={doc} name="collaborated" label="Colaborare confirmată" />
       </div></details>
+      <PartnerPreview key={id + doc?._rev} />
     </>}
     {showServices && services.length > 0 && <details className="rounded-xl border border-white/10 p-3">
       <summary className="cursor-pointer">Servicii asociate</summary>

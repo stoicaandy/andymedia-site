@@ -45,13 +45,18 @@ export default async function LabelsPage({searchParams}:{searchParams:Promise<{s
     <details className={panel} open={!rows.length}>
       <summary className="cursor-pointer">Stoc fără identificatori individuali ({missing.length} modele)</summary>
       {missing.length>0&&<form className="mt-3" action={generateExistingUnits}>
-        <input type="hidden" name="allModels" value="1" /><button className={secondary}>Generează unitățile lipsă din stoc</button>
+        <input type="hidden" name="allModels" value="1" />
+        {missing.map(item=><input key={item.id} type="hidden" name={"missing-"+item.id} value={item.count}/>)}
+        <label className="mb-3 block"><input required type="checkbox" name="confirmed" /> Am verificat fizic toate cantitățile de mai jos. Se creează cel mult 500 de unități per model, fără serii de producător.</label><button className={secondary}>Generează unitățile lipsă din stoc</button>
       </form>}
       <ul className="mt-3 divide-y divide-white/10">
         {missing.map(item=><li key={item.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
           <span>{item.inventory_number} · {item.title} · {item.count} fără etichetă</span>
           <form action={generateExistingUnits}><input type="hidden" name="model" value={item.id} />
-            <button className={secondary}>Generează {Math.min(item.count,500)} unități din stoc</button>
+            <input type="hidden" name={"missing-"+item.id} value={item.count}/>
+            <label className="my-2 block">Bucăți verificate fizic <input className="w-24 rounded border border-white/30 p-2" required name="quantity" type="number" step={1} min={1} max={Math.min(500,item.count)} /></label>
+            <label className="mb-2 block"><input type="checkbox" required name="confirmed" /> Confirm cantitatea și crearea codurilor QR</label>
+            <button className={secondary}>Generează unitățile confirmate</button>
           </form>
         </li>)}
       </ul>

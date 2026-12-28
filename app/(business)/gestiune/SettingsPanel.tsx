@@ -1,3 +1,5 @@
+import { InstallGuide, PushReadiness } from "./InstallApp";
+import { backupReview } from "@/lib/business/operations";
 import Image from "next/image";
 import Link from "next/link";
 import type { requireBusinessAdmin } from "@/lib/business/server";
@@ -27,6 +29,7 @@ export async function SettingsPanel({section,db}:{section:string;db:Database}) {
       <p>Sesiune verificată. Baza de date a confirmat rolul de administrator.</p>
       <Link className={secondary} href="/gestiune?sectiune=utilizatori">Acces și permisiuni</Link>
     </Card>
+    <Card title="Instalează ANDYmedia PRO"><InstallGuide /><PushReadiness /></Card>
     <Card title="Apple Calendar">
       <p>Gestionează abonamentele ICS. Păstrează fiecare adresă de abonament privată.</p>
       <Link className={secondary} href="/gestiune/echipe#calendar">Abonamente calendar</Link>
@@ -50,9 +53,11 @@ export async function SettingsPanel({section,db}:{section:string;db:Database}) {
     </Card>
   </div>;
   if(section==="securitate") return <div className={grid}>
-    <Card title="Copii verificate la lansare">
+    <Card title="Copii de siguranță">
+      <p className="text-brand">{backupReview().review?"Reverifică arhivele":"Verificare manuală recentă"} · {new Date(backupReview().last).toLocaleDateString("ro-RO")}.</p>
+      <p>28 decembrie 2026 · Copie criptată a tabelelor aplicației și arhivă Git. Verifică separat Auth, fișierele private și posibilitatea restaurării într-un mediu izolat.</p>
       <p>12 decembrie 2026 · Supabase înainte și după migrare, export Sanity cu imagini și arhivă Git.</p>
-      <p>Verificare manuală a arhivelor locale. Aplicația nu monitorizează copiile ulterioare sau disponibilitatea fișierelor de pe laptop.</p>
+      <p>Panoul semnalează după 7 zile că verificarea manuală trebuie repetată. Nu verifică automat arhivele locale sau copiile furnizorului.</p>
       <a className={secondary} href="https://supabase.com/dashboard" target="_blank" rel="noreferrer">Verifică în Supabase · Database → Backups</a>
     </Card>
     <Card title="Acces și securitate">

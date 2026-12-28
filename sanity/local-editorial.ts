@@ -39,7 +39,7 @@ export async function getEditorPartners() {
   const result = await additionalContent<{managed:boolean; cards:(Partner & {source:string;archived?:boolean})[]}>(`{
     "managed": count(*[_type=="partner"]) > 0,
     "cards": *[_type=="partner"] | order(coalesce(priority,999),title){
-    "source":_id,archived,"id":slug.current,"name":title,category,city,exclusive,since,collaborated,description,"image":coalesce(photo.asset->url,photo.localUrl,image,""),"imageAlt":photo.alt,"imageHotspot":photo.hotspot,tags,links,youtubeEmbed,priority,video{...,"fileUrl":select(!defined(verifiedAsset) || verifiedAsset == file.asset._ref => file.asset->url)}
+    "source":_id,archived,"id":slug.current,"name":title,category,city,exclusive,preferred,since,collaborated,description,"image":coalesce(photo.asset->url,photo.localUrl,image,""),"imageAlt":photo.alt,"imageHotspot":photo.hotspot,tags,links,youtubeEmbed,priority,video{...,"fileUrl":select(!defined(verifiedAsset) || verifiedAsset == file.asset._ref => file.asset->url)}
   }}`);
   if(!result?.managed) return undefined;
   const cards=result.cards;

@@ -1,0 +1,41 @@
+.pro {
+  color-scheme: dark;
+  --pro-gold: #D4AF37;
+  font-family: var(--font-geist-sans, system-ui), Arial, sans-serif;
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.pro :where(main, section, label, fieldset, form, .grid > *, .flex > div) { min-width: 0; overflow-wrap: anywhere; }
+.pro :where(h1, h2, h3) { text-wrap: balance; letter-spacing: -.025em; }
+.pro :is(main h1) { font-size: clamp(1.55rem, 3vw, 2rem); line-height: 1.18; }
+.pro :where(button, summary, select) { cursor: pointer; }
+.pro :where(input, textarea, select, video, dialog) { max-width: 100%; }
+.pro :is(input, select, textarea) { min-width: 0; }
+.pro :focus-visible { outline: 2px solid var(--pro-gold); outline-offset: 3px; }
+.pro :where([id]) { scroll-margin-block: 7rem; }
+.pro :where([role=alert]) { color: #fecaca; }
+.pro :where(button:disabled) { cursor: not-allowed; opacity: .6; }
+.pro :where(table) { font-variant-numeric: tabular-nums; }
+.pro :where(td, th) { padding: .65rem; }
+.pro :where(dialog)::backdrop { background: #000b; }
+@media (width < 64rem) {
+  .pro:has(.pro-dock) { padding-bottom: calc(4.5rem + env(safe-area-inset-bottom)); }
+  .pro .pro-dock {
+    display: flex; position: fixed; z-index: 31; bottom: 0;
+    inset-inline: 0; justify-content: space-evenly; background: #080808fa;
+    border-top: 1px solid #d4af3744; padding: .35rem env(safe-area-inset-right) calc(.35rem + env(safe-area-inset-bottom)) env(safe-area-inset-left);
+  }
+  .pro .pro-dock a { padding-inline: .35rem; font-size: clamp(.72rem, 3.1vw, .9rem); }
+  .pro:has(:is(input,textarea):focus) .pro-dock { display: none; }
+  .pro :is(input,select,textarea):not([type=checkbox],[type=radio],[type=hidden]) { font-size: 16px; min-height: 44px; }
+  .pro :where(button,summary) { min-height: 44px; }
+  .pro #platform-navigation { max-height: calc(100dvh - 10rem); overflow-y: auto; }
+}
+@media (width < 40rem) {
+  .pro main { padding-inline: .875rem; }
+  .pro main section { padding-inline: 1rem; }
+  .pro main h2 { font-size: 1.125rem; }
+}
+@media print {
+  .pro .pro-dock, .pro footer { display: none; }
+}

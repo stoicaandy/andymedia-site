@@ -35,6 +35,7 @@ export default async function AssetPage({searchParams}:{searchParams:Promise<{id
         <TextField name="owner" title="Denumire proprietar, dacă este confirmată" value={current.asset_owner} max={180} />
       </div>
       <div className={fields}>
+        <p className="text-sm text-zinc-300 sm:col-span-2">Doar categoria Închiriere, cu opțiunea Tarifabil bifată, permite includerea în oferte, liste și publicarea explicită. Pentru celelalte bunuri aceste opțiuni se dezactivează la salvare. Verifică separat orice pagină deja publicată în Sanity.</p>
         <Check title="Inventariabil" name="register" checked={current.asset_register} />
         <Check title="Etichete QR" name="qr" checked={current.asset_qr} />
         <Check title="Rezervabil" name="reservable" checked={current.asset_reservable} />

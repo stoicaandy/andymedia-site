@@ -118,15 +118,27 @@ export async function saveRate(data: FormData) {
     if (Boolean(inventoryId) === Boolean(serviceId) || !billingUnits.includes(unit) ||
       (minutes !== null && (!Number.isSafeInteger(minutes) || minutes < 1)) ||
       (activation && data.get("confirm_activation") !== "on")) throw new InvalidInput();
+    if (inventoryId) {
+      const model = await db.from("business_inventory").select("asset_kind,asset_rentable").eq("id",inventoryId).single();
+      if (!model.data || model.data.asset_kind!=="rental" || !model.data.asset_rentable || (minutes ?? 1440)>1440) throw new InvalidInput();
+    }
     const conversion = decimal(data, "conversion", 3, 100000000);
     if (conversion === 0) throw new InvalidInput();
     return db.rpc("business_save_rate", {
       p_inventory_id: inventoryId, p_service_id: serviceId, p_previous_id: identifier(data, "previous_id"),
       p_amount_bani: decimal(data, "amount", 2, 1000000000), p_unit: unit,
-      p_conversion: conversion / 1000, p_minutes: minutes,
+      p_conversion: conversion / 1000, p_minutes: minutes ?? (inventoryId ? 1440 : null),
       p_conditions: text(data, "conditions", 2000), p_activate: activation,
     });
   }, data.get("inventory_id") ?? data.get("service_id"));
+}
+
+export async function approveProposals(data: FormData) {
+  await change("tarife", async db => {
+    const ids = data.getAll("proposal").map(String);
+    if (!ids.length || ids.length>500 || ids.some(id=>!uuid.test(id)) || data.get("confirm")!=="on") throw new InvalidInput();
+    return db.rpc("business_approve_rates",{p_ids:ids});
+  });
 }
 
 export async function saveBulkRateProposals(data: FormData) {

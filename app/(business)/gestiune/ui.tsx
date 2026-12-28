@@ -22,10 +22,10 @@ export function TextField({ title, name, value, max, type = "text", required = f
     required={required} autoComplete={autoComplete} className={field} /></Label>;
 }
 
-export function DurationFields({ value, name }: { value?: number | null; name: string }) {
+export function DurationFields({ value, name, maximumHours=8760, title="Durată facturată" }: { value?: number | null; name: string; maximumHours?:number; title?:string }) {
   return <fieldset className="grid grid-cols-2 gap-3">
-    <legend className="mb-1.5 text-sm text-zinc-300">Durată facturată</legend>
-    <Label title="Ore"><input className={field} name={name + "Hours"} type="number" min={0} max={8760}
+    <legend className="mb-1.5 text-sm text-zinc-300">{title}</legend>
+    <Label title="Ore"><input className={field} name={name + "Hours"} type="number" min={0} max={maximumHours}
       defaultValue={value == null ? "" : Math.floor(value / 60)} /></Label>
     <Label title="Minute"><input className={field} name={name + "Minutes"} type="number" min={0} max={59}
       defaultValue={value == null ? "" : value % 60} /></Label>

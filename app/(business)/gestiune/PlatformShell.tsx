@@ -39,7 +39,7 @@ export default function PlatformShell({ children }: { children: React.ReactNode 
         <button type="button" className={`${secondary} lg:hidden`} aria-expanded={open} aria-controls="platform-navigation" onClick={() => setOpen(!open)}>
           {open ? "Închide" : "Meniu"}
         </button>
-        <Link className={primary} href="/gestiune/oferte/noua" onClick={() => setOpen(false)}>Ofertă nouă</Link>
+        <Link className={primary+" max-sm:!hidden"} href="/gestiune/oferte/noua" onClick={() => setOpen(false)}>Ofertă nouă</Link>
         <form action="/gestiune/deconectare" method="post" className="hidden lg:block"><button className={secondary}>Deconectare</button></form>
       </div>
     </header>
@@ -60,5 +60,8 @@ export default function PlatformShell({ children }: { children: React.ReactNode 
       </nav>
       <div className="min-w-0">{children}</div>
     </div>
+    <nav aria-label="Acces rapid" className="pro-dock lg:hidden">
+      {item("/gestiune", "Panou")}{item("/gestiune/productie","Evenimente")}{item("/gestiune/unitati#scanare","Scanare QR")}{item("/gestiune?sectiune=inventar","Inventar")}
+    </nav>
   </>;
 }

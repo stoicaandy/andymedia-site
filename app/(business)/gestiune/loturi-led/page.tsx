@@ -1,7 +1,9 @@
+import { nova, freeCabinets, cabinetArea } from "@/lib/business/nova";
+import { rental } from "@/lib/business/operations";
 import { requireBusinessAdmin } from "@/lib/business/server";
 import { ledVariants, selectCabinets, type CabinetSpec } from "@/lib/business/led";
 import { parseDuration } from "@/lib/business/duration";
-import { parseDecimal } from "@/lib/business/money";
+import { parseDecimal, formatMoney } from "@/lib/business/money";
 import { Check, DurationFields, field, fields, Label, Notes, Notice, panel, primary, secondary, TextField } from "../ui";
 import { saveTechnicalLot } from "./actions";
 import Link from "next/link";
@@ -23,18 +25,28 @@ export default async function LedPage({searchParams}:{searchParams:Promise<Searc
   const starts=typeof args.starts==="string"?args.starts:"";
   const minutes=parseDuration(String(args.durationHours??""),String(args.durationMinutes??""));
   const interval=args.check==="1" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(starts)&&minutes!==null&&Number.isSafeInteger(minutes)&&minutes>0;
-  const [inventory,production,availability]=await Promise.all([
+  const [inventory,production,availability,modelResult,prices]=await Promise.all([
     db.rpc("business_technical_lots",{p_operation:"list",p_data:{}}),
     interval ? db.rpc("business_production",{p_operation:"list",p_data:{}}):null,
     interval ? db.rpc("business_technical_lots",{p_operation:"availability",p_data:{starts,minutes}}):null,
+    db.from("business_inventory").select("*").eq("inventory_number",nova.model).maybeSingle(),
+    db.from("business_rates").select("*").eq("status","active"),
   ]);
   if (inventory.error || production?.error) throw Error("Registrul de loturi nu a putut fi încărcat.");
   const {lots=[],pairs=[],acquisitions=[],plans=[]}=inventory.data??{};
   const ids=new Set(Array.isArray(args.lot)?args.lot:args.lot?[args.lot]:lots.filter(lot=>lot.specs.width&&lot.specs.height).slice(0,1).map(lot=>lot.id));
   const selected=lots.filter(lot=>ids.has(lot.id));
-  const spec=selected[0]?.specs;
+  const model=modelResult.data;
+  const preset=model && !model.archived && rental(model) && model.stock_unit==="square-metre" && /LED/i.test(model.title)
+    && /3[.,]9/.test(model.title) && !lots.some(l=>l.model===model.title);
+  const useNova=preset && (ids.has("nova") || !ids.size);
+  const spec:CabinetSpec|undefined=useNova?nova:selected[0]?.specs;
+  const free=useNova && interval && production?.data && model.asset_reservable!==false ?
+    freeCabinets(model.id,Number(model.stock_quantity),production.data,starts,minutes):null;
+  const rate=useNova && prices.data?.find(r=>r.inventory_id===model.id && r.billing_unit==="m²" && Number(r.units_per_billing)===1);
+
   const rotated=args.rotate==="1";
-  const matches=selected.every(lot=>["width","height","pixelsX","pixelsY"].every(key=>lot.specs[key as keyof CabinetSpec]===spec?.[key as keyof CabinetSpec]) && (!rotated||lot.specs.rotate));
+  const matches=useNova ? !rotated && !selected.length : selected.every(lot=>["width","height","pixelsX","pixelsY"].every(key=>lot.specs[key as keyof CabinetSpec]===spec?.[key as keyof CabinetSpec]) && (!rotated||lot.specs.rotate));
   const exceptions=selected.flatMap((lot,i)=>selected.slice(i+1).flatMap(other=>{
     const pair=pairs.find(pair=>[pair.first_id,pair.second_id].includes(lot.id)&&[pair.first_id,pair.second_id].includes(other.id));
     return pair?.status==="compatible"?[]:[`${lot.label} / ${other.label} · ${statusLabels[(pair?.status??"unchecked") as keyof typeof statusLabels]}${pair?.notes?" · "+pair.notes:""}`];
@@ -49,12 +61,21 @@ export default async function LedPage({searchParams}:{searchParams:Promise<Searc
       <h2 className="text-xl font-semibold">Configurează ecranul</h2>
       <form className="mt-4 grid gap-3" noValidate>
         <fieldset className="grid gap-2"><legend className="mb-2 text-sm">Loturi de cabinete</legend>
+          {preset && <label className="flex min-h-11 items-center gap-3"><input type="checkbox" className="accent-brand" name="lot" value="nova" defaultChecked={!!useNova}/> LED P3.9 Nova · model #{model.inventory_number} · calcul pe m²</label>}
           {lots.filter(lot=>lot.specs.width&&lot.specs.height).map(lot=><label key={lot.id} className="flex min-h-11 items-center gap-3">
             <input type="checkbox" className="accent-brand" name="lot" value={lot.id} defaultChecked={ids.has(lot.id)} />
             <span className="size-3 rounded-full" style={{background:lot.color}} />{lot.label} · {lot.model}
           </label>)}
-          {!lots.some(lot=>lot.specs.width&&lot.specs.height) && <p className="text-sm text-zinc-400">Configurează dimensiunile unui lot înainte de calcul.</p>}
+          {!preset && !lots.some(lot=>lot.specs.width&&lot.specs.height) && <p className="text-sm text-zinc-400">Configurează dimensiunile unui lot înainte de calcul.</p>}
         </fieldset>
+        {useNova && <div className="rounded-xl border border-brand/30 p-4 text-sm">
+          <strong>LED P3.9 Nova · 500 × 1000 mm · 0,5 m²/cabinet</strong>
+          <p>36 cabinete · 18 m² · 6 flightcase-uri × 6 cabinete (3 m²/case).</p>
+          <p>Stoc operațional {format.format(model.stock_quantity)} m². Calculul pe model nu atribuie serii sau containere. Confirmă fizic înainte de încărcare.</p>
+          {Number(model.catalog_quantity)!==nova.count*cabinetArea && <p role="alert">Cantitatea din catalog diferă de configurația nominală.</p>}
+          {rate ? <p>{formatMoney(rate.amount_bani)} / m² · {rate.conditions}</p> :
+            <Link href={"/gestiune?sectiune=tarife&pozitie="+model.id} className="text-brand">Tarif activ pe m² neconfigurat → Verifică tarifele</Link>}
+        </div>}
         <div className={fields}>
           <div><TextField name="width" title="Lățime solicitată (m)" value={args.width} />
             {args.width!==undefined&&!w&&<p role="alert" className="text-sm text-brand">Introdu o lățime între 0,001 și 50 m.</p>}</div>
@@ -68,13 +89,13 @@ export default async function LedPage({searchParams}:{searchParams:Promise<Searc
           <summary className="cursor-pointer">Verifică disponibilitatea pentru o perioadă</summary>
           <div className={fields+" mt-3"}>
             <TextField name="starts" title="Început (ora României)" type="datetime-local" value={starts} />
-            <DurationFields name="duration" value={Number.isSafeInteger(minutes)?minutes:240} />
+            <DurationFields title="Durata rezervării" name="duration" value={Number.isSafeInteger(minutes)?minutes:240} />
             <button className={secondary} name="check" value="1">Verifică disponibilitatea</button>
           </div>
           {args.check==="1"&&!interval&&<p role="alert" className="mt-2 text-sm text-brand">Alege data și ora de început și o durată mai mare de zero.</p>}
         </details>
       </form>
-      {selected.length>0 && !matches && <p role="alert" className="mt-4 text-brand">Geometria, rezoluția sau orientarea diferă. Alege loturi care permit aceeași configurație fizică.</p>}
+      {(useNova || selected.length>0) && !matches && <p role="alert" className="mt-4 text-brand">Geometria, rezoluția sau orientarea diferă. Alege loturi care permit aceeași configurație fizică.</p>}
       {availability?.error && <p role="alert" className="mt-4 text-brand">Intervalul nu a putut fi verificat.</p>}
       {exceptions.length>0 && <ul className="my-4 text-sm text-brand">{exceptions.map(item=><li key={item}>{item}</li>)}</ul>}
       {variants.length>0 && <p className="my-4 text-sm text-zinc-400">Suprafață solicitată {format.format(w*h/1e6)} m².</p>}
@@ -93,16 +114,22 @@ export default async function LedPage({searchParams}:{searchParams:Promise<Searc
           <div aria-label={`Ecran cu ${width} coloane și ${height} rânduri`} role="img"
             className="my-3 max-h-56 w-full rounded-md border border-brand/60 bg-brand/10"
             style={{aspectRatio:`${variant.mmX}/${variant.mmY}`,backgroundImage:"linear-gradient(to right,#D4AF37 1px, transparent 1px),linear-gradient(to bottom,#D4AF37 1px, transparent 1px)",backgroundSize:`${100/width}% ${100/height}%`}} />
-          <p className="text-sm">{width} × {height} cabinet(e) · Total {variant.count} · {variant.exact?"Dimensiune exactă":"Variantă realizabilă"}</p>
+          <p className="text-sm">{width} × {height} cabinete · Total {variant.count} · {variant.exact?"Dimensiune exactă":"Dimensiune alternativă"}</p>
           <p className="text-sm text-zinc-300">Rezoluție {variant.widthPx&&variant.heightPx?`${variant.widthPx} × ${variant.heightPx}`:"neconfirmată"} · Raport {variant.ratio}</p>
-          <p className="text-sm text-zinc-300">Minimum flightcase-uri {variant.minimum??"neconfigurat"}</p>
-          <p className="text-sm text-zinc-300">Greutate {total("kg")} kg · Consum {total("watts")} W · Maxim {total("maxWatts")} W</p>
+          {!useNova && <p className="text-sm text-zinc-300">Minimum flightcase-uri {variant.minimum??"neconfigurat"}</p>}
+          {!useNova && <p className="text-sm text-zinc-300">Greutate {total("kg")} kg · Consum {total("watts")} W · Maxim {total("maxWatts")} W</p>}
           {selected.length>0&&<Link className={secondary+" mt-3"} href={"/gestiune/oferte/noua?"+new URLSearchParams({
             led:selected[0].id,width:String(variant.mmX),height:String(variant.mmY),rotate:rotated?"1":"0",
           })}>Adaugă într-o ofertă</Link>}
-          {interval && <p className="text-sm text-zinc-300">Cabinete individuale libere {available.length} · Flightcase-uri selectate {stock.cases} ·
+          {useNova && <div className="mt-3 text-sm text-brand">
+            <p>Facturare · {format.format(variant.area)} m²{rate && " · "+formatMoney(Math.round(rate.amount_bani*variant.area))+" / perioadă standard"}</p>
+            <p>Transport · {variant.minimum} din 6 flightcase-uri</p>
+            {variant.count>nova.count && <p>Depășește sistemul de 36 de cabinete.</p>}
+            {interval && <p>{free===null ? "Interval neverificat" : (free>=variant.count?"Disponibil":"Stoc insuficient")+" · "+free+" cabinete libere conform rezervărilor în m²"}</p>}
+          </div>}
+          {interval && !useNova && <p className="text-sm text-zinc-300">Cabinete individuale libere {available.length} · Flightcase-uri selectate {stock.cases} ·
             Cabinete fără container {stock.loose} · Rămân {stock.remaining}</p>}
-          {interval && stock.selected.length===variant.count && variant.count<=500 && <form action={saveTechnicalLot} className="mt-4 grid gap-2">
+          {!useNova && interval && stock.selected.length===variant.count && variant.count<=500 && <form action={saveTechnicalLot} className="mt-4 grid gap-2">
             <input type="hidden" name="operation" value="reserve" /><input type="hidden" name="starts" value={starts} />
             <input type="hidden" name="minutes" value={minutes} /><input type="hidden" name="columns" value={width} /><input type="hidden" name="rows" value={height} />
             <input type="hidden" name="rotate" value={rotated?"1":"0"} />{stock.selected.map(cabinet=><input key={cabinet.id} type="hidden" name="units" value={cabinet.id} />)}

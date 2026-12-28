@@ -3,10 +3,10 @@
 import Image from "next/image";
 import Script from "next/script";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useRef, useEffect } from "react";
 
 import { partnerVideo, videoAddress, videoSource } from "@/sanity/video-source";
-import { imageUrl } from "@/sanity/images";
+import { SITE, whatsappUrl } from "@/app/data/site";
 import { PARTNERS, type Partner, type PartnerCategory } from "@/app/data/partners";
 
 const PAGE_TITLE = "Parteneri • Booking • Trupe • DJ • Foto-Video | ANDYmedia";
@@ -78,7 +78,7 @@ function categoryRank(c: PartnerCategory) {
 export default function PartnersClient({ baseUrl, partners = PARTNERS }: { baseUrl: string; partners?: Partner[] }) {
   const [q, setQ] = useState("");
   const [cat, setCat] = useState<PartnerCategory | "Toate">("Toate");
-  const [clip, setClip] = useState<{ title: string; src?: string; embed?: string; poster?: string }>();
+  const [profile, setProfile] = useState<{partner:Partner; video:boolean}>();
 
   const filtered = useMemo(() => {
     const nq = normalize(q);
@@ -185,7 +185,7 @@ export default function PartnersClient({ baseUrl, partners = PARTNERS }: { baseU
             />
 
             <div className="mt-4 flex flex-wrap gap-2">
-              {CATEGORIES.map((c) => {
+              {CATEGORIES.filter(c => c.key === "Toate" || partners.some(p => p.category === c.key)).map((c) => {
                 const active = cat === c.key;
                 return (
                   <button
@@ -271,13 +271,7 @@ export default function PartnersClient({ baseUrl, partners = PARTNERS }: { baseU
                   </div>
 
                   <div className="p-5">
-                    <div className="mb-3 flex flex-wrap gap-2">
-                      {p.priority && p.priority <= 10 ? <Chip>ANDYmedia Preferred</Chip> : null}
-                      {p.exclusive ? <Chip>Exclusiv</Chip> : null}
-                      {!p.exclusive && p.collaborated ? <Chip>Colaborat</Chip> : null}
-                      <Chip>{p.category}</Chip>
-                      {p.since ? <Chip>din {p.since}</Chip> : null}
-                    </div>
+                    <Distinctions p={p} />
 
                     <h2 className="text-xl font-extrabold tracking-tight">{p.name}</h2>
 
@@ -295,45 +289,12 @@ export default function PartnersClient({ baseUrl, partners = PARTNERS }: { baseU
                       {p.description}
                     </p>
 
-                    <div className="mt-4 flex flex-wrap gap-2">
-                      {p.links?.website ? <IconLink href={p.links.website} label="Website" /> : null}
-                      {p.links?.facebook ? <IconLink href={p.links.facebook} label="Facebook" /> : null}
-                      {p.links?.instagram ? <IconLink href={p.links.instagram} label="Instagram" /> : null}
-                      {p.links?.youtube ? <IconLink href={p.links.youtube} label="YouTube" /> : null}
-                      {p.links?.tiktok ? <IconLink href={p.links.tiktok} label="TikTok" /> : null}
-                      {p.links?.spotify ? <IconLink href={p.links.spotify} label="Spotify" /> : null}
-
-                      {p.links?.contact ? (
-                        /^\/|^#/.test(p.links.contact) ? (
-                          <Link
-                            href={p.links.contact}
-                            className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-sm text-white/90 transition hover:bg-white/10 hover:text-white"
-                            aria-label="Contact"
-                            title="Contact"
-                          >
-                            <span className="h-2 w-2 rounded-full bg-white/50" />
-                            Contact
-                          </Link>
-                        ) : (
-                          <IconLink href={p.links.contact} label="Contact" />
-                        )
-                      ) : null}
-                    </div>
-
-                    <div className="mt-5 flex items-center justify-between">
-                      <div className="text-xs text-white/55">Linkuri oficiale & demo</div>
-
-                      {source ? (
-                        <button
-                          onClick={() => setClip({ ...source, title: video?.title || p.name, poster: imageUrl(video?.poster ?? video?.autoPoster) })}
-                          className="inline-flex items-center justify-center rounded-2xl bg-white px-4 py-2 text-sm font-semibold text-neutral-950 transition hover:bg-white/90"
-                          type="button"
-                        >
-                          Vezi video
-                        </button>
-                      ) : (
-                        <span className="text-xs text-white/40">—</span>
-                      )}
+                    <PartnerLinks p={p} />
+                    <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
+                      <button type="button" className="min-h-11 text-sm font-semibold text-brand after:absolute after:inset-0 focus-visible:after:border-2 focus-visible:after:border-brand"
+                        aria-label={`Vezi profilul · ${p.name}`} aria-haspopup="dialog" onClick={()=>setProfile({partner:p, video:false})}>Vezi profilul</button>
+                      {source && <button className="relative z-10 rounded-2xl bg-white px-4 py-2 text-sm font-semibold text-black"
+                        type="button" onClick={()=>setProfile({partner:p,video:true})}>Vezi video</button>}
                     </div>
                   </div>
                 </article>
@@ -343,43 +304,68 @@ export default function PartnersClient({ baseUrl, partners = PARTNERS }: { baseU
         )}
       </section>
 
-      {clip ? (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Previzualizare video"
-          onClick={() => setClip(undefined)}
-        >
-          <div
-            className="w-full max-w-4xl overflow-hidden rounded-3xl border border-white/10 bg-black"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
-              <div className="text-sm font-semibold text-white/90">
-                {clip.title}
-              </div>
-              <button
-                className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-white/90 hover:bg-white/10"
-                onClick={() => setClip(undefined)}
-                type="button"
-              >
-                Închide
-              </button>
-            </div>
-            <div className="relative aspect-video w-full">
-              {clip.src ? <video className="absolute inset-0 h-full w-full" controls playsInline src={clip.src} poster={clip.poster} /> :
-              <iframe
-                className="absolute inset-0 h-full w-full"
-                src={clip.embed}
-                title={clip.title}
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                allowFullScreen
-              />}
-            </div>
-          </div>
-        </div>
-      ) : null}
+      {profile && <PartnerDialog p={profile.partner} showVideo={profile.video} close={()=>setProfile(undefined)} />}
     </>
   );
+}
+
+function Distinctions({p}:{p:Partner}) {
+  const preferred = p.preferred ?? (!!p.priority && p.priority <= 10);
+  return <div className="mb-3 flex flex-wrap gap-2">
+    {preferred && <Chip>ANDYmedia Preferred</Chip>}
+    {p.exclusive && <Chip>Exclusiv</Chip>}
+    {!p.exclusive && p.collaborated && <Chip>Colaborat</Chip>}
+    <Chip>{p.category}</Chip>{p.since && <Chip>din {p.since}</Chip>}
+  </div>;
+}
+
+function PartnerLinks({p, expanded=false}:{p:Partner;expanded?:boolean}) {
+  const contact = p.links?.contact;
+  const whatsapp = contact && /^https?:\/\/(?:wa\.me|(?:api\.)?whatsapp\.com)\//i.test(contact);
+  const links = new Map<string,string>();
+  for (const [key,label] of [["website","Website"],["facebook","Facebook"],["instagram","Instagram"],["youtube","YouTube"],["tiktok","TikTok"],["spotify","Spotify"]] as const) {
+    const url = p.links?.[key];
+    if (url) links.set(url,label);
+  }
+  if (contact) links.set(contact, whatsapp ? "WhatsApp" : "Contact");
+  if (expanded && !whatsapp) links.set(whatsappUrl(SITE.phoneE164),"WhatsApp ANDYmedia");
+  return <div className="pointer-events-none relative z-10 mt-4 flex flex-wrap gap-2 [&>a]:pointer-events-auto">
+    {[...links].map(([href,label]) => <IconLink key={href} href={href} label={label} />)}
+  </div>;
+}
+
+function PartnerDialog({p,showVideo,close}:{p:Partner;showVideo:boolean;close:()=>void}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const [play, setPlay] = useState(showVideo);
+  const video = p.video ?? partnerVideo(p.youtubeEmbed);
+  const source = videoSource(videoAddress(video));
+  useEffect(()=>{
+    const dialog = ref.current!;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    dialog.showModal();
+    if(showVideo) dialog.querySelector("iframe,video")?.scrollIntoView({block:"center"});
+    return () => { dialog.close(); document.body.style.overflow = previous; };
+  },[showVideo]);
+  return <dialog ref={ref} aria-labelledby="partner-heading" onCancel={close}
+    onClick={e=>{if(e.target===e.currentTarget) close();}}
+    className="m-auto max-h-[90dvh] w-[94vw] max-w-2xl overscroll-contain rounded-3xl border border-brand/40 bg-neutral-950 text-white backdrop:bg-black/85">
+    <div className="sticky top-0 z-20 flex items-center justify-between gap-3 bg-neutral-950/95 px-5 py-3">
+      <h2 id="partner-heading" className="text-xl font-semibold">{p.name}</h2>
+      <button type="button" onClick={close} className="min-h-11 px-2 text-sm text-brand">Închide</button>
+    </div>
+    <div className="px-5 pb-6 sm:px-7">
+      <div className="relative mb-5 h-[min(40dvh,22rem)] overflow-hidden rounded-xl bg-black">
+        <Image src={p.image || "/og/schela-lumini-iasi.jpg"} alt={p.imageAlt || p.name} fill sizes="(max-width:700px) 94vw,640px" className="object-contain" />
+      </div>
+      <Distinctions p={p} />
+      <p className="text-sm text-zinc-400">{[p.city,...(p.tags ?? [])].filter(Boolean).join(" · ")}</p>
+      <p className="my-4 whitespace-pre-line leading-relaxed text-zinc-200">{p.description}</p>
+      {source && (play ? <div>
+        {source.src ? <video src={source.src} className="max-h-[65dvh] w-full" controls playsInline /> :
+          <iframe title={video?.title || p.name} src={source.embed} allowFullScreen className={source.vertical ? "mx-auto aspect-[9/16] max-h-[60dvh] w-full max-w-xs" : "aspect-video w-full"} />}
+      </div> : <button className="min-h-11 text-brand" type="button" onClick={()=>setPlay(true)}>Vezi video</button>)}
+      <PartnerLinks p={p} expanded />
+    </div>
+  </dialog>;
 }

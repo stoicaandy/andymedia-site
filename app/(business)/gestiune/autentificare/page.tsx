@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export default async function BusinessLogin({ searchParams }: { searchParams: Promise<{ stare?: string; unitate?: string }> }) {
   const { stare, unitate } = await searchParams;
   const ready = Boolean(businessConfig());
-  return <main className="mx-auto grid min-h-dvh w-full max-w-[500px] place-items-center px-5 py-10 sm:px-8">
+  return <main className="mx-auto grid min-h-[calc(100dvh-6rem)] w-full max-w-[500px] place-items-center px-5 py-10 sm:px-8">
     <section className="w-full rounded-2xl border border-zinc-800 bg-[#181818] p-6 shadow-2xl sm:p-9">
       <Brand />
       <h1 className="mt-8 text-3xl font-semibold tracking-tight">Autentificare ANDYmedia PRO</h1>

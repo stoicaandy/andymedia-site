@@ -53,6 +53,7 @@ export type EquipmentIntake = {
 export type BusinessDatabase = {
   public: {
     Tables: {
+      business_audit: Table<{action:string;entity:string;occurred_at:string}, never, never>;
       business_inventory: Table<Inventory, never, never>;
       business_services: Table<AuxiliaryService, Omit<AuxiliaryService, keyof Entity>>;
       business_rates: Table<Rate, never, never>;
@@ -88,6 +89,8 @@ export type BusinessDatabase = {
       business_event_resource: { Args:{p_data:Record<string,unknown>};Returns:{id:string} };
       business_container_replace: { Args:{p_id:string;p_units:string[]};Returns:string };
       business_retire_model: { Args:{p_id:string;p_retired:boolean};Returns:string };
+      business_unit_state: { Args:{p_id:string;p_state:string;p_note:string};Returns:string };
+      business_approve_rates: { Args:{p_ids:string[]};Returns:number };
       business_unit_availability: { Args:{p_id:string;p_ready:boolean;p_note:string};Returns:string };
       business_unit_resources: { Args:{p_unit:string;p_id:string|null;p_filename:string|null;p_mime:string|null;p_shared:boolean};Returns:{id:string;unit_id:string;filename:string;mime:string;model_shared:boolean}[] };
       business_rate_list_settings: { Args: { p_equipment: string | null; p_services: string | null }; Returns: { equipment: string; services: string } | null };

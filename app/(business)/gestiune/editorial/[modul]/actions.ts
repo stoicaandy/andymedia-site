@@ -166,6 +166,7 @@ export async function saveEditorial(form: FormData) {
         }
       }
       if (section.type === "partner") {
+        if (form.has("field-preferred")) result.preferred = form.has("preferred");
         const category = read("partnerCategory");
         if (!["Trupe exclusive", "Trupe colaborări", "DJ", "Foto-Video", "Artiști", "Servicii", "Booking"].includes(category)) throw new Error("invalid");
         Object.assign(result, { category,

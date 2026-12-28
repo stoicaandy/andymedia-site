@@ -12,7 +12,8 @@ const directory=persistent?path.resolve('.andymedia-local','test'):await fs.mkdt
 await fs.mkdir(directory,{recursive:true});
 const db=new PGlite(persistent?path.join(directory,'postgres'):undefined);
 const frontendPort=persistent?3165:3155;
-const backendPort=persistent?3166:3156;
+const apiTest=process.argv.includes("--test-api") && !persistent;
+const backendPort=apiTest?3157:persistent?3166:3156;
 const url='http://127.0.0.1:'+backendPort;
 const admin='10000000-0000-4000-8000-000000000001', outsider='10000000-0000-4000-8000-000000000002';
 const technician='10000000-0000-4000-8000-000000000003';
@@ -39,6 +40,7 @@ function token(id,email){
  return session;
 }
 const rpcArgs={
+ business_unit_state:['p_id','p_state','p_note'],business_approve_rates:['p_ids'],
  business_is_admin:[],
  business_units:['p_operation','p_data'],
  business_logistics:['p_operation','p_data'],
@@ -213,6 +215,18 @@ async function handle(req,res){
  }
  });
  await new Promise((ok, fail) => backend.once('error', fail).listen(backendPort, '127.0.0.1', ok));
+ if(apiTest){
+   try {
+     Object.assign(process.env,{SUPABASE_TEST_URL:url,SUPABASE_TEST_PUBLISHABLE_KEY:key,
+       SUPABASE_TEST_ADMIN_EMAIL:"admin@example.test",SUPABASE_TEST_ADMIN_PASSWORD:password,
+       SUPABASE_TEST_OUTSIDER_EMAIL:"observer@example.test",SUPABASE_TEST_OUTSIDER_PASSWORD:password});
+     await import("./test-business-api.mjs");
+   } finally {
+     backend.close();
+     await db.close();
+   }
+   return;
+ }
  console.log('ANDYmedia PRO local — http://127.0.0.1:'+frontendPort+'/gestiune');
  console.log('Cont demonstrativ: admin@example.test / Only synthetic local test');
  console.log(persistent?'Test persistent în '+directory:'Demo temporar');

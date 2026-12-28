@@ -195,6 +195,8 @@ try {
   const flexibleInput:QuoteInput={...initialQuote,event:"Eveniment provizoriu",phone:"0000000000",privateNotes:"COST-EXTERN-CONFIDENTIAL",sourceProject:project,
     lines:[{...makeQuoteLine(randomUUID()),title:"Scenă externă",amount:12300}]};
   const flexibleVersion=(await db.query<{revision:number}>("select public.business_quote_save($1,0,$2) as revision",[flexible,JSON.stringify(flexibleInput)])).rows[0].revision;
+  const alternate=randomUUID();
+  await db.query("select public.business_quote_save($1,0,$2)",[alternate,JSON.stringify({...flexibleInput,event:"Varianta alternativă"})]);
   const flexibleDocument=(await reserve(flexible,flexibleVersion)).snapshot;
   assert.equal(flexibleDocument.start,"");
   assert.equal(flexibleDocument.validUntil,"");
@@ -206,6 +208,7 @@ try {
   await db.query("select public.business_quote_finish($1,$2)",[flexible,(await renderQuotePdf(flexibleDocument)).toString("base64")]);
   await db.query("select public.business_quote_status($1,'accepted')",[flexible]);
   assert.equal((await db.query<{id:string}>("select public.business_event_from_quote($1) as id",[flexible])).rows[0].id,project);
+  assert.equal((await db.query<{status:string}>("select status from public.business_quotes where id=$1",[alternate])).rows[0].status,"draft");
   const otherClientDraft=randomUUID();
   await db.query("select public.business_quote_copy($1,$2,false,true)",[flexible,otherClientDraft]);
   const stranger=(await db.query<{draft_options:QuoteInput}>("select draft_options from public.business_quotes where id=$1",[otherClientDraft])).rows[0].draft_options;

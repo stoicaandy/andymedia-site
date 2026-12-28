@@ -1,3 +1,5 @@
+import { labelFormats, defaultLabel } from "@/lib/business/units";
+import { unitHolds } from "@/lib/business/units";
 import Link from "next/link";
 import Image from "next/image";
 import { requireBusinessAdmin } from "@/lib/business/server";
@@ -74,16 +76,21 @@ export default async function UnitsPage({ searchParams }: { searchParams: Promis
       {(args.stare === "inexistent" || (id && !unit)) && <p className="mt-3 text-brand">Unitatea nu există.</p>}
     </section>
     {unit && <section className={panel}>
-      <h2 className="text-xl font-semibold">{unit.unit_number} · {title}</h2>
+      <Link className={secondary} href={unitsPath+"#scanare"}>Înapoi la scanare</Link>
+      <h2 className="mt-4 text-xl font-semibold">{unit.unit_number} · {title}</h2>
       {photo&&<Image src={unitsPath+`/resurse?unit=${unit.id}&id=${photo.id}&inline=1`} alt={title}
         width={320} height={180} unoptimized className="mt-3 max-h-52 w-auto max-w-full rounded-xl object-contain" />}
-      <p className="my-2 text-brand">{unit.technical==="retired"?"Retras":unit.technical==="ready"?"Disponibil":"Indisponibil"}
+      <p className="my-2 text-brand">{unit.hold_reason?unitHolds[unit.hold_reason]:unit.technical==="retired"?"Retras":unit.technical==="ready"?"Disponibil":"Indisponibil"}
         {unit.location&&" · "+unit.location}</p>
       {container&&<Link className="underline" href={"/gestiune/logistica?container="+container.id}>{container.label}</Link>}
       {unit.notes&&<p className="my-3 whitespace-pre-wrap">{unit.notes}</p>}
       {unit.technical!=="retired"&&<form action={changeUnitAvailability} className="my-4 grid gap-2">
         <input type="hidden" name="id" value={unit.id} />
-        <Notes name="detail" title="Mențiune (opțional)" max={2500} />
+        <Label title="Motivul indisponibilității"><select className={field} name="reason" defaultValue={unit.hold_reason ?? (unit.technical==="maintenance"?"maintenance":"fault")}>
+          <option value="fault">Defect</option><option value="maintenance">În service</option>
+          {Object.entries(unitHolds).map(([key,label])=><option key={key} value={key}>{label}</option>)}
+        </select></Label>
+        <Notes name="detail" title="Mențiune (opțional)" max={2460} />
         <div className="flex flex-wrap gap-2">
           <button className={primary} name="availability" value="available">Marchează disponibil</button>
           <button className={secondary} name="availability" value="unavailable">Marchează indisponibil</button>
@@ -155,8 +162,8 @@ export default async function UnitsPage({ searchParams }: { searchParams: Promis
     <section className={panel}><h2 className="text-xl font-semibold">Registru și etichete</h2>
       <form action={unitsPath+"/etichete"} className="mt-4 grid gap-3">
         <div className={fields}>
-          <Label title="Dimensiune în milimetri"><select name="format" className={field} defaultValue="60x30">
-            <option value="40x20">40 × 20</option><option value="60x30">60 × 30</option><option value="80x50">80 × 50</option>
+          <Label title="Dimensiune în milimetri"><select name="format" className={field} defaultValue={defaultLabel}>
+            {labelFormats.map(size=><option key={size} value={size}>{size.replace("x"," × ")} mm{size===defaultLabel?" · standard":""}</option>)}
           </select></Label>
           <TextField name="margin" title="Margine A4 (mm)" value={8} type="number" />
           <TextField name="gap" title="Spațiu între etichete (mm)" value={3} type="number" />
@@ -166,7 +173,7 @@ export default async function UnitsPage({ searchParams }: { searchParams: Promis
         <div className="grid gap-2">{units.map(item => <div key={item.id} className="flex items-center gap-3">
           <input type="checkbox" className="accent-brand" name="id" value={item.id} aria-label={"Selectează "+item.unit_number} />
           <Link className="py-2 underline" href={unitsPath+"?id="+item.id}>{item.unit_number} · {item.title}</Link>
-          <span className="text-sm text-zinc-400">{condition[item.technical as keyof typeof condition]}</span>
+          <span className="text-sm text-zinc-400">{item.hold_reason ? unitHolds[item.hold_reason] : condition[item.technical as keyof typeof condition]}</span>
         </div>)}</div>
         {units.length>0 && <div className="flex gap-2"><button className={secondary} name="inline" value="1" formTarget="_blank">Previzualizează A4</button>
           <button className={primary}>Descarcă etichetele PDF</button></div>}

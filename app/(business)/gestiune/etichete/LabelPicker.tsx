@@ -1,5 +1,6 @@
 "use client";
 
+import { labelFormats, defaultLabel } from "@/lib/business/units";
 import { useState } from "react";
 import { field, fields, Label, panel, primary, secondary } from "../ui";
 
@@ -22,8 +23,8 @@ export default function LabelPicker({rows}:{rows:Row[]}) {
         onChange={event=>setFilter({...filter,[key]:event.target.value})}>
         <option value="">Toate</option>{[...new Set(rows.map(row=>row[key]).filter(Boolean))].sort().map(value=><option key={value}>{value}</option>)}
       </select></Label>)}
-      <Label title="Dimensiune etichetă"><select name="format" className={field} defaultValue="60x30">
-        <option value="50x25">50 × 25 mm</option><option value="60x30">60 × 30 mm</option><option value="70x35">70 × 35 mm</option>
+      <Label title="Dimensiune etichetă"><select name="format" className={field} defaultValue={defaultLabel}>
+            {labelFormats.map(size=><option key={size} value={size}>{size.replace("x"," × ")} mm{size===defaultLabel?" · standard":""}</option>)}
       </select></Label>
     </div>
     <div className="my-4 flex flex-wrap items-center gap-2">

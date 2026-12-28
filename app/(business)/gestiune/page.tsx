@@ -1,3 +1,6 @@
+import { rental, canApprove } from "@/lib/business/operations";
+import Operations from "./Operations";
+import { approveProposals } from "./actions";
 import reviewNotes from "@/lib/business/rate-history-notes.json";
 import { SettingsPanel } from "./SettingsPanel";
 import Link from "next/link";
@@ -58,7 +61,7 @@ function SettingsLinks() {
   </section>;
 }
 
-function Dashboard() {
+function Dashboard({db}:{db:Database}) {
   const areas=[
     {title:"Tarife și oferte",links:[quick[0],["Lista de tarife","/gestiune?sectiune=tarife"],["Ofertele mele","/gestiune/oferte"]]},
     {title:"Solicitări, evenimente și calendar",links:[["Fișă nouă",quick[5][1]],["Calendar și solicitări","/gestiune/productie"]]},
@@ -66,6 +69,8 @@ function Dashboard() {
     {title:"De încasat și de plătit",links:[["Vezi sumele pe evenimente","/gestiune/productie?calendar=finance#solduri"]]},
   ];
   return <div className="grid gap-4">
+  <Operations db={db} />
+  <details><summary className="cursor-pointer py-3 text-brand">Toate scurtăturile și modulele</summary>
   <div className="grid gap-3 sm:grid-cols-2">
     {areas.map(area=><section className={panel} key={area.title}>
       <h2 className="text-xl font-semibold">{area.title}</h2>
@@ -79,6 +84,7 @@ function Dashboard() {
     <div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">{editorialModules.map(({ key, label }) => <Link className={secondary} key={key} href={`/gestiune/editorial/${key}`}>{label}</Link>)}</div>
   </section>
   <SettingsLinks />
+  </details>
   </div>;
 }
 
@@ -137,10 +143,10 @@ async function InventoryPanel({ db }: { db: Database }) {
         {active.map((item) => <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
           <div className="min-w-0">
             <p className="break-words font-medium">#{item.inventory_number} · {item.title}</p>
-            {unitReview.has(item.inventory_number) && <p className="text-sm text-amber-300">Verifică unitatea istorică{item.inventory_number===10 && " · fără tarif separat, verifică asocierea cu #11"}</p>}
+            {rental(item)&&unitReview.has(item.inventory_number) && <p className="text-sm text-amber-300">Verifică unitatea istorică{item.inventory_number===10 && " · fără tarif separat, verifică asocierea cu #11"}</p>}
             <div className="flex flex-wrap gap-4 py-2 text-sm text-brand">
-              {item.sanity_id&&<Link href={"/gestiune/editorial/echipamente?id="+encodeURIComponent(item.sanity_id)}>Fișă website</Link>}
-              <Link href={sectionUrl("tarife",item.id)}>Tarife și istoric</Link>
+              {rental(item)&&item.sanity_id&&item.asset_public!==false&&<Link href={"/gestiune/editorial/echipamente?id="+encodeURIComponent(item.sanity_id)}>Fișă website</Link>}
+              {!rental(item)&&<span>Fără închiriere</span>}
               <Link href={"/gestiune/patrimoniu?id="+item.id}>Fișă și vizibilitate</Link>
               <Link href={"/gestiune/logistica?model="+item.id}>Loturi și flightcase-uri</Link>
             </div>
@@ -148,7 +154,7 @@ async function InventoryPanel({ db }: { db: Database }) {
           </div>
           {!item.archived && <div className="flex flex-wrap gap-2">
             {item.stock_unit==="piece"&&<Link className={secondary} href={"/gestiune/logistica?model="+item.id+"#stoc"}>Adaugă la stoc</Link>}
-            <Link className={secondary} href={sectionUrl("tarife", item.id)}>Tarife</Link>
+            <Link className={secondary} href={sectionUrl("tarife", item.id)}>{rental(item)?"Tarife și istoric":"Istoric"}</Link>
             <details><summary className="cursor-pointer">Opțiuni</summary>
               <form action={setModelRetirement} className="mt-2">
                 <input type="hidden" name="id" value={item.id} />
@@ -195,11 +201,11 @@ async function ServicesPanel({ db }: { db: Database }) {
   </div>;
 }
 
-type RateTarget = { id: string; label: string; group: string; kind: "inventory" | "service"; archived: boolean };
+type RateTarget = { id: string; label: string; group: string; kind: "inventory" | "service"; internal?:boolean; archived: boolean };
 function rateTargets(inventory: Inventory[], services: AuxiliaryService[]): RateTarget[] {
   return [
     ...inventory.map((item): RateTarget => ({ id: item.id, label: `#${item.inventory_number} · ${item.title}`,
-      group: item.category || "Echipamente fără categorie", kind: "inventory", archived: item.archived })),
+      group: item.category || "Echipamente fără categorie", kind: "inventory", internal: !rental(item), archived: item.archived })),
     ...services.map((item): RateTarget => ({ id: item.id, label: item.name, group: "Servicii auxiliare", kind: "service", archived: item.archived })),
   ];
 }
@@ -219,7 +225,7 @@ function RateForm({ target, current, active }: { target: RateTarget; current?: R
       </select></Label>
       <Label title="Unități fizice / unitate facturată"><input name="conversion" className={field} inputMode="decimal"
         defaultValue={current?.units_per_billing ?? 1} required /></Label>
-        <DurationFields name="duration" value={current?.duration_minutes ?? (!current && target.kind === "inventory" ? 1440 : undefined)} />
+        <DurationFields name="duration" maximumHours={target.kind==="inventory"?24:undefined} value={current?.duration_minutes ?? (target.kind === "inventory" ? 1440 : undefined)} />
     </div>
     <Notes name="conditions" title="Condiții tarifare" value={current?.conditions} />
     <Check name="confirm_activation" title="Confirm înlocuirea sau activarea tarifului standard." />
@@ -246,10 +252,21 @@ async function RatesPanel({ db, selected }: { db: Database; selected?: string })
     .order("created_at", { ascending: false }).order("id", { ascending: false }).limit(50)) ?? [] : [];
   const choices = targets.flatMap((item) => {
     const rate = activeByTarget.get(item.id);
-    return (!item.archived && rate) ? [{
+    return (!item.internal && !item.archived && rate) ? [{
       id: rate.id, label: item.label, unit: rate.billing_unit, group: item.group, amount: rate.amount_bani,
     }] : [];
   });
+  const proposals = targets.flatMap(item=>{
+    const rate=indexed.get(item.id);
+    return !item.archived && !item.internal && rate && canApprove(rate) ? [{item,rate}] : [];
+  });
+  const state=(item:RateTarget)=>{
+    const row=indexed.get(item.id);
+    if (item.archived) return "Arhivat";
+    if (item.internal) return "Fără închiriere";
+    const active=activeByTarget.has(item.id);
+    return [active?"Activ":"Fără tarif activ", row?.historical_2026?"Istoric":row?.status==="draft"?"Propunere":"",row?.unit_review?"Unitate de verificat":""].filter(Boolean).join(" · ");
+  };
   return <div className="grid items-start gap-4 xl:grid-cols-2">
     <div className="grid gap-4">
       <section className={panel}>
@@ -259,13 +276,14 @@ async function RatesPanel({ db, selected }: { db: Database; selected?: string })
           <div className="min-w-0 flex-1 basis-52"><Label title="Echipament sau serviciu">
             <select className={field} name="pozitie" defaultValue={target?.id ?? ""} required>
               <option value="" disabled>Alege o poziție</option>
-              {targets.map((item) => <option key={item.id} value={item.id}>{item.label}{item.archived ? " · arhivat" : ""}</option>)}
+              {targets.map((item) => <option key={item.id} value={item.id}>{item.label} · {state(item)}</option>)}
             </select>
           </Label></div>
           <button type="submit" className={secondary}>Deschide</button>
         </form> : <div className="mt-4"><Empty>Sincronizează inventarul sau adaugă un serviciu auxiliar.</Empty></div>}
         {target && inventory.data?.some(row=>row.id===target.id && row.inventory_number===10) && !indexed.has(target.id) && <p className="mt-4 text-amber-300">Fără tarif separat. Confirmă facturarea cu #11 sau separat.</p>}
-        {target && !target.archived && <RateForm key={indexed.get(target.id)?.id ?? target.id}
+        {target && <p className="mt-4 text-brand">{state(target)}{target.kind==="inventory" && !target.internal && " · Închiriere până la 24 h"}</p>}
+        {target && !target.archived && !target.internal && <RateForm key={indexed.get(target.id)?.id ?? target.id}
           target={target} current={indexed.get(target.id)} active={activeByTarget.get(target.id)} />}
       </section>
       {target && <section className={panel}>
@@ -278,7 +296,27 @@ async function RatesPanel({ db, selected }: { db: Database; selected?: string })
         </ul> : <div className="mt-3"><Empty>Poziția nu are versiuni tarifare.</Empty></div>}
       </section>}
     </div>
-    <BulkRates choices={choices} />
+    <div className="grid gap-4">
+      <section className={panel}>
+        <h2 className="text-xl font-semibold">Propuneri de aprobat · {proposals.length}</h2>
+        <p className="my-3 text-sm text-zinc-300">Istoricul și pozițiile cu unitate incertă se verifică individual. Închirierea standard acoperă maximum 24 de ore.</p>
+        {proposals.length>0 && <form action={approveProposals} className="grid gap-4">
+          <div className="max-h-96 divide-y divide-white/10 overflow-auto">
+            {proposals.map(({item,rate})=><label key={rate.id} className="flex items-start gap-3 py-3 text-sm">
+              <input type="checkbox" name="proposal" value={rate.id} className="mt-1 size-4 shrink-0 accent-brand" />
+              <span>{item.label}<strong className="block text-brand">{formatMoney(rate.amount_bani)} / {rate.billing_unit}</strong>
+                {rate.units_per_billing} unități fizice · {rate.duration_minutes ? rate.duration_minutes+" min" : rate.inventory_id ? "24 h standard" : "Fără durată"}
+                {rate.conditions && <span className="block">{rate.conditions}</span>}
+                {activeByTarget.has(item.id) && <span className="block">Înlocuiește {formatMoney(activeByTarget.get(item.id)!.amount_bani)}</span>}
+              </span>
+            </label>)}
+          </div>
+          <label><input type="checkbox" required name="confirm"/> Confirm tarifele, duratele și înlocuirea tarifelor active pentru selecție.</label>
+          <button className={primary}>Aprobă selecția</button>
+        </form>}
+      </section>
+      {choices.length>0 && <BulkRates choices={choices} />}
+    </div>
   </div>;
 }
 
@@ -370,7 +408,7 @@ export default async function BusinessPage({ searchParams }: { searchParams: Pro
         {settingsModules.some(item=>item.href===sectionUrl(section)) && <Link className="mb-4 inline-block text-brand" href="/gestiune?sectiune=administrativ">← Toate setările</Link>}
         <h1 className="mb-5 text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h1>
         <Notice state={input.stare} />
-        {section === "panou" && <Dashboard />}
+        {section === "panou" && <Dashboard db={db} />}
         {section === "inventar" && <InventoryPanel db={db} />}
         {section === "tarife" && <>
           <Link className={`${primary} mb-4`} href="/gestiune/tarife/lista">Generează listă completă de tarife PDF</Link>

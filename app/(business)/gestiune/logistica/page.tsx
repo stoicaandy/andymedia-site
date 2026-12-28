@@ -1,3 +1,4 @@
+import { labelFormats, defaultLabel } from "@/lib/business/units";
 import { randomUUID } from "node:crypto";
 import Link from "next/link";
 import Image from "next/image";
@@ -60,8 +61,8 @@ export default async function LogisticsPage({searchParams}:{searchParams:Promise
     <button className={primary} name="operation" value="reserve">Verifică stocul și rezervă componentele</button>
   </>;
   const printFields=<div className={fields}>
-    <Label title="Format etichetă"><select name="format" className={field} defaultValue="60x30">
-      <option value="40x20">40 × 20 mm</option><option value="60x30">60 × 30 mm</option><option value="80x50">80 × 50 mm</option>
+    <Label title="Format etichetă"><select name="format" className={field} defaultValue={defaultLabel}>
+            {labelFormats.map(size=><option key={size} value={size}>{size.replace("x"," × ")} mm{size===defaultLabel?" · standard":""}</option>)}
     </select></Label>
     <TextField name="margin" title="Margine A4 (mm)" type="number" value={8} />
     <TextField name="gap" title="Distanță (mm)" type="number" value={3} /><Check title="Include numele modelului sau al containerului" name="model" checked />

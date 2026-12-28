@@ -1,5 +1,7 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+[Ghid ANDYmedia PRO pentru instalare, operare, backup și revenire](ANDYMEDIA-PRO-PWA.md)
+
 ## Standardul ANDYmedia
 
 [Identitatea de brand, standardul profesional și direcția strategică](ANDYMEDIA-STANDARD-BRAND.md) se aplică website-ului public, platformei ANDYmedia PRO și materialelor comerciale, tehnice și operaționale.

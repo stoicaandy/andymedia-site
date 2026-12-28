@@ -42,12 +42,14 @@ try {
       as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
     grant usage on schema auth to anon, authenticated;
   `);
-  for (const file of ["20261210000100_commercial_management.sql", "20261210000200_commercial_operations.sql", "20261210000400_equipment_acquisition.sql", "20261210000500_rate_list_documents.sql", "20261210000600_production_management.sql", "20261210000700_physical_units.sql", "20261210000800_logistics_documents_media.sql", "20261210000900_rental_terms.sql", "20261210001000_logistics_containers.sql", "20261210001100_technical_lots.sql", "20261210001200_staff_fleet_calendar.sql", "20261210001300_internal_assets.sql", "20261211001500_flexible_events_units.sql", "20261211001600_shared_unit_resources.sql", "20261211001700_project_resource_shortcuts.sql", "20261211001800_inventory_retirement_and_quote_copy.sql", "20261212002000_container_registry.sql", "20261212002100_event_transport.sql", "20261212002200_project_finance.sql", "20261212002400_archive.sql", "20261212002500_auth_invitations.sql","20261213002700_reserve_legacy_numbers.sql","20261213002800_commercial_visibility.sql","20261213002900_asset_custody.sql","20261213003000_rate_provenance.sql"]) {
+  for (const file of ["20261210000100_commercial_management.sql", "20261210000200_commercial_operations.sql", "20261210000400_equipment_acquisition.sql", "20261210000500_rate_list_documents.sql", "20261210000600_production_management.sql", "20261210000700_physical_units.sql", "20261210000800_logistics_documents_media.sql", "20261210000900_rental_terms.sql", "20261210001000_logistics_containers.sql", "20261210001100_technical_lots.sql", "20261210001200_staff_fleet_calendar.sql", "20261210001300_internal_assets.sql", "20261211001500_flexible_events_units.sql", "20261211001600_shared_unit_resources.sql", "20261211001700_project_resource_shortcuts.sql", "20261211001800_inventory_retirement_and_quote_copy.sql", "20261212002000_container_registry.sql", "20261212002100_event_transport.sql", "20261212002200_project_finance.sql", "20261212002400_archive.sql", "20261212002500_auth_invitations.sql","20261213002700_reserve_legacy_numbers.sql","20261213002800_commercial_visibility.sql","20261213002900_asset_custody.sql","20261213003000_rate_provenance.sql","20261228003100_pro_operations.sql"]) {
     await db.exec(await readFile(new URL(`../supabase/migrations/${file}`, import.meta.url), "utf8"));
   }
   await db.query("insert into auth.users values ($1), ($2)", [admin, outsider]);
   await db.query("insert into public.business_admins(user_id) values ($1)", [admin]);
 
+  const corrected=(await db.query("select name from business_private.logistics_types")).rows.map(row=>row.name);
+  for (const name of ["Husă","Geantă","Ladă de transport"]) assert.ok(corrected.includes(name));
   const protectedTables = ["business_inventory", "business_rates", "business_services", "business_clients",
     "business_company", "business_quotes", "business_quote_lines", "business_audit", "business_latest_rates"];
   await asRole("anon");
@@ -60,6 +62,8 @@ try {
   await asRole("authenticated", outsider);
   assert.equal((await db.query("select public.business_is_admin() as allowed")).rows[0].allowed, false);
   for (const table of protectedTables) assert.deepEqual((await db.query(`select * from public.${table}`)).rows, []);
+  await expectDenied("select public.business_approve_rates('{}')");
+  await expectDenied("select public.business_unit_state($1,'ready','')",[randomUUID()]);
   await expectDenied("insert into public.business_clients(kind,name) values ('PJ','Client neautorizat')");
   await expectDenied("insert into public.business_company(singleton,name) values (true,'Emitent neautorizat')");
   await expectDenied("insert into public.business_services(name) values ('Serviciu neautorizat')");
@@ -97,6 +101,14 @@ try {
   assert.equal((await db.query("select count(*) as n from public.business_rates where status='draft'")).rows[0].n, 2);
   assert.equal((await db.query("select amount_bani from public.business_rates where id=$1", [firstRate])).rows[0].amount_bani, 40000);
 
+  const approve=ids=>db.query("select public.business_approve_rates($1) as count",[ids]);
+  const approvalIds=proposals.map(r=>r.id);
+  await assert.rejects(approve([...approvalIds,randomUUID()]),{code:"40001"});
+  assert.equal((await db.query("select status from public.business_rates where id=$1",[firstRate])).rows[0].status,"active");
+  await db.exec("begin");
+  assert.equal((await approve(approvalIds)).rows[0].count,2);
+  assert.deepEqual((await db.query("select amount_bani from public.business_rates where status='active' order by amount_bani")).rows.map(r=>r.amount_bani),[42500,45000]);
+  await db.exec("rollback");
   const client = (await db.query("insert into public.business_clients(kind,name) values ('PJ','Client fictiv inițial') returning id")).rows[0].id;
   await db.query("insert into public.business_company(singleton,name) values (true,'Emitent fictiv')");
   await expectDenied("insert into public.business_quotes(event_name) values ('Emitere prematură')");
@@ -184,6 +196,13 @@ try {
   const assetRead=await asset("read",{number:"inv-test-02"});
   assert.equal(assetRead.unit.id,added.id);
   assert.equal(assetRead.events.length,2);
+  for (const reason of ["loan","part","lost","maintenance","fault","ready"]) {
+    await db.query("select public.business_unit_state($1,$2,'test')",[added.id,reason]);
+    const record=(await asset("read",{id:added.id})).unit;
+    assert.equal(record.hold_reason,["loan","part","lost"].includes(reason)?reason:null);
+    assert.equal(await stock(),Number(testItem.stock_quantity)+Number(reason==="ready"));
+    assert.equal(record.unit_number,"INV-TEST-02");
+  }
   const allocation = {...contract,title:"Rezervare unități",starts:"2099-12-10T12:00"};
   await production("project",allocation);
   const future = (await production("list")).projects.find(item=>item.title===allocation.title);

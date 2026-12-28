@@ -1,3 +1,4 @@
+import { rental } from "./operations";
 import type { QuoteChoice } from "./quotes";
 import type { requireBusinessAdmin } from "./server";
 import {readFile} from "node:fs/promises";
@@ -37,7 +38,7 @@ export async function quoteCatalog(db: Db) {
   const serviceRates = new Map((rates.data ?? []).map((rate) => [rate.service_id, rate]));
   const stockUnits = { piece: "bucată", "square-metre": "m²", "linear-metre": "m" };
   return [
-    ...(inventory.data ?? []).filter((item) => !item.archived && item.asset_rentable!==false && item.show_in_quotes!==false).map((item): QuoteChoice => {
+    ...(inventory.data ?? []).filter((item) => !item.archived && rental(item) && item.show_in_quotes!==false).map((item): QuoteChoice => {
       const rate = inventoryRates.get(item.id);
       const source=!rate&&item.sanity_id&&!item.sanity_id.startsWith("rapid-")?historic.get(item.inventory_number):undefined;
       const old = !rate ? prior.get(item.id) : undefined;

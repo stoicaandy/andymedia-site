@@ -26,6 +26,7 @@ export const platformSchemas = [
       defineField({ name: "city", title: "Localitate", type: "string" }),
       defineField({ name: "image", title: "Cale fotografie istorică", type: "string", readOnly: true }),
       defineField({ name: "photo", title: "Fotografie", type: "editorialImage" }),
+      defineField({ name: "preferred", title: "ANDYmedia Preferred", type: "boolean" }),
       defineField({ name: "exclusive", title: "Exclusiv", type: "boolean" }),
       defineField({ name: "collaborated", title: "Colaborare confirmată", type: "boolean" }),
       defineField({ name: "since", title: "Colaborare din", type: "string" }),

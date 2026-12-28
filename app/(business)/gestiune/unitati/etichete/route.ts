@@ -1,3 +1,4 @@
+import { defaultLabel } from "@/lib/business/units";
 import { readFile } from "node:fs/promises";
 import PDFDocument from "pdfkit";
 import QRCode from "qrcode";
@@ -26,7 +27,7 @@ async function documentFor(request: Request, params: URLSearchParams) {
   const auth = await businessAccess();
   if (!auth.db) return new Response(null,{status:auth.status,headers});
   const url = new URL(request.url);
-  const format = (params.get("format") || "60x30").split("x").map(Number);
+  const format = (params.get("format") || defaultLabel).split("x").map(Number);
   const [width,height] = format;
   const margin = Number(params.get("margin") || 8);
   const gap = Number(params.get("gap") || 3);

@@ -1,3 +1,4 @@
+import { logisticsWindow, localMinute } from "@/lib/business/logistics-window";
 import {categories,projectFinance} from "@/lib/business/finance";
 import Link from "next/link";
 import { requireBusinessAdmin } from "@/lib/business/server";
@@ -68,6 +69,10 @@ export default async function ProductionPage({ searchParams }: { searchParams: P
   </Label>;
   const planned = costs.filter(cost => cost.project_id === current?.id);
   const booked = reservations.filter(reservation => reservation.project_id === current?.id);
+  const window=current ? logisticsWindow(current.id,schedule,staff?.data?.vehiclesBooked) : null;
+  const uncovered=window ? booked.filter(row=>!row.supplier_id && (Date.parse(row.starts)>window.start || Date.parse(row.ends)<window.end)) : [];
+  const from=current?.starts && window ? Math.min(Date.parse(current.starts),window.start) : window?.start;
+  const until=current?.ends && window ? Math.max(Date.parse(current.ends),window.end) : window?.end;
   const paid = payments.filter(payment => payment.project_id === current?.id);
   const received = paid.reduce((sum,payment) => sum + payment.amount,0);
   const externalSuppliers=[...booked,...schedule.filter(s=>s.project_id===current?.id)].flatMap(item=>item.supplier_id?[item.supplier_id]:[]);
@@ -214,6 +219,8 @@ export default async function ProductionPage({ searchParams }: { searchParams: P
           <button className={primary}>Rezervă ziua</button>
         </form>
       </details>}
+      {window && <p className="my-3 text-sm text-zinc-300">Transport și activități logistice · {when.format(window.start)} – {when.format(window.end)}. Verifică intervalele rezervărilor înainte de alocare.</p>}
+      {uncovered.length>0 && <p role="alert">{uncovered.length} rezervări proprii nu acoperă tot intervalul logistic. Verifică secțiunea Rezervări echipamente.</p>}
       <Link className={secondary+" my-2"} href={"/gestiune/echipe?project="+current.id}>Repartizează personalul și transportul</Link>
       {finance&&<section className="my-6">
         <h3 className="text-xl">Profitabilitate · costuri directe</h3>
@@ -297,7 +304,7 @@ export default async function ProductionPage({ searchParams }: { searchParams: P
         {booked.map(entry => <form key={entry.id} action={saveProduction} className="my-2 flex flex-wrap items-center gap-2">
           <Target operation="release" id={current.id} /><input type="hidden" name="reservation" value={entry.id} />
           <span>{inventory.data?.find(item => item.id === entry.inventory_id)?.title} · {entry.quantity} · {when.format(new Date(entry.starts))} · {formatDuration((Date.parse(entry.ends)-Date.parse(entry.starts))/60000)}
-            {entry.supplier_id && " · " + suppliers.find(supplier => supplier.id === entry.supplier_id)?.name}</span>
+            {entry.supplier_id && " · " + suppliers.find(supplier => supplier.id === entry.supplier_id)?.name}{uncovered.includes(entry) && " · Verifică intervalul logistic"}</span>
           <button className={secondary}>Eliberează</button>
         </form>)}
         <form action={saveProduction} className={fields + " mt-4"}>
@@ -307,8 +314,8 @@ export default async function ProductionPage({ searchParams }: { searchParams: P
           </select></Label>
           <TextField name="quantity" title="Cantitate" required />
           {supplierOptions()}
-          <TextField name="starts" title="Început (ora României)" type="datetime-local" required />
-          <DurationFields name="duration" value={60} />
+          <TextField name="starts" title="Început (ora României)" type="datetime-local" value={from?localMinute(from):undefined} required />
+          <DurationFields name="duration" title="Durata rezervării" value={from&&until?Math.ceil((until-from)/60000):60} />
           <button className={secondary}>Rezervă echipamentul</button>
         </form>
       </details>

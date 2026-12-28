@@ -1,9 +1,30 @@
+import {logisticsWindow,localMinute} from "../lib/business/logistics-window.ts";
+import {freeCabinets,nova} from "../lib/business/nova.ts";
+import {ledVariants} from "../lib/business/led.ts";
 import assert from "node:assert/strict";
 import {PGlite} from "@electric-sql/pglite";
 import {randomUUID} from "node:crypto";
 import {readFile,readdir} from "node:fs/promises";
 import {projectFinance} from "../lib/business/finance.ts";
 import {editPhoto} from "../sanity/photo-framing.ts";
+
+const interval=logisticsWindow("event",[
+  {project_id:"event",kind:"montaj",starts:"2027-01-02T10:00Z",ends:"2027-01-02T12:00Z"},
+  {project_id:"event",kind:"demontaj",starts:"2027-01-02T20:00Z",ends:"2027-01-02T23:00Z"},
+  {project_id:"other",kind:"montaj",starts:"2027-01-01T10:00Z",ends:"2027-01-01T12:00Z"}
+],[{project_id:"event",starts:"2027-01-02T08:00Z",ends:"2027-01-02T10:00Z"}]);
+assert.equal(localMinute(interval.start),"2027-01-02T10:00");
+assert.equal(localMinute(interval.end),"2027-01-03T01:00");
+
+const wall=ledVariants(nova,6000,3000,false)[0];
+assert.deepEqual([wall.count,wall.area,wall.minimum],[36,18,6]);
+const schedule={projects:[{id:"event",status:"confirmed"}],reservations:[0,1].map(hour=>({
+  project_id:"event",inventory_id:"led",quantity:3,starts:"2027-01-02T1"+hour+":00Z",ends:"2027-01-02T1"+(hour+1)+":00Z"
+}))};
+assert.equal(freeCabinets("led",18,schedule,"2027-01-02T12:00",120),30);
+schedule.reservations[1].starts="2027-01-02T10:30Z";
+assert.equal(freeCabinets("led",18,schedule,"2027-01-02T12:00",120),24);
+assert.equal(freeCabinets("led",18,schedule,"2027-03-28T03:30",120),null);
 
 for(const [width,height] of [[900,1600],[1600,900],[1000,1000],[3000,500]]){
  const crop={top:.02,bottom:.087,left:.011,right:.0109},hotspot={_type:"sanity.imageHotspot",x:.504213,y:.621888,width:.33454,height:.20127};

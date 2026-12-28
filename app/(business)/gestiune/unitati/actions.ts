@@ -44,9 +44,10 @@ export async function changeUnitAvailability(form:FormData) {
   const db=await requireBusinessAdmin(true);
   const id=String(form.get("id")??"");
   const status=String(form.get("availability")??"");
+  const reason=String(form.get("reason") || "fault");
   const note=String(form.get("detail")??"").trim();
   if (!unitUuid.test(id)) redirect(unitsPath+"?stare=invalid");
-  if (!["available","unavailable"].includes(status)||note.length>2500) redirect(unitsPath+"?id="+id+"&stare=invalid");
-  const result=await db.rpc("business_unit_availability",{p_id:id,p_ready:status==="available",p_note:note});
-  redirect(unitsPath+"?id="+id+"&stare="+(result.error?"eroare":"salvat"));
+  if (!["available","unavailable"].includes(status)||note.length>2460) redirect(unitsPath+"?id="+id+"&stare=invalid");
+  const result=await db.rpc("business_unit_state",{p_id:id,p_state:status==="available"?"ready":reason,p_note:note});
+  redirect(unitsPath+"?id="+id+"&stare="+(result.error?(result.error.code==="23514"?"rezervare":"eroare"):"salvat"));
 }

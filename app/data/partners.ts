@@ -23,6 +23,7 @@ export type Partner = {
   city?: string;
   category: PartnerCategory;
   exclusive?: boolean;
+  preferred?: boolean;
   since?: string;
   collaborated?: boolean;
   description: string;

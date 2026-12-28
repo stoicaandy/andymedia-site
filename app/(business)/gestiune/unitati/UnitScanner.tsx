@@ -34,7 +34,8 @@ export default function UnitScanner() {
             const image = context.getImageData(0,0,canvas.width,canvas.height);
             const code = decode(image.data,image.width,image.height,{ inversionAttempts: "dontInvert" });
             if (code) {
-              const url = URL.parse(code.data);
+              let url:URL|undefined;
+              try { url = new URL(code.data); } catch { /* QR text without a URL */ }
               const id = url?.pathname.slice("/gestiune/u/".length) ?? "";
               if (url?.origin === window.location.origin && url.pathname.startsWith("/gestiune/u/") && unitUuid.test(id)) {
                 setActive(false);
@@ -47,12 +48,25 @@ export default function UnitScanner() {
           timer = setTimeout(frame,200);
         }
         frame();
-      } catch {
-        if (!stopped) { setMessage("Camera nu este disponibilă. Introdu numărul de inventar."); setActive(false); }
+      } catch (error) {
+        if (!stopped) { setMessage(error instanceof DOMException && error.name==="NotAllowedError" ?
+          "Accesul la cameră a fost refuzat. Permite accesul în setările browserului sau introdu numărul de inventar." : "Camera nu este disponibilă. Introdu numărul de inventar."); setActive(false); }
       }
     }
+    const release = () => {
+      stopped = true;
+      clearTimeout(timer);
+      stream?.getTracks().forEach(track => track.stop());
+    };
+    const pause = () => { if(document.hidden) { release(); setActive(false); } };
+    document.addEventListener("visibilitychange",pause);
+    window.addEventListener("pagehide",release);
     void start();
-    return () => { stopped = true; clearTimeout(timer); stream?.getTracks().forEach(track => track.stop()); };
+    return () => {
+      document.removeEventListener("visibilitychange",pause);
+      window.removeEventListener("pagehide",release);
+      release();
+    };
   },[active,router]);
 
   return <div className="grid gap-3">
